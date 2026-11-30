@@ -21,10 +21,15 @@ signature, encoder and detector state hashes, settings):
 * ``grid-dinov2.pt``: one [768, 8, 8] grid per image, for the grid arms;
 * ``regions-dinov2-frcnn.pt``: packed regions and per-box detector labels.
 
-The test split stays sealed: the script refuses test images.
+The test split stays sealed. The default run (``--split trainval``) refuses test
+images. ``--split test`` exists only for the one sealed test run in
+``docs/sealed-test.md``. It needs ``--reference-cache``, and it stops unless the
+encoder and the detector have the same state hashes as that study cache.
 
 Example:
     python scripts/extract_regions.py --manifest data/flickr8k.jsonl --output-dir outputs/region-study/cache
+    python scripts/extract_regions.py --manifest data/flickr8k.jsonl --split test \
+        --reference-cache outputs/region-study/cache --output-dir outputs/sealed-test/cache
 """
 
 import argparse
@@ -72,7 +77,13 @@ def main(argv=None):
     parser.add_argument("--batch-size", type=int, default=4,
                         help="Images per step. 16 overflowed 12 GB of GPU memory and ran 14 times slower")
     parser.add_argument("--limit", type=int, help="Smoke runs only: first N train and first N val images")
+    parser.add_argument("--split", choices=["trainval", "test"], default="trainval",
+                        help="trainval: the study cache. test: the one sealed test run (docs/sealed-test.md)")
+    parser.add_argument("--reference-cache", help="Study cache folder. The encoder and detector state hashes "
+                        "must equal its sidecars. Required with --split test")
     args = parser.parse_args(argv)
+    if args.split == "test" and (not args.reference_cache or args.limit):
+        raise ValueError("--split test needs --reference-cache and takes no --limit")
 
     from PIL import Image
     from torchvision import models
@@ -86,8 +97,9 @@ def main(argv=None):
         if path.exists():
             raise FileExistsError(f"{path} exists. Use a new --output-dir for a new cache.")
     rows = load_manifest(args.manifest)
-    records = [{**row, "sha256": row["image_sha256"]} for row in rows if row["split"] in ("train", "val")]
-    if any(row["split"] == "test" for row in records):
+    splits = ("train", "val") if args.split == "trainval" else ("test",)
+    records = [{**row, "sha256": row["image_sha256"]} for row in rows if row["split"] in splits]
+    if args.split == "trainval" and any(row["split"] == "test" for row in records):
         raise ValueError("Test images stay sealed")
     if args.limit:
         records = ([row for row in records if row["split"] == "train"][:args.limit]
@@ -106,6 +118,21 @@ def main(argv=None):
     contiguous = {category: index for index, category in enumerate(real_ids)}
     class_names = [categories[index] for index in real_ids]
     region_count = args.max_boxes + 1
+    encoder_hash, detector_hash = state_digest(encoder), state_digest(detector)
+    if args.reference_cache:
+        reference = Path(args.reference_cache)
+        grid_ref = json.loads((reference / "grid-dinov2.pt.json").read_text(encoding="utf-8"))["feature_source"]
+        region_ref = json.loads((reference / "regions-dinov2-frcnn.pt.json").read_text(encoding="utf-8"))["source"]
+        expected = {"encoder": (grid_ref["encoder"], f"{decoder_script.DINOV2_ID}@{decoder_script.DINOV2_REVISION}"),
+                    "encoder_state_sha256": (grid_ref["encoder_state_sha256"], encoder_hash),
+                    "detector_state_sha256": (region_ref["detector_state_sha256"], detector_hash),
+                    "score_threshold": (region_ref["score_threshold"], args.score_threshold),
+                    "max_boxes": (region_ref["max_boxes"], args.max_boxes),
+                    "transform": (grid_ref["transform"], repr(transform))}
+        changed = {key: pair for key, pair in expected.items() if pair[0] != pair[1]}
+        if changed:
+            raise ValueError(f"Extractor differs from the reference cache: {changed}")
+        print(f"Encoder and detector match {reference}", flush=True)
 
     grids, regions, detections = {}, {}, {}
     box_counts = []
@@ -178,13 +205,13 @@ def main(argv=None):
                    "transformers": version("transformers"),
                    "device": torch.cuda.get_device_name(0) if device == "cuda" else "CPU"}
     encoder_source = {"encoder": f"{decoder_script.DINOV2_ID}@{decoder_script.DINOV2_REVISION}",
-                      "encoder_state_sha256": state_digest(encoder), "transform": repr(transform),
+                      "encoder_state_sha256": encoder_hash, "transform": repr(transform),
                       "patch_grid": [side, side], **environment}
     grid_source = {**encoder_source, "grid": "16 x 16 patch tokens, class token dropped, avg_pool2d(2) to 8 x 8",
                    "matches": "train_decoder.DinoGrid"}
     region_source = {**encoder_source,
                      "detector": f"torchvision fasterrcnn_resnet50_fpn_v2 {weights.url}",
-                     "detector_state_sha256": state_digest(detector),
+                     "detector_state_sha256": detector_hash,
                      "detector_input": "original-resolution crop of the encoder view (Resize 256, CenterCrop 224)",
                      "score_threshold": args.score_threshold, "max_boxes": args.max_boxes,
                      "min_box_side": "1/224 of the view after clipping",

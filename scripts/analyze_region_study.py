@@ -15,6 +15,9 @@ for both arms) and report the 2.5 and 97.5 percentiles of the mean difference.
 The interval conditions on these three trained seeds. It does not cover training
 randomness beyond them. Per-seed differences are reported next to it.
 Corpus BLEU-4 is a corpus statistic, so it gets point estimates only.
+
+The sealed test run (docs/sealed-test.md) uses the same script with other input
+and output paths and a different status label. The defaults give the study files.
 """
 
 import argparse
@@ -64,11 +67,19 @@ def main(argv=None):
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43])
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--bootstrap-seed", type=int, default=20261130)
+    parser.add_argument("--gap", help="Default: <work>/results/grounding-gap.json")
+    parser.add_argument("--per-image", help="Default: <work>/per-image.json")
+    parser.add_argument("--runs", help="Default: <work>/runs")
+    parser.add_argument("--output-json", help="Default: <work>/results/region-study.json")
+    parser.add_argument("--output-md", help="Default: <work>/results/region-study.md")
+    parser.add_argument("--status", default="exploratory (confirmation200, already inspected)")
+    parser.add_argument("--multiplicity", default="no multiplicity correction (exploratory)")
+    parser.add_argument("--title", default="# Region study results (exploratory, confirmation200)")
     args = parser.parse_args(argv)
 
     work = Path(args.work)
-    gap = json.loads((work / "results" / "grounding-gap.json").read_text(encoding="utf-8"))
-    per_image = json.loads((work / "per-image.json").read_text(encoding="utf-8"))
+    gap = json.loads(Path(args.gap or work / "results" / "grounding-gap.json").read_text(encoding="utf-8"))
+    per_image = json.loads(Path(args.per_image or work / "per-image.json").read_text(encoding="utf-8"))
     models = gap["models"]
     image_ids = sorted({row["image_id"] for row in per_image})
     scores = {}
@@ -115,7 +126,7 @@ def main(argv=None):
                                   "seeds_same_sign": all(v > 0 for v in per_seed) or all(v < 0 for v in per_seed)})
 
     training = {}
-    for path in sorted((work / "runs").glob("region-*/summary.json")):
+    for path in sorted(Path(args.runs or work / "runs").glob("region-*/summary.json")):
         summary = json.loads(path.read_text(encoding="utf-8"))
         training[summary["model"]] = {key: summary.get(key) for key in (
             "arm", "seed", "best_epoch", "best_search_token_loss", "allocated_parameters", "active_parameters",
@@ -129,16 +140,17 @@ def main(argv=None):
                        "majority_baseline_accuracy": box[0]["majority_baseline_accuracy"],
                        "boxes": box[0]["boxes"], "label_source": box[0]["label_source"]}
 
-    result = {"schema": "captionbench-region-study/v1", "status": "exploratory (confirmation200, already inspected)",
+    result = {"schema": "captionbench-region-study/v1", "status": args.status,
               "images": len(image_ids), "seeds": args.seeds, "arms_present": arms_present, "arms_missing": missing,
               "scorer": gap["scorer_provenance"], "prediction_files": gap["prediction_files"],
               "interval": "95% percentile bootstrap over shared images, seed-averaged per image; conditional on the "
-                          "three trained seeds; no multiplicity correction (exploratory)",
+                          f"three trained seeds; {args.multiplicity}",
               "table": table, "baselines_same_scorer": baselines, "contrasts": contrasts,
               "box_classification": box_summary, "training": training}
-    (work / "results" / "region-study.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    Path(args.output_json or work / "results" / "region-study.json").write_text(
+        json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
-    lines = ["# Region study results (exploratory, confirmation200)", "",
+    lines = [args.title, "",
              f"Seeds: {args.seeds}. Arms present: {', '.join(arms_present)}."
              + (f" Missing: {', '.join(missing)}." if missing else ""), "",
              "| Arm | Decode | BLEU-4 | METEOR | CIDEr-D | CLIPScore | CLIPScore gap | Active params | Best epochs |",
@@ -164,7 +176,8 @@ def main(argv=None):
                       f"{box_summary['accuracy']['mean']:.3f} (seeds {', '.join(f'{v:.3f}' for v in box_summary['accuracy']['per_seed'])}); "
                       f"majority class '{box_summary['majority_class']}' gives {box_summary['majority_baseline_accuracy']:.3f}. "
                       f"{box_summary['boxes']} boxes. Labels are detector pseudo-labels."]
-    (work / "results" / "region-study.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(args.output_md or work / "results" / "region-study.md").write_text("\n".join(lines) + "\n",
+                                                                             encoding="utf-8")
     print("\n".join(lines))
 
 

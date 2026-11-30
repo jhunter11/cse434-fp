@@ -80,6 +80,59 @@ DESCRIPTIONS = {
 }
 
 
+def arm_inputs(arm_key, cache_dir, cached_rows):
+    """Load the visual inputs of one arm: grid features for P, C and G, packed regions for the rest.
+
+    ``cached_rows`` must be exactly the records that the caches were built from.
+    Returns ``(inputs, cache_meta)``.
+    """
+    arm, cache_dir = ARMS[arm_key], Path(cache_dir)
+    if arm["kind"] == "grid":
+        return load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
+    regions, cache_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
+    if arm["kind"] in ("cells", "object_cells"):
+        grids, grid_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
+        if arm["kind"] == "cells":
+            regions = cell_regions(grids, regions, include_boxes=arm["boxes"],
+                                   cells_per_side=arm.get("cells_per_side"))
+        else:
+            regions = object_cell_regions(grids, regions)
+        cache_meta = {**cache_meta, "cache_file_sha256": [cache_meta["cache_file_sha256"],
+                                                          grid_meta["cache_file_sha256"]]}
+    return regions, cache_meta
+
+
+def write_captions(caption, rows, path_for, name, arm_key, seed, beams, model_id, digest, device):
+    """Caption ``rows`` with greedy decoding and with ``beams`` beams, and write one JSONL file per decode.
+
+    ``caption(num_beams)`` returns {image_id: tokens}. ``path_for(model_name)`` gives each output path.
+    Returns {model_name: {"path", "sha256"}}.
+    """
+    image_ids = [row["image_id"] for row in rows]
+    outputs = {}
+    for num_beams, model_name in ((1, name), (beams, f"region-{arm_key.lower()}-beam-s{seed}")):
+        started = time.perf_counter()
+        captions = {image_id: " ".join(tokens).strip() for image_id, tokens in caption(num_beams).items()}
+        latency = (time.perf_counter() - started) / len(rows)
+        empty = sorted(image_id for image_id, text in captions.items() if not text)
+        if empty or set(captions) != set(image_ids):
+            raise RuntimeError(f"Caption coverage failed: {len(empty)} empty, {len(captions)} of {len(image_ids)}")
+        generation = ({"strategy": "greedy", "max_new_tokens": 24} if num_beams == 1 else
+                      {"strategy": "beam", "num_beams": num_beams, "length_penalty": 1.0, "max_new_tokens": 24})
+        path = path_for(model_name)
+        write_jsonl(path, [{
+            "image_id": row["image_id"], "model": model_name, "caption": captions[row["image_id"]],
+            "model_id": model_id, "revision": digest[:40], "latency_seconds": latency, "device": device,
+            "device_name": torch.cuda.get_device_name(0) if device == "cuda" else "CPU",
+            "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+            "generation": generation, "precision": "float32", "torch_version": version("torch"),
+            "image_sha256": row["image_sha256"], "baseline_type": "decoder trained from scratch",
+        } for row in rows])
+        outputs[model_name] = {"path": str(path.resolve()),
+                               "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    return outputs
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--arm", choices=list(ARMS), required=True)
@@ -127,7 +180,7 @@ def main(argv=None):
     common = dict(seed=args.seed, epochs=args.epochs, batch_size=args.batch_size, learning_rate=args.learning_rate,
                   weight_decay=args.weight_decay, max_length=30, device=device)
     if arm["kind"] == "grid":
-        features, cache_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
+        features, cache_meta = arm_inputs(args.arm, cache_dir, cached_rows)
         channels = features[train_rows[0]["image_id"]].shape[0]
         config = ModelConfig(feature_channels=channels, d_model=args.width, n_heads=args.heads, n_layers=args.layers,
                              ff_dim=2 * args.width, dropout=args.dropout, max_length=32,
@@ -144,17 +197,7 @@ def main(argv=None):
                                    num_beams=num_beams)
         box_report = None
     else:
-        regions, cache_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
-        if arm["kind"] in ("cells", "object_cells"):
-            grids, grid_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
-            if arm["kind"] == "cells":
-                regions = cell_regions(grids, regions, include_boxes=arm["boxes"],
-                                       cells_per_side=arm.get("cells_per_side"))
-            else:
-                regions = object_cell_regions(grids, regions)
-            cache_meta = {**cache_meta, "cache_file_sha256": [cache_meta["cache_file_sha256"],
-                                                              grid_meta["cache_file_sha256"]]}
-            del grids
+        regions, cache_meta = arm_inputs(args.arm, cache_dir, cached_rows)
         channels = regions[train_rows[0]["image_id"]]["packed"].shape[1] - 5
         class_names = cache_meta["source"]["class_names"]
         config = ModelConfig(feature_channels=channels, d_model=args.width, n_heads=args.heads, n_layers=args.layers,
@@ -178,27 +221,8 @@ def main(argv=None):
     digest = hashlib.sha256((run_dir / "best.pt").read_bytes()).hexdigest()
     model_id = (f"CaptionBench region study arm {args.arm}: {DESCRIPTIONS[args.arm]}; decoder from scratch "
                 f"(width {args.width}, {args.layers} layers, {active} active parameters)")
-    outputs = {}
-    for num_beams, model_name in ((1, name), (args.beams, f"region-{args.arm.lower()}-beam-s{args.seed}")):
-        started = time.perf_counter()
-        captions = {image_id: " ".join(tokens).strip() for image_id, tokens in caption(num_beams).items()}
-        latency = (time.perf_counter() - started) / len(predict_rows)
-        empty = sorted(image_id for image_id, text in captions.items() if not text)
-        if empty or set(captions) != set(predict_ids):
-            raise RuntimeError(f"Caption coverage failed: {len(empty)} empty, {len(captions)} of {len(predict_ids)}")
-        generation = ({"strategy": "greedy", "max_new_tokens": 24} if num_beams == 1 else
-                      {"strategy": "beam", "num_beams": num_beams, "length_penalty": 1.0, "max_new_tokens": 24})
-        path = work / f"confirm-{model_name}.jsonl"
-        write_jsonl(path, [{
-            "image_id": row["image_id"], "model": model_name, "caption": captions[row["image_id"]],
-            "model_id": model_id, "revision": digest[:40], "latency_seconds": latency, "device": device,
-            "device_name": torch.cuda.get_device_name(0) if device == "cuda" else "CPU",
-            "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
-            "generation": generation, "precision": "float32", "torch_version": version("torch"),
-            "image_sha256": row["image_sha256"], "baseline_type": "decoder trained from scratch",
-        } for row in predict_rows])
-        outputs[model_name] = {"path": str(path.resolve()),
-                               "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    outputs = write_captions(caption, predict_rows, lambda model_name: work / f"confirm-{model_name}.jsonl", name,
+                             args.arm, args.seed, args.beams, model_id, digest, device)
     summary = {"arm": args.arm, "description": DESCRIPTIONS[args.arm], "seed": args.seed, "model": name,
                "allocated_parameters": allocated, "active_parameters": active,
                "vocabulary_size": len(vocab), "best_epoch": result["best_epoch"], "epochs_requested": args.epochs,
