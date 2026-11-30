@@ -70,6 +70,8 @@ Seven metrics, three pairwise tests. A value is the share of pairs where the met
 
 - N2: give the geometry term the wrong boxes. 18% of BG captions and 23% of BGK captions change. No metric changes. Controls without a geometry term change 0%.
 - N1: swap the content of the top box with an object of another class. Grid arms adopt the donor word in about 64% of captions, box arms in about 39%. This is the opposite of the prediction.
+- The control arms explain N1. With 4 uniform tiles, the model adopts the donor word in 39% of captions, as the box arms do. The whole-view token is not the cause, because GR responds like G.
+- GB (boxes plus cells) takes its object words from the cells. A box-only edit changes the object word in 3% of captions, and a cell-only edit in 55%.
 - N3: the study arms name an object that neither the detector nor the references support in 4% to 7% of captions. The tile arms give 6.8% to 8.5%. References give 2%, BLIP large 17%. Those captions have a smaller CIDEr-D gap in all 62 caption files.
 
 ## Slide 8. What is new and what is not (0:30)

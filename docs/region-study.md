@@ -217,6 +217,35 @@ The blind share depends on the zero point of each metric, so this order does not
 - **N3, unsupported objects.** The six study arms and GR and GB named an unsupported object in 4% to 7% of captions. The tile arms GR4 and GR16 gave 6.8% to 8.5%. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 22 caption sets (62 caption files), the captions with an unsupported object had a smaller CIDEr-D grounding gap.
 - **Per-box classes (BGK).** The head agreed with the detector on 78.6% of 1,278 confirmation boxes. Always predicting "person" gives 51.6%. The per-box loss did not change caption scores.
 
+### Probes of the control arms
+
+The predictions are in "N1 and N2 on the control arms" above. They were committed before the run (commit `76b9e05`). The rerun gave the six study arms the same counts and scores as before. Only their CLIPScore changes moved, by less than 0.0000001, because CLIP embedded the captions in other batches.
+
+| Contrast or variant | Prediction | Result | Prediction held |
+|---|---|---|---|
+| N1: GR - G | GR adopts the donor word less often | No reliable change. Adopted -0.015 [-0.040, +0.011] | No |
+| N1: GB - BG | GB adopts the donor word more often | Adopted +0.206 [+0.148, +0.262] | Yes |
+| N1: GB variants | The cell edit moves GB about as much as the full edit. The box edit moves it little | Full edit: 59% adopted. Cell edit: 55%. Box edit: 3% adopted, and the target word drops from 0.2% of captions | Yes |
+| N1: GR4 - GR, GR16 - GR | Fewer tiles adopt the donor word less often | GR4: -0.238 [-0.294, -0.184]. GR16: -0.046 [-0.080, -0.013] | Yes |
+| N2 relation: control arms | Fewer changed captions than BG (18%). No metric changes reliably | GR 13%, GR16 6%, GR4 2%. GB 26%, more than BG (+0.076 [+0.026, +0.124]). GB CIDEr-D -0.017 [-0.035, -0.001]. Four more intervals exclude zero, all smaller than 0.003 | Partly. GB changes more captions, and its CIDEr-D falls a little |
+
+The swap response follows the token count, as the scores do (N1, top box, donor word adopted):
+
+| Arm | Visual tokens | Donor word adopted |
+|---|---|---|
+| GR4 | whole view + 4 tiles | 0.390 |
+| BC, BG, BGK | whole view + detected boxes (median 4) | 0.386 to 0.400 |
+| GR16 | whole view + 16 tiles | 0.582 |
+| GR | whole view + 64 cells | 0.626 |
+| G | 64 cells, grid model | 0.637 |
+
+What this shows:
+
+- The whole-view token does not explain the weak swap response of the box arms. GR has a whole-view token, and it responds like G. This removes the first N1 limit.
+- The box arms follow an object swap about as often as 4 tiles do. More tokens give a stronger response.
+- GB takes its object words from the grid cells. An edit of its box token alone changes 44% of its captions, but it almost never changes the object word. So the boxes add nothing on top of the cells because the model does not read them for objects.
+- GB is the only arm whose score falls when its positions are permuted: CIDEr-D -0.017 under scope "relation" and -0.032 under scope "all".
+
 ### Post hoc check (written after the results)
 
 We checked two simple reasons for the box deficit. Neither holds:
@@ -283,7 +312,6 @@ The 18 runs of the six study arms took 31.2 minutes on one RTX 5070 with three p
 - Automatic metrics do not measure binding accuracy. A binding claim needs the human-checked probe set from the Part 1 review, which does not exist yet.
 - Frozen DINOv2 and the COCO detector carry outside pretraining. Their overlap with Flickr8k images is unknown. COCO and Flickr8k both come from Flickr.
 - Per-box accuracy is agreement with the detector, not correctness against people.
-- The probes N1 and N2 ran on the six study arms only. The control arms have scores, grounding gaps, and N3 counts, but no N1 or N2 results.
 - The control arms test the token count with uniform tiles. They do not test boxes of other sizes or other detectors.
 - Local runs use one RTX 5070 with PyTorch `2.12.0.dev20260407+cu128` and NLTK 3.10.4. The November 13 cloud runs used other versions.
   Do not mix these runs with the cloud scores in one controlled comparison.
