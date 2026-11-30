@@ -120,21 +120,21 @@ Both arms use the fixed settings, the same seeds, and no per-box loss, as GR doe
 How we read the results:
 
 - GR4 lower than GR and close to BG: the box deficit comes from too few tokens. Then detected boxes carry no more caption information than 4 fixed tiles.
-- GR4 close to GR and higher than BG: the token count does not explain the deficit. Then the cause is in the detected boxes, for example their overlap or the parts of the image that they leave out.
+- GR4 close to GR and higher than BG: the token count does not explain the deficit. Then the cause is in the detected boxes. Examples are their overlap, or the parts of the image that they leave out.
 - Other outcomes leave the cause open.
 
 These three contrasts add 24 intervals (3 contrasts, 4 metrics, 2 decoders).
 
 ## Hybrid arm OC (added November 30, after the background check)
 
-The control arms show that more grid cells give better captions, and that the box features add nothing on top of the cells. The background check ("Where fine detail matters") shows that the cells outside the boxes can be averaged at no measurable cost. The hybrid arm OC uses the detector to choose where the fine cells go, not as a feature. This design and its predictions were written before OC was trained.
+The control arms show that more grid cells give better captions. They also show that the box features add nothing on top of the cells. The background check ("Where fine detail matters") shows that an average of the cells outside the boxes costs nothing measurable. The hybrid arm OC uses the detector to choose where the fine cells go, not as a feature. This design and its predictions were written before OC was trained.
 
 OC gets these tokens (`object_cell_regions` in `src/captionbench/custom/region_data.py`):
 
-- the whole-view token;
-- every 8 x 8 grid cell whose center lies inside a detected box, with its cell box;
-- every cell inside the box that joins the two top boxes, which holds a possible interaction;
-- one background token for each quarter of the image that has cells left: their mean, with the quarter as its box.
+- the whole-view token
+- every 8 x 8 grid cell whose center lies inside a detected box, with its cell box
+- every cell inside the box that joins the two top boxes, which holds a possible interaction
+- one background token for each quarter of the image that has cells left. It is their mean, with the quarter as its box
 
 On the confirmation images, OC has 43 tokens per image on average (median 46, range 5 to 65). GR has 65. OC uses `RegionCaptioner` with ORT geometry, the fixed settings, the same seeds, and no per-box loss.
 
@@ -144,7 +144,7 @@ On the confirmation images, OC has 43 tokens per image on average (median 46, ra
 | OC - GR16 | At a similar small budget, do detector-chosen cells beat uniform tiles? | OC scores higher |
 | OC - BG | Do the grid cells under the boxes beat the box features? | OC scores higher |
 
-Claim rule: if the lower end of the greedy CIDEr-D interval for OC - GR is above -0.04, the claim is "a third fewer visual tokens (43 against 65), at most 0.04 CIDEr-D lower". If it is not, we report the loss. A detector still has to run, so this is a saving in visual tokens, not in total compute.
+Claim rule: the lower end of the greedy CIDEr-D interval for OC - GR decides the claim. If it is above -0.04, the claim is "a third fewer visual tokens (43 against 65), at most 0.04 CIDEr-D lower". If it is not, we report the loss. A detector still has to run, so this is a saving in visual tokens, not in total compute.
 
 These three contrasts add 24 intervals. N1, N2, and N3 also run for OC.
 
@@ -200,6 +200,7 @@ Files: `results/region-study/region-study.md` (scores and contrasts), `probes.md
 | GB (control) | 0.712 ± 0.017 | 0.436 ± 0.003 | 0.731 ± 0.006 | 0.275 ± 0.008 |
 | GR4 (control) | 0.607 ± 0.023 | 0.412 ± 0.008 | 0.711 ± 0.010 | 0.233 ± 0.019 |
 | GR16 (control) | 0.649 ± 0.013 | 0.418 ± 0.004 | 0.722 ± 0.004 | 0.246 ± 0.008 |
+| OC (hybrid) | 0.682 ± 0.029 | 0.430 ± 0.009 | 0.733 ± 0.007 | 0.265 ± 0.016 |
 | BLIP base (released) | 0.551 | 0.358 | 0.720 | 0.229 |
 | BLIP large (released) | 0.703 | 0.467 | 0.756 | 0.205 |
 
@@ -228,6 +229,7 @@ Wording under the claim rules: "On the exploratory confirmation sample, under th
 | Box arms (BC, BG, BGK) | 0.08 | 0.42 to 0.44 | 0.61 to 0.62 |
 | Cell arms (GR, GB) | 0.07 | 0.41 | 0.60 to 0.61 |
 | Tile arms (GR16, GR4) | 0.08, 0.09 | 0.43, 0.45 | 0.61, 0.62 |
+| Hybrid arm (OC) | 0.08 | 0.42 | 0.60 to 0.61 |
 | BLIP base, BLIP large | 0.07 to 0.08 | 0.41 to 0.42 | 0.60 to 0.65 |
 
 The blind share is the score on other images divided by the score on the own image. CLIPScore keeps about 60% of its value on the wrong image. CIDEr-D keeps about 7%. The order is the same for every system.
@@ -237,7 +239,7 @@ The blind share depends on the zero point of each metric, so this order does not
 
 - **N1, object swap (primary variant, top box).** Grid arms dropped the target word in 57% to 59% of captions and adopted the donor word in 63% to 65%. Box arms dropped it in 34% to 37% and adopted the donor word in 39% to 40%. Box minus grid: dropped -0.229 [-0.291, -0.173], adopted -0.252 [-0.310, -0.200]. This is the opposite of the prediction. The two limits in the N1 description apply: the box arms keep the whole-view region, and one grid box covers 22.5 of 64 cells on average.
 - **N2, geometry permutation (scope "relation").** Wrong boxes in the geometry term changed 18% of BG captions and 23% of BGK captions. Wrong cells changed 7% of G captions. No metric changed reliably for any arm. The controls (C, BC) did not change at all. So the trained models use box geometry, but the four metrics do not register that use.
-- **N3, unsupported objects.** The six study arms and GR and GB named an unsupported object in 4% to 7% of captions. The tile arms GR4 and GR16 gave 6.8% to 8.5%. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 22 caption sets (62 caption files), the captions with an unsupported object had a smaller CIDEr-D grounding gap.
+- **N3, unsupported objects.** The six study arms, GR, GB, and OC named an unsupported object in 4% to 7% of captions. The tile arms GR4 and GR16 gave 6.8% to 8.5%. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 24 caption sets (68 caption files), the captions with an unsupported object had a smaller CIDEr-D grounding gap.
 - **Per-box classes (BGK).** The head agreed with the detector on 78.6% of 1,278 confirmation boxes. Always predicting "person" gives 51.6%. The per-box loss did not change caption scores.
 
 ### Probes of the control arms
@@ -267,7 +269,7 @@ What this shows:
 - The whole-view token does not explain the weak swap response of the box arms. GR has a whole-view token, and it responds like G. This removes the first N1 limit.
 - The box arms follow an object swap about as often as 4 tiles do. More tokens give a stronger response.
 - GB takes its object words from the grid cells. An edit of its box token alone changes 44% of its captions, but it almost never changes the object word. So the boxes add nothing on top of the cells because the model does not read them for objects.
-- GB is the only arm whose score falls when its positions are permuted: CIDEr-D -0.017 under scope "relation" and -0.032 under scope "all".
+- GB is the only arm whose score falls when its positions are permuted. CIDEr-D falls by 0.017 under scope "relation" and by 0.032 under scope "all".
 
 ### Post hoc check (written after the results)
 
@@ -294,7 +296,7 @@ The control contrasts add 24 intervals, so about one of them can exclude zero by
 
 - The box deficit comes mostly from the loss of the 64 grid cells. Grid cells added back to the boxes recover nearly all of it.
 - Detected boxes add no measurable gain on top of the grid cells.
-- The region model with cell boxes costs a little against the grid model (GR - G). The cost is at most 0.035 in CIDEr-D, less than half of the box deficit, and one seed gives most of it.
+- The region model with cell boxes costs a little against the grid model (GR - G). The cost is at most 0.035 in CIDEr-D, less than half of the box deficit. One seed gives most of it.
 
 Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, grid cells added to the detected boxes raised CIDEr-D (GB - BG: +0.074, 95% CI [+0.029, +0.118]). Detected boxes added to the grid cells produced no reliable change. This result does not establish anything about human-rated grounding."
 
@@ -322,22 +324,53 @@ The tile contrasts add 24 intervals. The study now reports 96 intervals in all. 
 - Under the fixed recipe, the caption scores rise with the number of visual tokens: 4 tiles, then 16, then 64.
 - The box arm BG scores between 4 and 16 tiles, close to 16 tiles. This comparison was not planned, so it has no interval.
 - So the box deficit is mostly an effect of the token count. Detected boxes are not worse than fixed tiles of a similar count. Under beam search, they beat 4 tiles.
-- Fewer tokens also give a larger blind share on every metric (see "Grounding gap") and more unsupported object words (see N3).
+- Fewer tokens also give a larger blind share on every metric (see "Grounding gap"). They also give more unsupported object words (see N3).
 
 Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, captions scored higher with more grid tiles (GR4 - GR CIDEr-D: -0.077, 95% CI [-0.130, -0.027]). The box arm scored between the 4-tile and 16-tile arms. This result does not establish anything about human-rated grounding."
 
 ### Where fine detail matters (post hoc, no training)
 
-This check (`scripts/object_cell_check.py`, `results/region-study/object-cell-check.json`) asks where fine detail matters, with no training. The detected boxes cover a median of 38 of the 64 cells. In each quadrant of the image, we replaced a set of cells with their mean, in the trained G and GR runs:
+This check (`scripts/object_cell_check.py`, `results/region-study/object-cell-check.json`) asks where fine detail matters, with no training. The detected boxes cover a median of 38 of the 64 cells. In the trained G and GR runs, we replaced a set of cells with their mean, in each quadrant of the image:
 
 - Background cells (outside every box) averaged: no reliable change. GR CIDEr-D +0.001 [-0.019, +0.021], G -0.015 [-0.045, +0.013].
 - Object cells (inside the boxes) averaged: GR CIDEr-D -0.069 [-0.113, -0.029], G -0.069 [-0.111, -0.028].
 
-The object edit touches more cells (36 against 28 on average), and both edits give the models inputs that they did not see in training. So this check shows that background detail costs nothing measurable here. It does not measure how much object detail is worth.
+The object edit touches more cells (36 against 28 on average). Both edits give the models inputs that they did not see in training. So this check shows that background detail costs nothing measurable here. It does not measure how much object detail is worth.
+
+### Hybrid arm OC
+
+The design, predictions, and claim rule are in "Hybrid arm OC" above. They were committed before training (commit `6eb8bb0`).
+
+| Arm | Visual tokens per image | CIDEr-D, greedy | METEOR | CLIPScore | CIDEr-D, beam |
+|---|---|---|---|---|---|
+| GR16 | 17 | 0.649 | 0.418 | 0.722 | 0.685 |
+| BG | 7.4 on average | 0.639 | 0.417 | 0.719 | 0.681 |
+| OC | 43 on average | 0.682 | 0.430 | 0.733 | 0.703 |
+| GR | 65 | 0.684 | 0.427 | 0.731 | 0.733 |
+
+| Contrast | Prediction | Result | Prediction held |
+|---|---|---|---|
+| OC - GR | No reliable change | No reliable change on all four metrics under greedy decoding. CIDEr-D -0.002 [-0.043, +0.035]. Beam: CIDEr-D -0.030 [-0.069, +0.010], and CLIPScore favors OC, +0.007 [+0.001, +0.012] | Yes |
+| OC - GR16 | OC scores higher | CLIPScore +0.010 [+0.004, +0.016] (beam +0.008 [+0.003, +0.013]). CIDEr-D +0.033 [-0.015, +0.081], and the METEOR and BLEU intervals touch zero | Partly. Only CLIPScore is reliable |
+| OC - BG | OC scores higher | METEOR +0.013 [+0.001, +0.026] and CLIPScore +0.014 [+0.007, +0.020]. CIDEr-D +0.043 [-0.000, +0.086]. Beam: only CLIPScore is reliable | Mostly. Every point estimate is positive |
+
+**Claim rule.** The lower end of the greedy OC - GR CIDEr-D interval is -0.043. That is below -0.04, so the planned claim does not hold. What we report: OC used a third fewer visual tokens (43 against 65) with no reliable change from GR. The interval does not rule out a loss of up to 0.043 CIDEr-D.
+
+Other measures of OC:
+
+- Token loss on the selection images: 2.682 to 2.688, at the level of GR (2.676 to 2.681).
+- Blind share: CIDEr-D 0.08, METEOR 0.42, CLIPScore 0.60 to 0.61, like the grid arms.
+- N1: OC adopts the donor word in 62% of captions, like GR (63%) and far more than BG (39%). OC - BG: +0.229 [+0.168, +0.287].
+- N2, scope "relation": OC changes 30% of its captions, more than any other arm. No metric changes reliably.
+- N3: OC names an unsupported object in 5.5% to 5.8% of captions.
+
+**Compute.** OC saves visual tokens, not compute, in this code. Every image is padded to 69 slots (1 + 64 + 4), so the decoder does the same work as GR. An OC run trained in about 570 seconds with three runs at once. A GR run trained in 300 to 340 seconds with two at once. The detector also has to run. The saving matters only where each visual token has a cost, for example as input to a language model, and only with code that does not pad.
+
+The hybrid contrasts add 24 intervals. The study now reports 120 intervals in all.
 
 ### Cost
 
-The 18 runs of the six study arms took 31.2 minutes on one RTX 5070 with three processes at once. The six GR and GB runs took 17.0 minutes with two processes. The six GR4 and GR16 runs took 9.3 minutes with three processes. Every run selected epoch 5, 6, or 7 of 30.
+The 18 runs of the six study arms took 31.2 minutes on one RTX 5070 with three processes at once. The six GR and GB runs took 17.0 minutes with two processes. The six GR4 and GR16 runs took 9.3 minutes with three processes. The three OC runs took 10.1 minutes with three processes. Every run selected epoch 5, 6, or 7 of 30.
 
 ## Claim limits
 

@@ -837,6 +837,93 @@
     "region-gr16-s43": "97f92f5177eb69804a9b25fedbf1ccb9ec1488199e3d6c15016da0e35cf82a28",
     "region-gr16-beam-s43": "85dd60e02df3d75419a719ad367f83b7f4cbc29364732469a10ff202e2ce1fcd"
    }
+  },
+  "region-oc-s17": {
+   "arm": "OC",
+   "seed": 17,
+   "best_epoch": 6,
+   "epochs_requested": 30,
+   "best_search_token_loss": 2.6814801872490497,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "4a732961c2c5301ca1c1847d0ed616def16a071db38643085d4a7e9562df792e",
+   "cache_file_sha256": [
+    "81e098a7677fe32f68ee506f5a7c7bf8edaede5bc42c6b656c2c9c3f5c2781d8",
+    "77b49fe203db5ab6518868d7fccb77c83fb2c4bc92ea420d52610ca24858c043"
+   ],
+   "settings": {
+    "width": 256,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.3,
+    "batch_size": 128,
+    "learning_rate": 0.0009,
+    "weight_decay": 0.05,
+    "box_loss_weight": 0.0
+   },
+   "train_seconds": 573.6,
+   "outputs_sha256": {
+    "region-oc-s17": "e24421a3aecf49353a6114bf7c91fbff41b06a85fbdde8508a91f0bd863d57eb",
+    "region-oc-beam-s17": "ec529314f2e2bf3b68075673bd8079d5ff9e97db42acf9c58275a3521627c56e"
+   }
+  },
+  "region-oc-s29": {
+   "arm": "OC",
+   "seed": 29,
+   "best_epoch": 6,
+   "epochs_requested": 30,
+   "best_search_token_loss": 2.687695359532703,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "426e40cf05f7d30ea482c114348aa178132a486185394efc2d7b6c31f9a15d0e",
+   "cache_file_sha256": [
+    "81e098a7677fe32f68ee506f5a7c7bf8edaede5bc42c6b656c2c9c3f5c2781d8",
+    "77b49fe203db5ab6518868d7fccb77c83fb2c4bc92ea420d52610ca24858c043"
+   ],
+   "settings": {
+    "width": 256,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.3,
+    "batch_size": 128,
+    "learning_rate": 0.0009,
+    "weight_decay": 0.05,
+    "box_loss_weight": 0.0
+   },
+   "train_seconds": 569.6,
+   "outputs_sha256": {
+    "region-oc-s29": "ecad00de99e32e6397aab07e2a81193c5560aa0b9b37cccaba5e895307421c34",
+    "region-oc-beam-s29": "7946b8ef6109d8117f25c3951e4cde7519968ddd430b3118ba3e57a25e0ac9a8"
+   }
+  },
+  "region-oc-s43": {
+   "arm": "OC",
+   "seed": 43,
+   "best_epoch": 7,
+   "epochs_requested": 30,
+   "best_search_token_loss": 2.6873765391554203,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "4f999facb846176d0ec0b1216667c13df1b4e23b86ee93cc1f5eb8437353c9fd",
+   "cache_file_sha256": [
+    "81e098a7677fe32f68ee506f5a7c7bf8edaede5bc42c6b656c2c9c3f5c2781d8",
+    "77b49fe203db5ab6518868d7fccb77c83fb2c4bc92ea420d52610ca24858c043"
+   ],
+   "settings": {
+    "width": 256,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.3,
+    "batch_size": 128,
+    "learning_rate": 0.0009,
+    "weight_decay": 0.05,
+    "box_loss_weight": 0.0
+   },
+   "train_seconds": 574.1,
+   "outputs_sha256": {
+    "region-oc-s43": "3ece7d2b9af3d1d5e6afc23c27d0c87410cc5ded77771f6ef124ba0218b93188",
+    "region-oc-beam-s43": "2730910f2fcf17d07454d19d2ea9a50273fe67f769ec4746d4b6effed72a74fb"
+   }
   }
  },
  "control_stage": {
@@ -856,5 +943,13 @@
   "parallel_processes": 3,
   "wall_minutes": 9.3,
   "note": "trained after the GR and GB results"
+ },
+ "hybrid_stage": {
+  "arms": [
+   "OC"
+  ],
+  "parallel_processes": 3,
+  "wall_minutes": 10.1,
+  "note": "trained after the background check"
  }
 }

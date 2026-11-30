@@ -19,11 +19,14 @@ Every result below uses the 200 confirmation images. The team has seen them, so 
 | 4 | Control arms | The box deficit is mostly an effect of the number of visual tokens. Detected boxes add nothing on top of the grid cells | GR, GB, GR4, GR16 in `docs/region-study.md` |
 | 5 | Probes | The object-swap response follows the token count. GB reads object words from its grid cells, not its boxes. The models use geometry, but the metrics do not register it | `results/region-study/probes.md` |
 | 6 | Background check | Averaging the cells outside the boxes costs nothing measurable. Averaging the cells inside the boxes costs CIDEr-D | `results/region-study/object-cell-check.json` |
-| 7 | New and copied work | An evaluation and analysis project. No new captioning method gives a benefit yet | `docs/audit-plan.md` |
+| 7 | Hybrid arm OC | The detector chooses where the fine grid cells go. OC matched GR with a third fewer visual tokens (43 against 65): CIDEr-D -0.002 [-0.043, +0.035]. The planned bound of 0.04 was missed by 0.003, and this code saves no compute | `docs/region-study.md`, "Hybrid arm OC" |
+| 8 | New and copied work | An evaluation and analysis project. OC is a token saving built from known parts, not a new method with a proven benefit | `docs/audit-plan.md` |
 
 ## Until the 5 pm meeting
 
 One experiment, then documents. Nothing else starts.
+
+Status at 15:58: OC is trained, scored, and probed, and claim 7 above has its result. Only documents remain before the meeting.
 
 | Time | Work | Done when |
 |---|---|---|

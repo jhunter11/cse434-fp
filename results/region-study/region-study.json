@@ -17,7 +17,8 @@
   "GR",
   "GB",
   "GR4",
-  "GR16"
+  "GR16",
+  "OC"
  ],
  "arms_missing": [],
  "scorer": {
@@ -94,6 +95,12 @@
   "confirm-region-gr4-s17.jsonl",
   "confirm-region-gr4-s29.jsonl",
   "confirm-region-gr4-s43.jsonl",
+  "confirm-region-oc-beam-s17.jsonl",
+  "confirm-region-oc-beam-s29.jsonl",
+  "confirm-region-oc-beam-s43.jsonl",
+  "confirm-region-oc-s17.jsonl",
+  "confirm-region-oc-s29.jsonl",
+  "confirm-region-oc-s43.jsonl",
   "confirm-region-p-beam-s17.jsonl",
   "confirm-region-p-beam-s29.jsonl",
   "confirm-region-p-beam-s43.jsonl",
@@ -140,14 +147,14 @@
     ]
    },
    "clipscore": {
-    "mean": 0.73929349022607,
-    "sd": 0.0039018103207321747,
-    "min": 0.7348000755533576,
-    "max": 0.741824876703322,
+    "mean": 0.7392934895431003,
+    "sd": 0.0039018110926234764,
+    "min": 0.7348000740632414,
+    "max": 0.74182487744838,
     "per_seed": [
-     0.741824876703322,
-     0.7412555184215307,
-     0.7348000755533576
+     0.74182487744838,
+     0.7412555171176791,
+     0.7348000740632414
     ]
    },
    "cider_d_grounding_gap": {
@@ -162,14 +169,14 @@
     ]
    },
    "clipscore_grounding_gap": {
-    "mean": 0.2985805097874254,
-    "sd": 0.003958689989984135,
-    "min": 0.29430848282761873,
-    "max": 0.3021249144338071,
+    "mean": 0.2985805099861076,
+    "sd": 0.003958689668540529,
+    "min": 0.29430848359130324,
+    "max": 0.30212491473183034,
     "per_seed": [
-     0.29930813210085033,
-     0.3021249144338071,
-     0.29430848282761873
+     0.29930813163518905,
+     0.30212491473183034,
+     0.29430848359130324
     ]
    },
    "caption_words": {
@@ -895,6 +902,85 @@
     ]
    }
   },
+  "OC/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.26483218766251954,
+    "sd": 0.015609785136423863,
+    "min": 0.24747450429147427,
+    "max": 0.2777179894141972,
+    "per_seed": [
+     0.24747450429147427,
+     0.26930406928188727,
+     0.2777179894141972
+    ]
+   },
+   "meteor": {
+    "mean": 0.42971527662339587,
+    "sd": 0.00867293207800741,
+    "min": 0.42420683613909654,
+    "max": 0.43971260140731006,
+    "per_seed": [
+     0.4252263923237812,
+     0.42420683613909654,
+     0.43971260140731006
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6819266758855015,
+    "sd": 0.028711955179068667,
+    "min": 0.6495010696703614,
+    "max": 0.7041237430572942,
+    "per_seed": [
+     0.6495010696703614,
+     0.692155214928849,
+     0.7041237430572942
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7325100761527817,
+    "sd": 0.007079968458391106,
+    "min": 0.724339459836483,
+    "max": 0.7368335546925664,
+    "per_seed": [
+     0.724339459836483,
+     0.7368335546925664,
+     0.7363572139292955
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6296383634603703,
+    "sd": 0.02768787386603917,
+    "min": 0.5979755524175903,
+    "max": 0.6493061939938778,
+    "per_seed": [
+     0.5979755524175903,
+     0.6416333439696428,
+     0.6493061939938778
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.28833516587503255,
+    "sd": 0.008748489171852954,
+    "min": 0.27824851306155324,
+    "max": 0.29385874123312533,
+    "per_seed": [
+     0.27824851306155324,
+     0.29385874123312533,
+     0.2928982433304191
+    ]
+   },
+   "caption_words": {
+    "mean": 10.206666666666667,
+    "sd": 0.2656281862553997,
+    "min": 9.9,
+    "max": 10.365,
+    "per_seed": [
+     9.9,
+     10.365,
+     10.355
+    ]
+   }
+  },
   "P/beam3": {
    "bleu4_corpus": {
     "mean": 0.2844054544512618,
@@ -930,14 +1016,14 @@
     ]
    },
    "clipscore": {
-    "mean": 0.7400999535496036,
-    "sd": 0.006072215788029141,
-    "min": 0.7347717868164182,
-    "max": 0.746711160428822,
+    "mean": 0.740099953301251,
+    "sd": 0.006072218678583331,
+    "min": 0.7347717834636569,
+    "max": 0.7467111630365253,
     "per_seed": [
      0.7388169134035707,
-     0.746711160428822,
-     0.7347717868164182
+     0.7467111630365253,
+     0.7347717834636569
     ]
    },
    "cider_d_grounding_gap": {
@@ -952,14 +1038,14 @@
     ]
    },
    "clipscore_grounding_gap": {
-    "mean": 0.3009067474585026,
-    "sd": 0.008439093589658062,
-    "min": 0.2932386691961437,
-    "max": 0.3099483515135944,
+    "mean": 0.30090674743987617,
+    "sd": 0.008439090848971187,
+    "min": 0.29323867193423214,
+    "max": 0.3099483487196267,
     "per_seed": [
      0.2995332216657698,
-     0.3099483515135944,
-     0.2932386691961437
+     0.3099483487196267,
+     0.29323867193423214
     ]
    },
    "caption_words": {
@@ -1684,6 +1770,85 @@
      10.545
     ]
    }
+  },
+  "OC/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.272813222498143,
+    "sd": 0.012306794205856135,
+    "min": 0.26190643274947695,
+    "max": 0.2861557641361691,
+    "per_seed": [
+     0.270377470608783,
+     0.26190643274947695,
+     0.2861557641361691
+    ]
+   },
+   "meteor": {
+    "mean": 0.4381892865966707,
+    "sd": 0.01309870460251611,
+    "min": 0.428725492150025,
+    "max": 0.4531389873152515,
+    "per_seed": [
+     0.43270338032473565,
+     0.428725492150025,
+     0.4531389873152515
+    ]
+   },
+   "cider_d": {
+    "mean": 0.702683379703806,
+    "sd": 0.03779448082812397,
+    "min": 0.6705959083725397,
+    "max": 0.7443438758738687,
+    "per_seed": [
+     0.6705959083725397,
+     0.6931103548650097,
+     0.7443438758738687
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7359448845808704,
+    "sd": 0.006622663307655876,
+    "min": 0.728842887468636,
+    "max": 0.741951671615243,
+    "per_seed": [
+     0.728842887468636,
+     0.741951671615243,
+     0.7370400946587324
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6498772361259502,
+    "sd": 0.035640453618978676,
+    "min": 0.6206193455559448,
+    "max": 0.6895705747551326,
+    "per_seed": [
+     0.6206193455559448,
+     0.6394417880667731,
+     0.6895705747551326
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.29528004062051577,
+    "sd": 0.007034063077556194,
+    "min": 0.2873528877273202,
+    "max": 0.3007760101743042,
+    "per_seed": [
+     0.2873528877273202,
+     0.3007760101743042,
+     0.2977112239599228
+    ]
+   },
+   "caption_words": {
+    "mean": 10.385,
+    "sd": 0.2333988003396767,
+    "min": 10.12,
+    "max": 10.56,
+    "per_seed": [
+     10.12,
+     10.475,
+     10.56
+    ]
+   }
   }
  },
  "baselines_same_scorer": {
@@ -1742,16 +1907,16 @@
    "meaning": "content relation block over grid cells (Part 1: C minus P)",
    "decode": "greedy",
    "metric": "clipscore",
-   "difference": -0.008095419965684419,
+   "difference": -0.008095419282714528,
    "ci95": [
-    -0.013274251545468973,
-    -0.0029757147654891104
+    -0.013274250800410912,
+    -0.0029757130270203023
    ],
    "interval_excludes_zero": true,
    "per_seed_difference": [
-    -0.010618479736149378,
-    -0.005339690297841981,
-    -0.008328089863061883
+    -0.010618480481207393,
+    -0.005339688993990399,
+    -0.008328088372945741
    ],
    "seeds_same_sign": true
   },
@@ -1814,16 +1979,16 @@
    "meaning": "content relation block over grid cells (Part 1: C minus P)",
    "decode": "beam3",
    "metric": "clipscore",
-   "difference": -0.005979977237681549,
+   "difference": -0.005979976989328862,
    "ci95": [
-    -0.010983966477215296,
-    -0.0007372656837105735
+    -0.01098396467665832,
+    -0.0007372668012976613
    ],
    "interval_excludes_zero": true,
    "per_seed_difference": [
     -0.002499760687351249,
-    -0.009576977603137471,
-    -0.0058631934225559235
+    -0.009576980210840746,
+    -0.005863190069794633
    ],
    "seeds_same_sign": true
   },
@@ -3428,6 +3593,438 @@
     -0.03022022045902298
    ],
    "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": 0.002675977091622843,
+   "ci95": [
+    -0.00844899099747547,
+    0.01403550230964225
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.002018152663575634,
+    -0.003981035821624901,
+    0.009990814432917883
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": -0.0023649898886973927,
+   "ci95": [
+    -0.043262835396200294,
+    0.03502225210406481
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.04889507352144962,
+    0.042624141999749954,
+    -0.0008240381443926914
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": 0.0015239871417482664,
+   "ci95": [
+    -0.003936222630242512,
+    0.006482205229500928
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.006589707173407122,
+    0.00034792330116029113,
+    0.010813745297491573
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": 0.007825385544314514,
+   "ci95": [
+    -0.007043331032197645,
+    0.022673692016380982
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.002763506628087803,
+    0.02077377131405586,
+    0.005465891946975443
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": -0.0034601188680873974,
+   "ci95": [
+    -0.014241374372278319,
+    0.007871492180117217
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.017202900868015847,
+    -0.004156808281538249,
+    0.01097935254529181
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": -0.030158869216054023,
+   "ci95": [
+    -0.06916165586621689,
+    0.009833145052904
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.05411530643867235,
+    -0.023992471119680503,
+    -0.012368830089809157
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": 0.006557420703272024,
+   "ci95": [
+    0.0013705537344018614,
+    0.011648437753319743
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.0005154140293598397,
+    0.007033332251012325,
+    0.012123515829443932
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR",
+   "meaning": "hybrid: object cells and 4 background means versus all 64 cells",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": -0.0052141865158920895,
+   "ci95": [
+    -0.01945740577246423,
+    0.008367029819387532
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.011469082848794082,
+    -0.007635013630799992,
+    0.003461536931917808
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": 0.011990225486024717,
+   "ci95": [
+    -4.687598558888423e-05,
+    0.02328499003424644
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.0034056905457785502,
+    0.01035635760954734,
+    0.022208628302748334
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": 0.03329050780368174,
+   "ci95": [
+    -0.014734336267527707,
+    0.08058991668192661
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.013941230557077411,
+    0.05107333062096542,
+    0.06273942334715699
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": 0.010369589986900487,
+   "ci95": [
+    0.004292237386107441,
+    0.01632491803417603
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.00380043983459466,
+    0.010622663050889991,
+    0.016685667075216792
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": 0.016031793183784886,
+   "ci95": [
+    -0.0006869118419733601,
+    0.03379827628111956
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.0015011242729452978,
+    0.03157682246386767,
+    0.018019681360432277
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": 0.007375996079220688,
+   "ci95": [
+    -0.004823091098062568,
+    0.01982529352747332
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.0035632914253322934,
+    -0.0023748358361485034,
+    0.02806611549914273
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": 0.017708697246180148,
+   "ci95": [
+    -0.026666881717008796,
+    0.06185825493638106
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.022787053153639714,
+    -0.0013818164319100434,
+    0.0772949613240902
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": 0.008162647609909377,
+   "ci95": [
+    0.002901971216003102,
+    0.013285683467984201
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.003312634862959407,
+    0.01418184228241448,
+    0.0069934656843543275
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - GR16",
+   "meaning": "hybrid versus 16 uniform tiles",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": 0.011310465568309653,
+   "ci95": [
+    -0.004218239507146174,
+    0.02836747115618018
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.003876650790098274,
+    -0.0036270114761100536,
+    0.033681757390940786
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": 0.01291128683665465,
+   "ci95": [
+    0.0006245341681259863,
+    0.02574165904553981
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.019637020106263225,
+    -0.0026965559168444786,
+    0.021793396320545222
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": 0.043318526425111165,
+   "ci95": [
+    -0.00021235603341080328,
+    0.08595708771778124
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.038689709445919984,
+    0.012381457126367512,
+    0.07888441270304591
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": 0.013560862094163897,
+   "ci95": [
+    0.006574005509416265,
+    0.02026354086895784
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.011077805422246456,
+    0.010031050071120262,
+    0.019573730789124943
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": 0.015295961762309004,
+   "ci95": [
+    -0.00020027548575580963,
+    0.03066582086562968
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.015825151554778344,
+    0.0070932997300388045,
+    0.02296943400210988
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": 0.0059688239222325,
+   "ci95": [
+    -0.006304496155513496,
+    0.018335622944315982
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.000558887873913283,
+    -0.001534574792553478,
+    0.018882158685337547
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": 0.021561984839318322,
+   "ci95": [
+    -0.02003404706505593,
+    0.06335441755287682
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.010920101227545498,
+    0.0049578249785857675,
+    0.07064823076691473
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": 0.013400802885492644,
+   "ci95": [
+    0.007614594201246902,
+    0.019106183076898264
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.012424953840672992,
+    0.015125403925776548,
+    0.012652050890028521
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "OC - BG",
+   "meaning": "hybrid versus the detected box features",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": 0.003636575574689569,
+   "ci95": [
+    -0.01116391428880642,
+    0.01802263366862659
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.00527662909887594,
+    -0.003012266078390974,
+    0.019198621901335616
+   ],
+   "seeds_same_sign": false
   }
  ],
  "box_classification": {
@@ -4508,6 +5105,36 @@
    "allocated_parameters": 4354996,
    "active_parameters": 4334436,
    "checkpoint_sha256": "74992a7fd99a39b3b06fde373c90a768586e92ea9941f74bedcfe77ebeb84946",
+   "box_classification_confirm": null
+  },
+  "region-oc-s17": {
+   "arm": "OC",
+   "seed": 17,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.6814801872490497,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "4a732961c2c5301ca1c1847d0ed616def16a071db38643085d4a7e9562df792e",
+   "box_classification_confirm": null
+  },
+  "region-oc-s29": {
+   "arm": "OC",
+   "seed": 29,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.687695359532703,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "426e40cf05f7d30ea482c114348aa178132a486185394efc2d7b6c31f9a15d0e",
+   "box_classification_confirm": null
+  },
+  "region-oc-s43": {
+   "arm": "OC",
+   "seed": 43,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.6873765391554203,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "4f999facb846176d0ec0b1216667c13df1b4e23b86ee93cc1f5eb8437353c9fd",
    "box_classification_confirm": null
   },
   "region-p-s17": {

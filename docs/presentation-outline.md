@@ -65,6 +65,7 @@ Seven metrics, three pairwise tests. A value is the share of pairs where the met
 - The box arm (median 4 boxes, at most 16) scores 0.639, between 4 and 16 tiles. Under beam search it beats 4 tiles.
 - Message: the box deficit is mostly a token-count effect. Object boxes are not worse than fixed tiles of a similar count. They add nothing on top of the dense grid.
 - Chart: CIDEr-D against the number of visual tokens (4, 16, 64 tiles), with BG marked at its box count.
+- Hybrid OC: the detector chooses where the fine cells go, and the background becomes 4 tokens. OC scores 0.682 with 43 tokens, GR 0.684 with 65. No reliable change, but the interval allows a loss of up to 0.043, so the planned 0.04 bound was missed. Add OC to the chart.
 
 ## Slide 7. Do the models use what the metrics miss? (1:00)
 
@@ -79,6 +80,7 @@ Seven metrics, three pairwise tests. A value is the share of pairs where the met
 - New: one panel joins the grounding gap and three pairwise tests on the same metrics and systems.
 - New: the blind share follows the zero point of each metric, so it cannot rank metrics.
 - New: the control arms that locate the box deficit.
+- A token saving, not a method claim: the hybrid OC matches the grid with a third fewer visual tokens. It is built from known parts (object-guided token reduction), and our code saves no compute.
 - Copies, and we say so: the pairwise tests (PASCAL-50S HI, FOIL, ARO), ORT geometry, CHAIR-style counting, BLIP baselines.
 
 ## Slide 9. Limits (0:30)
