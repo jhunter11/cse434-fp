@@ -303,6 +303,15 @@ The tile contrasts add 24 intervals. The study now reports 96 intervals in all. 
 
 Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, captions scored higher with more grid tiles (GR4 - GR CIDEr-D: -0.077, 95% CI [-0.130, -0.027]). The box arm scored between the 4-tile and 16-tile arms. This result does not establish anything about human-rated grounding."
 
+### Where fine detail matters (post hoc, no training)
+
+This check (`scripts/object_cell_check.py`, `results/region-study/object-cell-check.json`) asks where fine detail matters, with no training. The detected boxes cover a median of 38 of the 64 cells. In each quadrant of the image, we replaced a set of cells with their mean, in the trained G and GR runs:
+
+- Background cells (outside every box) averaged: no reliable change. GR CIDEr-D +0.001 [-0.019, +0.021], G -0.015 [-0.045, +0.013].
+- Object cells (inside the boxes) averaged: GR CIDEr-D -0.069 [-0.113, -0.029], G -0.069 [-0.111, -0.028].
+
+The object edit touches more cells (36 against 28 on average), and both edits give the models inputs that they did not see in training. So this check shows that background detail costs nothing measurable here. It does not measure how much object detail is worth.
+
 ### Cost
 
 The 18 runs of the six study arms took 31.2 minutes on one RTX 5070 with three processes at once. The six GR and GB runs took 17.0 minutes with two processes. The six GR4 and GR16 runs took 9.3 minutes with three processes. Every run selected epoch 5, 6, or 7 of 30.
