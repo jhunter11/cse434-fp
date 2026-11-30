@@ -69,7 +69,8 @@ def main(argv=None):
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--score-threshold", type=float, default=0.3)
     parser.add_argument("--max-boxes", type=int, default=16)
-    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=4,
+                        help="Images per step. 16 overflowed 12 GB of GPU memory and ran 14 times slower")
     parser.add_argument("--limit", type=int, help="Smoke runs only: first N train and first N val images")
     args = parser.parse_args(argv)
 
