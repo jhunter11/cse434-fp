@@ -1,0 +1,3239 @@
+{
+ "schema": "captionbench-grounding-gap/v1",
+ "split": "val",
+ "image_count": 200,
+ "image_ids_sha256": "7833610a756ffb8d149ed0eb6fcfee7d7998b1adb3e1b85462e36cfc927b2de6",
+ "shifts": [
+  1,
+  37,
+  73,
+  109,
+  151
+ ],
+ "donor_maps": null,
+ "definition": "matched = caption scored on its own image; mismatched = mean over the donor assignments (fixed cyclic shifts of the sorted image order, or the donor maps); gap = matched - mismatched; blind_share = mismatched / matched",
+ "interval": "95% percentile bootstrap over images; fixed captions; excludes training-seed variation",
+ "scales": {
+  "bleu4": "0-1",
+  "meteor": "0-1",
+  "cider_d": "0-10",
+  "clipscore": "0-2.5"
+ },
+ "prediction_files": [
+  "confirm-region-bc-beam-s17.jsonl",
+  "confirm-region-bc-beam-s29.jsonl",
+  "confirm-region-bc-beam-s43.jsonl",
+  "confirm-region-bc-s17.jsonl",
+  "confirm-region-bc-s29.jsonl",
+  "confirm-region-bc-s43.jsonl",
+  "confirm-region-bg-beam-s17.jsonl",
+  "confirm-region-bg-beam-s29.jsonl",
+  "confirm-region-bg-beam-s43.jsonl",
+  "confirm-region-bg-s17.jsonl",
+  "confirm-region-bg-s29.jsonl",
+  "confirm-region-bg-s43.jsonl",
+  "confirm-region-bgk-beam-s17.jsonl",
+  "confirm-region-bgk-beam-s29.jsonl",
+  "confirm-region-bgk-beam-s43.jsonl",
+  "confirm-region-bgk-s17.jsonl",
+  "confirm-region-bgk-s29.jsonl",
+  "confirm-region-bgk-s43.jsonl",
+  "confirm-region-c-beam-s17.jsonl",
+  "confirm-region-c-beam-s29.jsonl",
+  "confirm-region-c-beam-s43.jsonl",
+  "confirm-region-c-s17.jsonl",
+  "confirm-region-c-s29.jsonl",
+  "confirm-region-c-s43.jsonl",
+  "confirm-region-g-beam-s17.jsonl",
+  "confirm-region-g-beam-s29.jsonl",
+  "confirm-region-g-beam-s43.jsonl",
+  "confirm-region-g-s17.jsonl",
+  "confirm-region-g-s29.jsonl",
+  "confirm-region-g-s43.jsonl",
+  "confirm-region-p-beam-s17.jsonl",
+  "confirm-region-p-beam-s29.jsonl",
+  "confirm-region-p-beam-s43.jsonl",
+  "confirm-region-p-s17.jsonl",
+  "confirm-region-p-s29.jsonl",
+  "confirm-region-p-s43.jsonl",
+  "val-blip-base.jsonl",
+  "val-blip-large.jsonl"
+ ],
+ "scorer_provenance": {
+  "tokenizer": "nltk.tokenize.wordpunct_tokenize",
+  "normalization": "str.lower; punctuation retained; no downloads for BLEU",
+  "bleu4_corpus": "nltk.translate.bleu_score.corpus_bleu; no smoothing; auto_reweigh=False; scale 0-1",
+  "bleu4_sentence": "nltk.translate.bleu_score.sentence_bleu; method1 epsilon=0.1; auto_reweigh=False; scale 0-1",
+  "meteor": "nltk.translate.meteor_score.meteor_score; best of five references; default alpha=0.9 beta=3 gamma=0.5",
+  "cider_d": "captionbench.evaluation.cider_d; n=1-4; sigma=6; document frequency over the evaluated reference images; scale 0-10; WordPunct tokens; no PTB tokenizer or stemming",
+  "clipscore": {
+   "model_id": "openai/clip-vit-base-patch32",
+   "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+   "prefix": "A photo depicting ",
+   "weight": 2.5,
+   "formula": "2.5 * max(cosine(image, text), 0); reference-free",
+   "device": "cuda",
+   "torch_version": "2.12.0.dev20260407+cu128",
+   "transformers_version": "5.5.0"
+  },
+  "nltk_version": "3.10.4"
+ },
+ "models": {
+  "blip-base": {
+   "image_count": 200,
+   "caption_tokens_mean": 6.745,
+   "mean_latency_seconds": 0.1107842609996078,
+   "condition": {
+    "model_id": "Salesforce/blip-image-captioning-base",
+    "revision": "82a37760796d32b1411fe092ab5d4e227313294b",
+    "precision": "float32",
+    "generation": {
+     "do_sample": false,
+     "max_new_tokens": 32,
+     "num_beams": 3
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "preprocessing + generation + decoding; excludes model load and image I/O",
+    "torch_version": "2.12.0.dev20260407+cu128",
+    "transformers_version": "5.5.0"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.22898348145128794,
+     "mismatched": 0.03155816364395486,
+     "gap": 0.19742531780733308,
+     "blind_share": 0.13781851618265437
+    },
+    "bleu4_sentence": {
+     "matched": 0.1994205306265505,
+     "mismatched": 0.05278123814035478,
+     "gap": 0.1466392924861957,
+     "matched_ci95": [
+      0.17257314122663714,
+      0.22687307627329048
+     ],
+     "gap_ci95": [
+      0.12085655240082162,
+      0.17284176050231198
+     ],
+     "blind_share": 0.26467304030594924
+    },
+    "meteor": {
+     "matched": 0.35797186929104624,
+     "mismatched": 0.1483049764722195,
+     "gap": 0.20966689281882672,
+     "matched_ci95": [
+      0.333474130979345,
+      0.38364354179208526
+     ],
+     "gap_ci95": [
+      0.1879539359489945,
+      0.23367885638224903
+     ],
+     "blind_share": 0.41429226482498066
+    },
+    "cider_d": {
+     "matched": 0.5514194906480384,
+     "mismatched": 0.041584561844516976,
+     "gap": 0.5098349288035214,
+     "matched_ci95": [
+      0.48415232656120266,
+      0.6255181156616884
+     ],
+     "gap_ci95": [
+      0.4439193835784721,
+      0.5845754594101603
+     ],
+     "blind_share": 0.0754136597450446
+    },
+    "clipscore": {
+     "matched": 0.7199444195255638,
+     "mismatched": 0.4666226696036756,
+     "gap": 0.2533217499218881,
+     "matched_ci95": [
+      0.7084776729345321,
+      0.7312137629836798
+     ],
+     "gap_ci95": [
+      0.2390367105975747,
+      0.2677208288758993
+     ],
+     "blind_share": 0.6481370741246599
+    }
+   }
+  },
+  "blip-large": {
+   "image_count": 200,
+   "caption_tokens_mean": 13.09,
+   "mean_latency_seconds": 0.20581013549995986,
+   "condition": {
+    "model_id": "Salesforce/blip-image-captioning-large",
+    "revision": "353689b859fcf0523410b1806dace5fb46ecdf41",
+    "precision": "float32",
+    "generation": {
+     "do_sample": false,
+     "max_new_tokens": 32,
+     "num_beams": 3
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "preprocessing + generation + decoding; excludes model load and image I/O",
+    "torch_version": "2.12.0.dev20260407+cu128",
+    "transformers_version": "5.5.0"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.20481892797853363,
+     "mismatched": 0.02015930502357332,
+     "gap": 0.1846596229549603,
+     "blind_share": 0.09842500994676696
+    },
+    "bleu4_sentence": {
+     "matched": 0.1708217562506784,
+     "mismatched": 0.03885027914096002,
+     "gap": 0.13197147710971838,
+     "matched_ci95": [
+      0.15091117863882192,
+      0.19286349687129117
+     ],
+     "gap_ci95": [
+      0.11244562332985604,
+      0.15327089181956696
+     ],
+     "blind_share": 0.22743168079801152
+    },
+    "meteor": {
+     "matched": 0.46722207630543655,
+     "mismatched": 0.19660696314606096,
+     "gap": 0.27061511315937564,
+     "matched_ci95": [
+      0.4453040251371403,
+      0.48954545304702635
+     ],
+     "gap_ci95": [
+      0.2484200645512249,
+      0.29352943929419073
+     ],
+     "blind_share": 0.42079981472778977
+    },
+    "cider_d": {
+     "matched": 0.7030546724458582,
+     "mismatched": 0.05160953072098241,
+     "gap": 0.6514451417248757,
+     "matched_ci95": [
+      0.6332035944232819,
+      0.7727387430200817
+     ],
+     "gap_ci95": [
+      0.5826982661792854,
+      0.7206033197096409
+     ],
+     "blind_share": 0.07340756379790198
+    },
+    "clipscore": {
+     "matched": 0.75572744384408,
+     "mismatched": 0.45096081295982005,
+     "gap": 0.3047666308842599,
+     "matched_ci95": [
+      0.7445031754672528,
+      0.7661280479282141
+     ],
+     "gap_ci95": [
+      0.2905447743833065,
+      0.31873426320031284
+     ],
+     "blind_share": 0.5967241452367599
+    }
+   }
+  },
+  "region-bc-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.23,
+   "mean_latency_seconds": 0.004687927999984822,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "cc8b18b36dcf4b446fe5d7ffa95dd72f1c1e9f68",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.25848173781789463,
+     "mismatched": 0.04307943299705714,
+     "gap": 0.2154023048208375,
+     "blind_share": 0.1666633525475886
+    },
+    "bleu4_sentence": {
+     "matched": 0.22217447268839102,
+     "mismatched": 0.0518624953722222,
+     "gap": 0.17031197731616882,
+     "matched_ci95": [
+      0.19422850850696524,
+      0.25151505135319446
+     ],
+     "gap_ci95": [
+      0.14290660778255074,
+      0.19937819538527018
+     ],
+     "blind_share": 0.23343138725465332
+    },
+    "meteor": {
+     "matched": 0.42457966748954107,
+     "mismatched": 0.18217722992815347,
+     "gap": 0.24240243756138757,
+     "matched_ci95": [
+      0.4005028014305526,
+      0.4494838693934342
+     ],
+     "gap_ci95": [
+      0.21765576527668948,
+      0.2680272012413411
+     ],
+     "blind_share": 0.42907667012255396
+    },
+    "cider_d": {
+     "matched": 0.6638657535841738,
+     "mismatched": 0.05411316818933737,
+     "gap": 0.6097525853948363,
+     "matched_ci95": [
+      0.5773397015488179,
+      0.7571795342412644
+     ],
+     "gap_ci95": [
+      0.524385201065272,
+      0.7033176779929482
+     ],
+     "blind_share": 0.08151221522903301
+    },
+    "clipscore": {
+     "matched": 0.7244953511282801,
+     "mismatched": 0.44015748454257847,
+     "gap": 0.2843378665857017,
+     "matched_ci95": [
+      0.7111722081899643,
+      0.7377875406295061
+     ],
+     "gap_ci95": [
+      0.2684254459105432,
+      0.3003364180214703
+     ],
+     "blind_share": 0.6075366582506112
+    }
+   }
+  },
+  "region-bc-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.46,
+   "mean_latency_seconds": 0.0049167260000103855,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "05136264e5dc2fc37110211c1f02fd0cdfa65d2c",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2516685410458978,
+     "mismatched": 0.047808861972068295,
+     "gap": 0.20385967907382951,
+     "blind_share": 0.18996757311574036
+    },
+    "bleu4_sentence": {
+     "matched": 0.2124092284411854,
+     "mismatched": 0.05293629646921485,
+     "gap": 0.15947293197197054,
+     "matched_ci95": [
+      0.18674393457055238,
+      0.23975589210762713
+     ],
+     "gap_ci95": [
+      0.13444890843945914,
+      0.18712543392303058
+     ],
+     "blind_share": 0.24921843960217827
+    },
+    "meteor": {
+     "matched": 0.4205255543126242,
+     "mismatched": 0.1838365725832965,
+     "gap": 0.23668898172932767,
+     "matched_ci95": [
+      0.3951584652855105,
+      0.4458290348048922
+     ],
+     "gap_ci95": [
+      0.21136070804468138,
+      0.2630426696817249
+     ],
+     "blind_share": 0.4371590993650531
+    },
+    "cider_d": {
+     "matched": 0.6590020154867149,
+     "mismatched": 0.058149205142375295,
+     "gap": 0.6008528103443396,
+     "matched_ci95": [
+      0.5812949977791787,
+      0.7440525810063603
+     ],
+     "gap_ci95": [
+      0.5234310002217494,
+      0.6852334711234773
+     ],
+     "blind_share": 0.08823828118253692
+    },
+    "clipscore": {
+     "matched": 0.7204643437638879,
+     "mismatched": 0.43518930779770015,
+     "gap": 0.2852750359661877,
+     "matched_ci95": [
+      0.7070646716281772,
+      0.7335217656567693
+     ],
+     "gap_ci95": [
+      0.26960242878645657,
+      0.30027377787977455
+     ],
+     "blind_share": 0.6040400355195389
+    }
+   }
+  },
+  "region-bc-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.14,
+   "mean_latency_seconds": 0.004840411499972106,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "03aae4344769cdc9d20275d412b2f3772f20f06e",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2530843788571592,
+     "mismatched": 0.045270604297763375,
+     "gap": 0.20781377455939581,
+     "blind_share": 0.17887553748749585
+    },
+    "bleu4_sentence": {
+     "matched": 0.22454349933216708,
+     "mismatched": 0.05308748680518192,
+     "gap": 0.17145601252698517,
+     "matched_ci95": [
+      0.19464782296876662,
+      0.25642005760848774
+     ],
+     "gap_ci95": [
+      0.14122192322182933,
+      0.2036266474996129
+     ],
+     "blind_share": 0.2364240646604052
+    },
+    "meteor": {
+     "matched": 0.42147577131103986,
+     "mismatched": 0.18336096081659317,
+     "gap": 0.2381148104944467,
+     "matched_ci95": [
+      0.3957807838128838,
+      0.44733613698029445
+     ],
+     "gap_ci95": [
+      0.21221887553732496,
+      0.2654280541784337
+     ],
+     "blind_share": 0.4350450803998335
+    },
+    "cider_d": {
+     "matched": 0.6790825138358636,
+     "mismatched": 0.053258427122159474,
+     "gap": 0.6258240867137042,
+     "matched_ci95": [
+      0.5928867985697491,
+      0.7754669594171681
+     ],
+     "gap_ci95": [
+      0.5405497313012666,
+      0.7230712550954782
+     ],
+     "blind_share": 0.07842703358878153
+    },
+    "clipscore": {
+     "matched": 0.7126553375273943,
+     "mismatched": 0.4414391446858644,
+     "gap": 0.27121619284152987,
+     "matched_ci95": [
+      0.6989474467933178,
+      0.7260815031826496
+     ],
+     "gap_ci95": [
+      0.2554540160484612,
+      0.2874084771797061
+     ],
+     "blind_share": 0.6194286654997453
+    }
+   }
+  },
+  "region-bc-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 9.755,
+   "mean_latency_seconds": 0.004320574500015936,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "cc8b18b36dcf4b446fe5d7ffa95dd72f1c1e9f68",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.24157890277411231,
+     "mismatched": 0.04367901550649808,
+     "gap": 0.19789988726761423,
+     "blind_share": 0.18080641564689953
+    },
+    "bleu4_sentence": {
+     "matched": 0.2144914073613778,
+     "mismatched": 0.05205403873471403,
+     "gap": 0.1624373686266638,
+     "matched_ci95": [
+      0.1867856602890509,
+      0.2444993407699085
+     ],
+     "gap_ci95": [
+      0.1349789166131479,
+      0.19192583420728454
+     ],
+     "blind_share": 0.24268589299249985
+    },
+    "meteor": {
+     "matched": 0.41467578702213315,
+     "mismatched": 0.17485640775194333,
+     "gap": 0.23981937927018981,
+     "matched_ci95": [
+      0.38986866862884884,
+      0.4384105566258962
+     ],
+     "gap_ci95": [
+      0.2154694466767889,
+      0.26428819897724126
+     ],
+     "blind_share": 0.4216701655228557
+    },
+    "cider_d": {
+     "matched": 0.6330704919364422,
+     "mismatched": 0.052508316545391676,
+     "gap": 0.5805621753910504,
+     "matched_ci95": [
+      0.554751054185504,
+      0.7206385509669098
+     ],
+     "gap_ci95": [
+      0.504533306540024,
+      0.6707946662957258
+     ],
+     "blind_share": 0.08294229033607099
+    },
+    "clipscore": {
+     "matched": 0.7161774756386876,
+     "mismatched": 0.4456427517347038,
+     "gap": 0.2705347239039838,
+     "matched_ci95": [
+      0.7035118917003274,
+      0.728642127290368
+     ],
+     "gap_ci95": [
+      0.25493709087371824,
+      0.28606537226587536
+     ],
+     "blind_share": 0.6222518396536826
+    }
+   }
+  },
+  "region-bc-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.51,
+   "mean_latency_seconds": 0.00421487799998431,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "05136264e5dc2fc37110211c1f02fd0cdfa65d2c",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.24881353859185862,
+     "mismatched": 0.04541452743148403,
+     "gap": 0.2033990111603746,
+     "blind_share": 0.1825243420776221
+    },
+    "bleu4_sentence": {
+     "matched": 0.2166477425510762,
+     "mismatched": 0.05214146270151185,
+     "gap": 0.16450627984956437,
+     "matched_ci95": [
+      0.1921637846397788,
+      0.24275861773718863
+     ],
+     "gap_ci95": [
+      0.14032665440183295,
+      0.19016477565751988
+     ],
+     "blind_share": 0.24067392573554808
+    },
+    "meteor": {
+     "matched": 0.4270402573286628,
+     "mismatched": 0.17915923305478693,
+     "gap": 0.2478810242738759,
+     "matched_ci95": [
+      0.40400900535930284,
+      0.45193984230108797
+     ],
+     "gap_ci95": [
+      0.2239162801395568,
+      0.273243420857656
+     ],
+     "blind_share": 0.4195371044770158
+    },
+    "cider_d": {
+     "matched": 0.6433116220258607,
+     "mismatched": 0.05150294233097201,
+     "gap": 0.5918086796948888,
+     "matched_ci95": [
+      0.5658720772309175,
+      0.7280368256959443
+     ],
+     "gap_ci95": [
+      0.5143857167462794,
+      0.6767996805113285
+     ],
+     "blind_share": 0.08005908888880858
+    },
+    "clipscore": {
+     "matched": 0.7168764399364591,
+     "mismatched": 0.4367595169600099,
+     "gap": 0.28011692297644913,
+     "matched_ci95": [
+      0.7037308627739549,
+      0.7302049985155463
+     ],
+     "gap_ci95": [
+      0.2642560049518943,
+      0.2953377745207399
+     ],
+     "blind_share": 0.6092535514191573
+    }
+   }
+  },
+  "region-bc-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.52,
+   "mean_latency_seconds": 0.004226469499990344,
+   "condition": {
+    "model_id": "CaptionBench region study arm BC: detected boxes + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4334176 active parameters)",
+    "revision": "03aae4344769cdc9d20275d412b2f3772f20f06e",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.23873922130809969,
+     "mismatched": 0.04490731008243147,
+     "gap": 0.19383191122566823,
+     "blind_share": 0.1881019374880063
+    },
+    "bleu4_sentence": {
+     "matched": 0.2098556123352207,
+     "mismatched": 0.05187103950019325,
+     "gap": 0.15798457283502745,
+     "matched_ci95": [
+      0.18060694769314317,
+      0.23966491473134524
+     ],
+     "gap_ci95": [
+      0.12805836992441436,
+      0.1884153320859897
+     ],
+     "blind_share": 0.24717489764979506
+    },
+    "meteor": {
+     "matched": 0.40181800584297805,
+     "mismatched": 0.181892221175227,
+     "gap": 0.21992578466775106,
+     "matched_ci95": [
+      0.37696742320759996,
+      0.42588407077737506
+     ],
+     "gap_ci95": [
+      0.19466556163559098,
+      0.24521505226866702
+     ],
+     "blind_share": 0.4526731468731309
+    },
+    "cider_d": {
+     "matched": 0.6331755492328573,
+     "mismatched": 0.050175526848300754,
+     "gap": 0.5830000223845565,
+     "matched_ci95": [
+      0.5476333722681024,
+      0.7292748689906052
+     ],
+     "gap_ci95": [
+      0.49943567491337404,
+      0.6783438930637898
+     ],
+     "blind_share": 0.07924425841947372
+    },
+    "clipscore": {
+     "matched": 0.7030899820849299,
+     "mismatched": 0.439260066524148,
+     "gap": 0.26382991556078195,
+     "matched_ci95": [
+      0.6895547389984131,
+      0.7175300937145949
+     ],
+     "gap_ci95": [
+      0.24749661741778253,
+      0.28045222159475086
+     ],
+     "blind_share": 0.6247565428561141
+    }
+   }
+  },
+  "region-bg-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.03,
+   "mean_latency_seconds": 0.006198529499961296,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "afce814354badfe7e4acca85b8ca207759a7a64e",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.27698092747996267,
+     "mismatched": 0.048847426443377286,
+     "gap": 0.2281335010365854,
+     "blind_share": 0.17635664263168807
+    },
+    "bleu4_sentence": {
+     "matched": 0.2409647885015545,
+     "mismatched": 0.055009386099261544,
+     "gap": 0.18595540240229294,
+     "matched_ci95": [
+      0.21283445199044312,
+      0.27302998363899333
+     ],
+     "gap_ci95": [
+      0.15744450365270082,
+      0.2181853422038559
+     ],
+     "blind_share": 0.22828806831628293
+    },
+    "meteor": {
+     "matched": 0.43214449245082237,
+     "mismatched": 0.18341783151457253,
+     "gap": 0.24872666093624982,
+     "matched_ci95": [
+      0.4069750947901704,
+      0.4570604937365583
+     ],
+     "gap_ci95": [
+      0.22296203799768446,
+      0.2749785772596487
+     ],
+     "blind_share": 0.4244363510786738
+    },
+    "cider_d": {
+     "matched": 0.6815160096000852,
+     "mismatched": 0.05368275072488452,
+     "gap": 0.6278332588752007,
+     "matched_ci95": [
+      0.5977633655297406,
+      0.7719995765654696
+     ],
+     "gap_ci95": [
+      0.5441078308050608,
+      0.7193901114422018
+     ],
+     "blind_share": 0.0787696106455161
+    },
+    "clipscore": {
+     "matched": 0.716417933627963,
+     "mismatched": 0.44205278493463995,
+     "gap": 0.2743651486933231,
+     "matched_ci95": [
+      0.7031286280602217,
+      0.7294373828917742
+     ],
+     "gap_ci95": [
+      0.25832940941676497,
+      0.29028033496811984
+     ],
+     "blind_share": 0.6170319923401005
+    }
+   }
+  },
+  "region-bg-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.495,
+   "mean_latency_seconds": 0.006403035500043188,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "77bcd3163f38fca62546b93e8738317c6eedc0fb",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26597432612765187,
+     "mismatched": 0.0444786897488235,
+     "gap": 0.22149563637882838,
+     "blind_share": 0.16722926004322827
+    },
+    "bleu4_sentence": {
+     "matched": 0.23491082274661226,
+     "mismatched": 0.051984001975881815,
+     "gap": 0.18292682077073047,
+     "matched_ci95": [
+      0.20758999236389436,
+      0.2650082556468091
+     ],
+     "gap_ci95": [
+      0.15577053045147593,
+      0.2130914288384041
+     ],
+     "blind_share": 0.22129249460743075
+    },
+    "meteor": {
+     "matched": 0.43026006694257846,
+     "mismatched": 0.18394150742333995,
+     "gap": 0.2463185595192385,
+     "matched_ci95": [
+      0.40601117896604644,
+      0.45383720425364416
+     ],
+     "gap_ci95": [
+      0.22211093310293456,
+      0.2707041216422697
+     ],
+     "blind_share": 0.42751238508008776
+    },
+    "cider_d": {
+     "matched": 0.688152529886424,
+     "mismatched": 0.055559120038497146,
+     "gap": 0.6325934098479269,
+     "matched_ci95": [
+      0.6101550748357353,
+      0.773731136245951
+     ],
+     "gap_ci95": [
+      0.5518526436049223,
+      0.718973716427666
+     ],
+     "blind_share": 0.08073663559395312
+    },
+    "clipscore": {
+     "matched": 0.7268262676894665,
+     "mismatched": 0.4346225301455706,
+     "gap": 0.29220373754389584,
+     "matched_ci95": [
+      0.712851545587182,
+      0.7407868074253201
+     ],
+     "gap_ci95": [
+      0.27579909370280803,
+      0.3083145673573017
+     ],
+     "blind_share": 0.5979730638068537
+    }
+   }
+  },
+  "region-bg-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.215,
+   "mean_latency_seconds": 0.003715023499971721,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "a8eca7da1b5d78932df171904f488c9b5af26a7a",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26021498874710164,
+     "mismatched": 0.046874140878587635,
+     "gap": 0.213340847868514,
+     "blind_share": 0.18013620623577448
+    },
+    "bleu4_sentence": {
+     "matched": 0.2312977660634116,
+     "mismatched": 0.05416193059919361,
+     "gap": 0.177135835464218,
+     "matched_ci95": [
+      0.20355180323890643,
+      0.2621695516389189
+     ],
+     "gap_ci95": [
+      0.14922880351440992,
+      0.2083656977298881
+     ],
+     "blind_share": 0.234165385688787
+    },
+    "meteor": {
+     "matched": 0.43425682862991394,
+     "mismatched": 0.1833764721565348,
+     "gap": 0.25088035647337914,
+     "matched_ci95": [
+      0.40989283935200144,
+      0.45888239486028676
+     ],
+     "gap_ci95": [
+      0.22647776264435507,
+      0.27619529945692106
+     ],
+     "blind_share": 0.42227654251307917
+    },
+    "cider_d": {
+     "matched": 0.673695645106954,
+     "mismatched": 0.053453983165112545,
+     "gap": 0.6202416619418414,
+     "matched_ci95": [
+      0.5938865599398253,
+      0.7607190123315115
+     ],
+     "gap_ci95": [
+      0.5417905449526256,
+      0.7063752608024081
+     ],
+     "blind_share": 0.07934440953173498
+    },
+    "clipscore": {
+     "matched": 0.7243880437687039,
+     "mismatched": 0.4419131470657885,
+     "gap": 0.2824748967029154,
+     "matched_ci95": [
+      0.7105942673981189,
+      0.7377191783860326
+     ],
+     "gap_ci95": [
+      0.26633858190849424,
+      0.2985421723127365
+     ],
+     "blind_share": 0.610050305036358
+    }
+   }
+  },
+  "region-bg-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.335,
+   "mean_latency_seconds": 0.005988415499959956,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "afce814354badfe7e4acca85b8ca207759a7a64e",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2356948017655908,
+     "mismatched": 0.04854814154046021,
+     "gap": 0.1871466602251306,
+     "blind_share": 0.20597883863702493
+    },
+    "bleu4_sentence": {
+     "matched": 0.20549810446911887,
+     "mismatched": 0.05441623370920772,
+     "gap": 0.15108187075991117,
+     "matched_ci95": [
+      0.1789515938806269,
+      0.233058005056964
+     ],
+     "gap_ci95": [
+      0.12496802302699034,
+      0.17871385019925262
+     ],
+     "blind_share": 0.2648016333278884
+    },
+    "meteor": {
+     "matched": 0.40558937221751795,
+     "mismatched": 0.1815545348113649,
+     "gap": 0.22403483740615307,
+     "matched_ci95": [
+      0.3813555429058785,
+      0.4290014721871448
+     ],
+     "gap_ci95": [
+      0.19909249228032716,
+      0.24917240275196537
+     ],
+     "blind_share": 0.4476313908787458
+    },
+    "cider_d": {
+     "matched": 0.6108113602244414,
+     "mismatched": 0.05124079504480166,
+     "gap": 0.5595705651796397,
+     "matched_ci95": [
+      0.5316187373365,
+      0.696238028651559
+     ],
+     "gap_ci95": [
+      0.4794894816844436,
+      0.6445249814223318
+     ],
+     "blind_share": 0.08388972173990565
+    },
+    "clipscore": {
+     "matched": 0.7132616544142365,
+     "mismatched": 0.44352620244026186,
+     "gap": 0.2697354519739747,
+     "matched_ci95": [
+      0.7002548575401306,
+      0.7255908261984587
+     ],
+     "gap_ci95": [
+      0.25393584845587613,
+      0.2854528613016009
+     ],
+     "blind_share": 0.62182818842898
+    }
+   }
+  },
+  "region-bg-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.14,
+   "mean_latency_seconds": 0.005520727000039187,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "77bcd3163f38fca62546b93e8738317c6eedc0fb",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26683733496661693,
+     "mismatched": 0.045266616228244974,
+     "gap": 0.22157071873837197,
+     "blind_share": 0.16964123942366655
+    },
+    "bleu4_sentence": {
+     "matched": 0.23246037832129626,
+     "mismatched": 0.0533419051179482,
+     "gap": 0.17911847320334806,
+     "matched_ci95": [
+      0.2055288158207887,
+      0.2606861650735545
+     ],
+     "gap_ci95": [
+      0.1523647243522469,
+      0.2070638584659239
+     ],
+     "blind_share": 0.2294666536428906
+    },
+    "meteor": {
+     "matched": 0.426903392055941,
+     "mismatched": 0.1800802797262417,
+     "gap": 0.24682311232969925,
+     "matched_ci95": [
+      0.4026245244627674,
+      0.45231070642401994
+     ],
+     "gap_ci95": [
+      0.22050750212460155,
+      0.27352852095244495
+     ],
+     "blind_share": 0.421829114214778
+    },
+    "cider_d": {
+     "matched": 0.6797737578024815,
+     "mismatched": 0.05208525866678976,
+     "gap": 0.6276884991356918,
+     "matched_ci95": [
+      0.6010159417059748,
+      0.763671468617504
+     ],
+     "gap_ci95": [
+      0.5516434586755984,
+      0.7106163452775229
+     ],
+     "blind_share": 0.07662146128612972
+    },
+    "clipscore": {
+     "matched": 0.7268025046214461,
+     "mismatched": 0.43774473504163325,
+     "gap": 0.2890577695798129,
+     "matched_ci95": [
+      0.7137541852891445,
+      0.7404585896059871
+     ],
+     "gap_ci95": [
+      0.273149046972394,
+      0.3046298072766513
+     ],
+     "blind_share": 0.6022884239641302
+    }
+   }
+  },
+  "region-bg-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.065,
+   "mean_latency_seconds": 0.0028717129999859025,
+   "condition": {
+    "model_id": "CaptionBench region study arm BG: detected boxes + relation block with ORT box geometry; decoder from scratch (width 256, 2 layers, 4334436 active parameters)",
+    "revision": "a8eca7da1b5d78932df171904f488c9b5af26a7a",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.24648100584735663,
+     "mismatched": 0.03878368271201997,
+     "gap": 0.20769732313533668,
+     "blind_share": 0.15734957985378534
+    },
+    "bleu4_sentence": {
+     "matched": 0.21405102345679033,
+     "mismatched": 0.05036423891766618,
+     "gap": 0.16368678453912416,
+     "matched_ci95": [
+      0.1884666592936829,
+      0.24266153428097006
+     ],
+     "gap_ci95": [
+      0.13784444518104316,
+      0.19255048257137294
+     ],
+     "blind_share": 0.2352908110613777
+    },
+    "meteor": {
+     "matched": 0.41791920508676483,
+     "mismatched": 0.18144889714556503,
+     "gap": 0.2364703079411998,
+     "matched_ci95": [
+      0.39358636249140394,
+      0.44104186961729924
+     ],
+     "gap_ci95": [
+      0.21186297736254445,
+      0.26087936631401604
+     ],
+     "blind_share": 0.434172191507433
+    },
+    "cider_d": {
+     "matched": 0.6252393303542483,
+     "mismatched": 0.04827593289086809,
+     "gap": 0.5769633974633802,
+     "matched_ci95": [
+      0.5454967307797605,
+      0.702337245591973
+     ],
+     "gap_ci95": [
+      0.4994523058678723,
+      0.654299328490789
+     ],
+     "blind_share": 0.07721192597323635
+    },
+    "clipscore": {
+     "matched": 0.7167834831401706,
+     "mismatched": 0.44485219128429887,
+     "gap": 0.27193129185587167,
+     "matched_ci95": [
+      0.7034469591453671,
+      0.7307241063565015
+     ],
+     "gap_ci95": [
+      0.2556704124622047,
+      0.28795115834102036
+     ],
+     "blind_share": 0.6206228264851156
+    }
+   }
+  },
+  "region-bgk-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.82,
+   "mean_latency_seconds": 0.007383033000005526,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "71afa5e4c3eef2667c0662252343b02693e03d6c",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.25869609100790825,
+     "mismatched": 0.04179987945083687,
+     "gap": 0.21689621155707137,
+     "blind_share": 0.16157909185245117
+    },
+    "bleu4_sentence": {
+     "matched": 0.228401509980086,
+     "mismatched": 0.05079177694782484,
+     "gap": 0.17760973303226116,
+     "matched_ci95": [
+      0.199623416258227,
+      0.2582861631698778
+     ],
+     "gap_ci95": [
+      0.14847270595812437,
+      0.2074144666271241
+     ],
+     "blind_share": 0.2223793395772791
+    },
+    "meteor": {
+     "matched": 0.4328046503295222,
+     "mismatched": 0.18604350057097607,
+     "gap": 0.24676114975854616,
+     "matched_ci95": [
+      0.4072443591154608,
+      0.45849279450494473
+     ],
+     "gap_ci95": [
+      0.2208847016952776,
+      0.272515154754734
+     ],
+     "blind_share": 0.4298555951959599
+    },
+    "cider_d": {
+     "matched": 0.6812910825384333,
+     "mismatched": 0.054247341969917276,
+     "gap": 0.6270437405685161,
+     "matched_ci95": [
+      0.5959121390545823,
+      0.7700008004637132
+     ],
+     "gap_ci95": [
+      0.5433816114635472,
+      0.7172898776170613
+     ],
+     "blind_share": 0.07962432411091636
+    },
+    "clipscore": {
+     "matched": 0.7227582219988108,
+     "mismatched": 0.44139131556265054,
+     "gap": 0.2813669064361602,
+     "matched_ci95": [
+      0.7090674573555589,
+      0.7363865615800023
+     ],
+     "gap_ci95": [
+      0.2648399905767292,
+      0.2973435055464506
+     ],
+     "blind_share": 0.6107039700523487
+    }
+   }
+  },
+  "region-bgk-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.725,
+   "mean_latency_seconds": 0.00686281649999728,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "5be18677e76797235ed9bbecec004e01ed254ae4",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2563232352501536,
+     "mismatched": 0.043773038897168604,
+     "gap": 0.212550196352985,
+     "blind_share": 0.17077280900597705
+    },
+    "bleu4_sentence": {
+     "matched": 0.2235968417091748,
+     "mismatched": 0.05130814731721209,
+     "gap": 0.1722886943919627,
+     "matched_ci95": [
+      0.1965308970336225,
+      0.2546218659973749
+     ],
+     "gap_ci95": [
+      0.145295558101317,
+      0.20251043571383215
+     ],
+     "blind_share": 0.22946722737679337
+    },
+    "meteor": {
+     "matched": 0.41773288720395035,
+     "mismatched": 0.18379571921189006,
+     "gap": 0.2339371679920603,
+     "matched_ci95": [
+      0.39273502333425675,
+      0.44254839529047063
+     ],
+     "gap_ci95": [
+      0.2091950890609959,
+      0.2585957293894735
+     ],
+     "blind_share": 0.439983838577103
+    },
+    "cider_d": {
+     "matched": 0.666559740580941,
+     "mismatched": 0.05547445491477869,
+     "gap": 0.6110852856661624,
+     "matched_ci95": [
+      0.5797790780142927,
+      0.7585640440503536
+     ],
+     "gap_ci95": [
+      0.5261427716945157,
+      0.7015765764703762
+     ],
+     "blind_share": 0.08322503076232875
+    },
+    "clipscore": {
+     "matched": 0.7228302884846926,
+     "mismatched": 0.4363072953745723,
+     "gap": 0.2865229931101203,
+     "matched_ci95": [
+      0.7097558127716184,
+      0.7366267776116728
+     ],
+     "gap_ci95": [
+      0.2699083239771426,
+      0.3027661625482142
+     ],
+     "blind_share": 0.6036095918022838
+    }
+   }
+  },
+  "region-bgk-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.425,
+   "mean_latency_seconds": 0.002413617999991402,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "7b0d7a49fe75c3017b728c18f236f9fe4b9f005f",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2659553160649024,
+     "mismatched": 0.044558223366485614,
+     "gap": 0.2213970926984168,
+     "blind_share": 0.16754026212287423
+    },
+    "bleu4_sentence": {
+     "matched": 0.23207975941862063,
+     "mismatched": 0.05204567423182753,
+     "gap": 0.18003408518679312,
+     "matched_ci95": [
+      0.20308299318277437,
+      0.2647159599995042
+     ],
+     "gap_ci95": [
+      0.1507430440676696,
+      0.21297091057600803
+     ],
+     "blind_share": 0.22425770503298664
+    },
+    "meteor": {
+     "matched": 0.43249593068593506,
+     "mismatched": 0.18550271214466083,
+     "gap": 0.24699321854127418,
+     "matched_ci95": [
+      0.40758918584883025,
+      0.45766155315037305
+     ],
+     "gap_ci95": [
+      0.22102339533132187,
+      0.274429515542336
+     ],
+     "blind_share": 0.42891204051435816
+    },
+    "cider_d": {
+     "matched": 0.7151202665474464,
+     "mismatched": 0.055067517144382336,
+     "gap": 0.660052749403064,
+     "matched_ci95": [
+      0.6244817195199464,
+      0.8164311614972908
+     ],
+     "gap_ci95": [
+      0.5710567401534489,
+      0.7617006471687767
+     ],
+     "blind_share": 0.07700455394761035
+    },
+    "clipscore": {
+     "matched": 0.7160430574789644,
+     "mismatched": 0.4388123519718647,
+     "gap": 0.2772307055070996,
+     "matched_ci95": [
+      0.7028201974928379,
+      0.7293475553393364
+     ],
+     "gap_ci95": [
+      0.2610675971210003,
+      0.2938507486321032
+     ],
+     "blind_share": 0.6128295601619683
+    }
+   }
+  },
+  "region-bgk-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.235,
+   "mean_latency_seconds": 0.005767678499978501,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "71afa5e4c3eef2667c0662252343b02693e03d6c",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.23890667399956136,
+     "mismatched": 0.04148550148812015,
+     "gap": 0.1974211725114412,
+     "blind_share": 0.1736473108666538
+    },
+    "bleu4_sentence": {
+     "matched": 0.2063732521814869,
+     "mismatched": 0.051955140865993156,
+     "gap": 0.15441811131549374,
+     "matched_ci95": [
+      0.18011881949900815,
+      0.23507701560485614
+     ],
+     "gap_ci95": [
+      0.127695141377362,
+      0.18263186067872791
+     ],
+     "blind_share": 0.25175326897646233
+    },
+    "meteor": {
+     "matched": 0.4121485004451549,
+     "mismatched": 0.17989920638475718,
+     "gap": 0.2322492940603977,
+     "matched_ci95": [
+      0.3851842366399005,
+      0.4381498710110803
+     ],
+     "gap_ci95": [
+      0.20530382279571058,
+      0.25905461454971174
+     ],
+     "blind_share": 0.43649123117141264
+    },
+    "cider_d": {
+     "matched": 0.6575933886732027,
+     "mismatched": 0.05352893862662745,
+     "gap": 0.6040644500465752,
+     "matched_ci95": [
+      0.5729280945668749,
+      0.7494594358286862
+     ],
+     "gap_ci95": [
+      0.5222363652018757,
+      0.6954473615325637
+     ],
+     "blind_share": 0.08140127250158405
+    },
+    "clipscore": {
+     "matched": 0.7203058928251267,
+     "mismatched": 0.4435054706223309,
+     "gap": 0.27680042220279577,
+     "matched_ci95": [
+      0.7069070093333721,
+      0.7332506861537695
+     ],
+     "gap_ci95": [
+      0.2608953052572906,
+      0.29277288518846034
+     ],
+     "blind_share": 0.6157182317124311
+    }
+   }
+  },
+  "region-bgk-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.815,
+   "mean_latency_seconds": 0.005959327500022482,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "5be18677e76797235ed9bbecec004e01ed254ae4",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2429873609607258,
+     "mismatched": 0.045006999843365196,
+     "gap": 0.1979803611173606,
+     "blind_share": 0.18522362507011098
+    },
+    "bleu4_sentence": {
+     "matched": 0.22054133832339684,
+     "mismatched": 0.051969787779377954,
+     "gap": 0.16857155054401887,
+     "matched_ci95": [
+      0.19247185560212243,
+      0.2504758044784262
+     ],
+     "gap_ci95": [
+      0.1404485101223666,
+      0.1983415340765073
+     ],
+     "blind_share": 0.2356464696118359
+    },
+    "meteor": {
+     "matched": 0.40975545432049826,
+     "mismatched": 0.18433994309904306,
+     "gap": 0.2254155112214552,
+     "matched_ci95": [
+      0.3855548019595421,
+      0.4341490200566881
+     ],
+     "gap_ci95": [
+      0.20037201056162754,
+      0.251467166184389
+     ],
+     "blind_share": 0.44987794831123334
+    },
+    "cider_d": {
+     "matched": 0.6306140413057869,
+     "mismatched": 0.053106989113961535,
+     "gap": 0.5775070521918253,
+     "matched_ci95": [
+      0.5457356054265613,
+      0.7242962147373088
+     ],
+     "gap_ci95": [
+      0.49390303079048564,
+      0.6688068245222131
+     ],
+     "blind_share": 0.0842147266559353
+    },
+    "clipscore": {
+     "matched": 0.7107554217800498,
+     "mismatched": 0.4384687331318855,
+     "gap": 0.2722866886481643,
+     "matched_ci95": [
+      0.6978998094797134,
+      0.7241525141522288
+     ],
+     "gap_ci95": [
+      0.25585386680439115,
+      0.28811162514612076
+     ],
+     "blind_share": 0.6169052246323545
+    }
+   }
+  },
+  "region-bgk-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.27,
+   "mean_latency_seconds": 0.0020048905000294324,
+   "condition": {
+    "model_id": "CaptionBench region study arm BGK: detected boxes + ORT box geometry + per-box classification; decoder from scratch (width 256, 2 layers, 4354996 active parameters)",
+    "revision": "7b0d7a49fe75c3017b728c18f236f9fe4b9f005f",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.24746161832801786,
+     "mismatched": 0.04531286410046061,
+     "gap": 0.20214875422755724,
+     "blind_share": 0.18311067553270843
+    },
+    "bleu4_sentence": {
+     "matched": 0.21458990384650867,
+     "mismatched": 0.05213496933087451,
+     "gap": 0.16245493451563417,
+     "matched_ci95": [
+      0.18774175581569044,
+      0.24407841700553276
+     ],
+     "gap_ci95": [
+      0.13533513974431088,
+      0.1930199100160451
+     ],
+     "blind_share": 0.2429516412298944
+    },
+    "meteor": {
+     "matched": 0.4137239898924159,
+     "mismatched": 0.18191835710599363,
+     "gap": 0.2318056327864223,
+     "matched_ci95": [
+      0.38897266609603315,
+      0.4387848644882023
+     ],
+     "gap_ci95": [
+      0.20642830397574433,
+      0.2581201356816536
+     ],
+     "blind_share": 0.43970947189525894
+    },
+    "cider_d": {
+     "matched": 0.65455845255589,
+     "mismatched": 0.052665936130337695,
+     "gap": 0.6018925164255523,
+     "matched_ci95": [
+      0.5677983628704995,
+      0.7502461553782596
+     ],
+     "gap_ci95": [
+      0.5157471094961984,
+      0.6971096336585524
+     ],
+     "blind_share": 0.08046024908041467
+    },
+    "clipscore": {
+     "matched": 0.7086560789495706,
+     "mismatched": 0.44116386000067,
+     "gap": 0.2674922189489007,
+     "matched_ci95": [
+      0.6974228831008077,
+      0.7212455259636045
+     ],
+     "gap_ci95": [
+      0.2520500662364066,
+      0.28309935992583635
+     ],
+     "blind_share": 0.6225359142542035
+    }
+   }
+  },
+  "region-c-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.09,
+   "mean_latency_seconds": 0.0027653519999876154,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "2c1673b4658c77038693441e56f4783122478052",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.28000140922231315,
+     "mismatched": 0.0385760486928368,
+     "gap": 0.24142536052947636,
+     "blind_share": 0.13777090908213435
+    },
+    "bleu4_sentence": {
+     "matched": 0.23836806277240594,
+     "mismatched": 0.04843848210552881,
+     "gap": 0.18992958066687712,
+     "matched_ci95": [
+      0.20827736318232135,
+      0.26954620171641
+     ],
+     "gap_ci95": [
+      0.15979358559517384,
+      0.22100781015232188
+     ],
+     "blind_share": 0.20320877529544687
+    },
+    "meteor": {
+     "matched": 0.4344394998070093,
+     "mismatched": 0.17419050995798205,
+     "gap": 0.2602489898490272,
+     "matched_ci95": [
+      0.40891922205367753,
+      0.45963776295714226
+     ],
+     "gap_ci95": [
+      0.23517504345521267,
+      0.2851852237019792
+     ],
+     "blind_share": 0.40095458639318604
+    },
+    "cider_d": {
+     "matched": 0.6904644449062132,
+     "mismatched": 0.04905098483307887,
+     "gap": 0.6414134600731343,
+     "matched_ci95": [
+      0.6054420897106269,
+      0.7784875600114656
+     ],
+     "gap_ci95": [
+      0.5581170461043091,
+      0.7279184395742544
+     ],
+     "blind_share": 0.07104056580312625
+    },
+    "clipscore": {
+     "matched": 0.7363171527162194,
+     "mismatched": 0.44225735795684157,
+     "gap": 0.2940597947593778,
+     "matched_ci95": [
+      0.7239151084795594,
+      0.7490379238501191
+     ],
+     "gap_ci95": [
+      0.27882356957532467,
+      0.309208672568202
+     ],
+     "blind_share": 0.6006343276472468
+    }
+   }
+  },
+  "region-c-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.88,
+   "mean_latency_seconds": 0.005214277499981108,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "4bd6be9e68da501acf7ef18b3d54210f8fc04630",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2769814245801911,
+     "mismatched": 0.04361182068928722,
+     "gap": 0.2333696038909039,
+     "blind_share": 0.15745395473861756
+    },
+    "bleu4_sentence": {
+     "matched": 0.23964530653280527,
+     "mismatched": 0.05061602985149166,
+     "gap": 0.1890292766813136,
+     "matched_ci95": [
+      0.21068090399157482,
+      0.26834879738605033
+     ],
+     "gap_ci95": [
+      0.15998944448200816,
+      0.21773829399870112
+     ],
+     "blind_share": 0.2112122727701441
+    },
+    "meteor": {
+     "matched": 0.44898640237118764,
+     "mismatched": 0.1868901480079672,
+     "gap": 0.2620962543632204,
+     "matched_ci95": [
+      0.42580177426218313,
+      0.4718031572240895
+     ],
+     "gap_ci95": [
+      0.23844974385545714,
+      0.2860049470833877
+     ],
+     "blind_share": 0.4162490156070711
+    },
+    "cider_d": {
+     "matched": 0.71993021583302,
+     "mismatched": 0.05300943499211394,
+     "gap": 0.6669207808409061,
+     "matched_ci95": [
+      0.6358817270735896,
+      0.8094212980728757
+     ],
+     "gap_ci95": [
+      0.5826107759186727,
+      0.756380561239841
+     ],
+     "blind_share": 0.07363135179814276
+    },
+    "clipscore": {
+     "matched": 0.7371341828256845,
+     "mismatched": 0.4394103113375604,
+     "gap": 0.2977238714881241,
+     "matched_ci95": [
+      0.725150578096509,
+      0.7490785723552108
+     ],
+     "gap_ci95": [
+      0.2827497083507478,
+      0.3123470232076943
+     ],
+     "blind_share": 0.5961062742378221
+    }
+   }
+  },
+  "region-c-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.09,
+   "mean_latency_seconds": 0.005240302000020165,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "5bdd1b31a0cc84a848e988047b71f21db4f2cc40",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2779568718600517,
+     "mismatched": 0.04662825852056531,
+     "gap": 0.23132861333948637,
+     "blind_share": 0.16775357345380595
+    },
+    "bleu4_sentence": {
+     "matched": 0.23419212792764937,
+     "mismatched": 0.052455232941749246,
+     "gap": 0.18173689498590015,
+     "matched_ci95": [
+      0.20664971284191952,
+      0.2639278747348932
+     ],
+     "gap_ci95": [
+      0.15428606784066717,
+      0.21210224223468316
+     ],
+     "blind_share": 0.22398375814730465
+    },
+    "meteor": {
+     "matched": 0.44304853635655433,
+     "mismatched": 0.18107593072726996,
+     "gap": 0.26197260562928437,
+     "matched_ci95": [
+      0.41762022345539357,
+      0.4680924273436766
+     ],
+     "gap_ci95": [
+      0.23585937730477619,
+      0.2884068354810686
+     ],
+     "blind_share": 0.40870450045126566
+    },
+    "cider_d": {
+     "matched": 0.7487990028620439,
+     "mismatched": 0.055436451784106666,
+     "gap": 0.6933625510779372,
+     "matched_ci95": [
+      0.6598761215699308,
+      0.843326478599388
+     ],
+     "gap_ci95": [
+      0.6063562462006891,
+      0.7879735710647503
+     ],
+     "blind_share": 0.0740338215892631
+    },
+    "clipscore": {
+     "matched": 0.7289085933938623,
+     "mismatched": 0.44078623671084644,
+     "gap": 0.28812235668301583,
+     "matched_ci95": [
+      0.716321531496942,
+      0.7419152602553367
+     ],
+     "gap_ci95": [
+      0.2732843663543463,
+      0.3027105368301272
+     ],
+     "blind_share": 0.6047208672057317
+    }
+   }
+  },
+  "region-c-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 9.995,
+   "mean_latency_seconds": 0.0025885714999458287,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "2c1673b4658c77038693441e56f4783122478052",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26764692827430225,
+     "mismatched": 0.03629386343183151,
+     "gap": 0.23135306484247076,
+     "blind_share": 0.13560351193208972
+    },
+    "bleu4_sentence": {
+     "matched": 0.2261618981853877,
+     "mismatched": 0.047131855915473454,
+     "gap": 0.17903004226991423,
+     "matched_ci95": [
+      0.19785883524730447,
+      0.2564988669938556
+     ],
+     "gap_ci95": [
+      0.15063138257777345,
+      0.20936353471334196
+     ],
+     "blind_share": 0.20839874573761707
+    },
+    "meteor": {
+     "matched": 0.4169762549760803,
+     "mismatched": 0.17048602061964704,
+     "gap": 0.24649023435643325,
+     "matched_ci95": [
+      0.3908507745826635,
+      0.4421093658321972
+     ],
+     "gap_ci95": [
+      0.22106121049853913,
+      0.2724162066439322
+     ],
+     "blind_share": 0.4088626596481541
+    },
+    "cider_d": {
+     "matched": 0.6916059574216109,
+     "mismatched": 0.04545713230336476,
+     "gap": 0.6461488251182462,
+     "matched_ci95": [
+      0.6044763763596542,
+      0.7811934086591452
+     ],
+     "gap_ci95": [
+      0.5636631774804387,
+      0.7342023836868081
+     ],
+     "blind_share": 0.06572692414743556
+    },
+    "clipscore": {
+     "matched": 0.7312063969671726,
+     "mismatched": 0.4466260396130383,
+     "gap": 0.28458035735413434,
+     "matched_ci95": [
+      0.7179476803168654,
+      0.7441800897940993
+     ],
+     "gap_ci95": [
+      0.2679139023646712,
+      0.300436387155205
+     ],
+     "blind_share": 0.6108070737147688
+    }
+   }
+  },
+  "region-c-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.605,
+   "mean_latency_seconds": 0.004655015000025742,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "4bd6be9e68da501acf7ef18b3d54210f8fc04630",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26880876745759097,
+     "mismatched": 0.042915814552205,
+     "gap": 0.22589295290538597,
+     "blind_share": 0.15965184081644837
+    },
+    "bleu4_sentence": {
+     "matched": 0.2386980866173856,
+     "mismatched": 0.05019760367308018,
+     "gap": 0.1885004829443054,
+     "matched_ci95": [
+      0.20993504360338858,
+      0.2694574510975125
+     ],
+     "gap_ci95": [
+      0.15949866948628744,
+      0.21951694439781602
+     ],
+     "blind_share": 0.21029746984751924
+    },
+    "meteor": {
+     "matched": 0.42528643184151244,
+     "mismatched": 0.18182364164711917,
+     "gap": 0.2434627901943932,
+     "matched_ci95": [
+      0.4000827983270498,
+      0.45081784330259544
+     ],
+     "gap_ci95": [
+      0.2175301178274018,
+      0.26971768757783293
+     ],
+     "blind_share": 0.4275321948546849
+    },
+    "cider_d": {
+     "matched": 0.7262487646853443,
+     "mismatched": 0.04999184246094765,
+     "gap": 0.6762569222243967,
+     "matched_ci95": [
+      0.6404683736969392,
+      0.8167369220663088
+     ],
+     "gap_ci95": [
+      0.5922205490714859,
+      0.7680324354689926
+     ],
+     "blind_share": 0.06883570050904968
+    },
+    "clipscore": {
+     "matched": 0.7359158281236887,
+     "mismatched": 0.43690238120034336,
+     "gap": 0.2990134469233453,
+     "matched_ci95": [
+      0.7241178058087826,
+      0.7485242931172251
+     ],
+     "gap_ci95": [
+      0.28463545061647894,
+      0.3138574686832726
+     ],
+     "blind_share": 0.5936852619603001
+    }
+   }
+  },
+  "region-c-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 9.995,
+   "mean_latency_seconds": 0.003991456000003382,
+   "condition": {
+    "model_id": "CaptionBench region study arm C: grid + content relation block (geometry off); decoder from scratch (width 256, 2 layers, 4333664 active parameters)",
+    "revision": "5bdd1b31a0cc84a848e988047b71f21db4f2cc40",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2884746316117385,
+     "mismatched": 0.03904105001926509,
+     "gap": 0.2494335815924734,
+     "blind_share": 0.13533616388081887
+    },
+    "bleu4_sentence": {
+     "matched": 0.2482272645126794,
+     "mismatched": 0.048878364455721746,
+     "gap": 0.19934890005695763,
+     "matched_ci95": [
+      0.21746360303218473,
+      0.28169088787140434
+     ],
+     "gap_ci95": [
+      0.16822464972800652,
+      0.23302817604675966
+     ],
+     "blind_share": 0.19690973331104428
+    },
+    "meteor": {
+     "matched": 0.43726135330043314,
+     "mismatched": 0.17789058571338714,
+     "gap": 0.25937076758704597,
+     "matched_ci95": [
+      0.41105964163232384,
+      0.46339855156041304
+     ],
+     "gap_ci95": [
+      0.2337408913862779,
+      0.28602348814399847
+     ],
+     "blind_share": 0.40682896938107
+    },
+    "cider_d": {
+     "matched": 0.743104082608782,
+     "mismatched": 0.04960177221253794,
+     "gap": 0.693502310396244,
+     "matched_ci95": [
+      0.6531639150344756,
+      0.8381586261466261
+     ],
+     "gap_ci95": [
+      0.6065180983751792,
+      0.7885581728830746
+     ],
+     "blind_share": 0.06674942766887142
+    },
+    "clipscore": {
+     "matched": 0.7264719856902957,
+     "mismatched": 0.44186930991709233,
+     "gap": 0.28460267577320336,
+     "matched_ci95": [
+      0.7131590355187655,
+      0.7403451664373278
+     ],
+     "gap_ci95": [
+      0.2692877294681966,
+      0.2998478173837066
+     ],
+     "blind_share": 0.6082399853274822
+    }
+   }
+  },
+  "region-g-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.255,
+   "mean_latency_seconds": 0.0024943044999963604,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "4d0c9f03896827ab94031f18ea4429652e3672e3",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.29016615585219935,
+     "mismatched": 0.039232594251266115,
+     "gap": 0.2509335616009332,
+     "blind_share": 0.13520734055301006
+    },
+    "bleu4_sentence": {
+     "matched": 0.25430511936620037,
+     "mismatched": 0.048881443648171076,
+     "gap": 0.2054236757180293,
+     "matched_ci95": [
+      0.22270288351728115,
+      0.2877517307477639
+     ],
+     "gap_ci95": [
+      0.1735984789568878,
+      0.23851234714416195
+     ],
+     "blind_share": 0.19221572798061373
+    },
+    "meteor": {
+     "matched": 0.4606690804401927,
+     "mismatched": 0.17831399127860037,
+     "gap": 0.2823550891615923,
+     "matched_ci95": [
+      0.4363350154665047,
+      0.48469590678197066
+     ],
+     "gap_ci95": [
+      0.2555537571823115,
+      0.30744737680811346
+     ],
+     "blind_share": 0.3870761005019314
+    },
+    "cider_d": {
+     "matched": 0.7574926522742966,
+     "mismatched": 0.050121039788754915,
+     "gap": 0.7073716124855417,
+     "matched_ci95": [
+      0.6667683015056167,
+      0.855489699522709
+     ],
+     "gap_ci95": [
+      0.6156229955174919,
+      0.80375198486924
+     ],
+     "blind_share": 0.06616703097815069
+    },
+    "clipscore": {
+     "matched": 0.740269267745316,
+     "mismatched": 0.4409986686613411,
+     "gap": 0.29927059908397496,
+     "matched_ci95": [
+      0.7277208564803004,
+      0.7528865391388535
+     ],
+     "gap_ci95": [
+      0.28399031025357546,
+      0.31526298736222086
+     ],
+     "blind_share": 0.5957273763430948
+    }
+   }
+  },
+  "region-g-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.955,
+   "mean_latency_seconds": 0.005266297999987728,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "42783ab52c00eae2ba5f507e540aff2615520c02",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.27775876131599947,
+     "mismatched": 0.04355010907951635,
+     "gap": 0.23420865223648313,
+     "blind_share": 0.1567911264911296
+    },
+    "bleu4_sentence": {
+     "matched": 0.24222793791058872,
+     "mismatched": 0.05116078844446574,
+     "gap": 0.191067149466123,
+     "matched_ci95": [
+      0.21334411404840303,
+      0.2734369631926065
+     ],
+     "gap_ci95": [
+      0.162160428672971,
+      0.22284981414262575
+     ],
+     "blind_share": 0.21120928034052883
+    },
+    "meteor": {
+     "matched": 0.4497860265796534,
+     "mismatched": 0.18754310219344153,
+     "gap": 0.26224292438621183,
+     "matched_ci95": [
+      0.42488425708377653,
+      0.47564732268836346
+     ],
+     "gap_ci95": [
+      0.23553452144736575,
+      0.28977247111825527
+     ],
+     "blind_share": 0.4169607126739612
+    },
+    "cider_d": {
+     "matched": 0.7582303732338503,
+     "mismatched": 0.056484191282487474,
+     "gap": 0.7017461819513628,
+     "matched_ci95": [
+      0.6681045844722289,
+      0.8483070916787634
+     ],
+     "gap_ci95": [
+      0.6136209638944368,
+      0.7912329609361015
+     ],
+     "blind_share": 0.07449476211508457
+    },
+    "clipscore": {
+     "matched": 0.7402523618191481,
+     "mismatched": 0.4366889984533191,
+     "gap": 0.303563363365829,
+     "matched_ci95": [
+      0.7278062386438251,
+      0.752966514788568
+     ],
+     "gap_ci95": [
+      0.28786235172301533,
+      0.3196194719709456
+     ],
+     "blind_share": 0.5899190883770623
+    }
+   }
+  },
+  "region-g-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.2,
+   "mean_latency_seconds": 0.005463486500011641,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "bf3540c05aaea3e1ed39a091b7b97d5a7c5e3612",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2936347102500795,
+     "mismatched": 0.04395715338476659,
+     "gap": 0.2496775568653129,
+     "blind_share": 0.14970012689347817
+    },
+    "bleu4_sentence": {
+     "matched": 0.25542814050900925,
+     "mismatched": 0.05151572681769854,
+     "gap": 0.20391241369131075,
+     "matched_ci95": [
+      0.22451417550790545,
+      0.28588591700107996
+     ],
+     "gap_ci95": [
+      0.1737117948436709,
+      0.2353334265801028
+     ],
+     "blind_share": 0.20168383450249297
+    },
+    "meteor": {
+     "matched": 0.4487899709028518,
+     "mismatched": 0.18049446154587404,
+     "gap": 0.2682955093569777,
+     "matched_ci95": [
+      0.422884274699381,
+      0.47469890549709454
+     ],
+     "gap_ci95": [
+      0.24171741611418365,
+      0.29480627472942766
+     ],
+     "blind_share": 0.40218024743905234
+    },
+    "cider_d": {
+     "matched": 0.7589755183387329,
+     "mismatched": 0.05527392629653021,
+     "gap": 0.7037015920422027,
+     "matched_ci95": [
+      0.6698303338460646,
+      0.8543957263677971
+     ],
+     "gap_ci95": [
+      0.6156777486314845,
+      0.7971302630403382
+     ],
+     "blind_share": 0.07282702137417468
+    },
+    "clipscore": {
+     "matched": 0.7292673362419009,
+     "mismatched": 0.44384100135415794,
+     "gap": 0.285426334887743,
+     "matched_ci95": [
+      0.7163630433380603,
+      0.74256227388978
+     ],
+     "gap_ci95": [
+      0.2692920430377126,
+      0.3013180739991367
+     ],
+     "blind_share": 0.6086122047387765
+    }
+   }
+  },
+  "region-g-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 9.765,
+   "mean_latency_seconds": 0.0026507734999904643,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "4d0c9f03896827ab94031f18ea4429652e3672e3",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2658028806343328,
+     "mismatched": 0.04050143171876159,
+     "gap": 0.22530144891557125,
+     "blind_share": 0.15237393824365558
+    },
+    "bleu4_sentence": {
+     "matched": 0.22785476780093242,
+     "mismatched": 0.050289634715775355,
+     "gap": 0.17756513308515703,
+     "matched_ci95": [
+      0.1995229277044367,
+      0.2581558083887309
+     ],
+     "gap_ci95": [
+      0.14864360292123724,
+      0.20757440827223456
+     ],
+     "blind_share": 0.22070916137120902
+    },
+    "meteor": {
+     "matched": 0.4328912909409969,
+     "mismatched": 0.17708669875815317,
+     "gap": 0.25580459218284374,
+     "matched_ci95": [
+      0.40780829328838564,
+      0.4571856702398611
+     ],
+     "gap_ci95": [
+      0.23153445186335542,
+      0.28013791660899406
+     ],
+     "blind_share": 0.4090789130296689
+    },
+    "cider_d": {
+     "matched": 0.690250998816022,
+     "mismatched": 0.05226455163511415,
+     "gap": 0.6379864471809078,
+     "matched_ci95": [
+      0.6022766770927614,
+      0.7797550881039911
+     ],
+     "gap_ci95": [
+      0.5535531706062798,
+      0.726931040260846
+     ],
+     "blind_share": 0.07571818327646437
+    },
+    "clipscore": {
+     "matched": 0.7388973537832498,
+     "mismatched": 0.44436477184295653,
+     "gap": 0.2945325819402933,
+     "matched_ci95": [
+      0.7257016360759735,
+      0.7516520414501429
+     ],
+     "gap_ci95": [
+      0.27875378776341675,
+      0.31054824125021696
+     ],
+     "blind_share": 0.6013890421555194
+    }
+   }
+  },
+  "region-g-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.37,
+   "mean_latency_seconds": 0.004058014499969431,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "42783ab52c00eae2ba5f507e540aff2615520c02",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.27609903640865513,
+     "mismatched": 0.039474871103691626,
+     "gap": 0.2366241653049635,
+     "blind_share": 0.14297359243682667
+    },
+    "bleu4_sentence": {
+     "matched": 0.24055346679337825,
+     "mismatched": 0.04926372377367509,
+     "gap": 0.19128974301970314,
+     "matched_ci95": [
+      0.21000874890509316,
+      0.2720472115946826
+     ],
+     "gap_ci95": [
+      0.16125376449892215,
+      0.22214635915217054
+     ],
+     "blind_share": 0.20479323965008506
+    },
+    "meteor": {
+     "matched": 0.42943583648031974,
+     "mismatched": 0.17973619862383153,
+     "gap": 0.24969963785648822,
+     "matched_ci95": [
+      0.4030840250829359,
+      0.4557524148336845
+     ],
+     "gap_ci95": [
+      0.22355761009129752,
+      0.27592066666844856
+     ],
+     "blind_share": 0.4185402878738754
+    },
+    "cider_d": {
+     "matched": 0.7596307669966432,
+     "mismatched": 0.051137422660115034,
+     "gap": 0.7084933443365283,
+     "matched_ci95": [
+      0.6709574360026771,
+      0.8549942630921161
+     ],
+     "gap_ci95": [
+      0.6202059674018817,
+      0.8035193573306116
+     ],
+     "blind_share": 0.06731878812952426
+    },
+    "clipscore": {
+     "matched": 0.7425506584346294,
+     "mismatched": 0.437789874561131,
+     "gap": 0.3047607838734984,
+     "matched_ci95": [
+      0.7303855581209063,
+      0.7552570953965188
+     ],
+     "gap_ci95": [
+      0.28958863610401747,
+      0.3203230845555663
+     ],
+     "blind_share": 0.5895757677786396
+    }
+   }
+  },
+  "region-g-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 9.925,
+   "mean_latency_seconds": 0.003926364500002819,
+   "condition": {
+    "model_id": "CaptionBench region study arm G: grid + relation block with grid geometry bias; decoder from scratch (width 256, 2 layers, 4333924 active parameters)",
+    "revision": "bf3540c05aaea3e1ed39a091b7b97d5a7c5e3612",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.28373136396174825,
+     "mismatched": 0.04418915782595423,
+     "gap": 0.23954220613579402,
+     "blind_share": 0.15574294363844693
+    },
+    "bleu4_sentence": {
+     "matched": 0.24148449350739112,
+     "mismatched": 0.05101331384001781,
+     "gap": 0.1904711796673733,
+     "matched_ci95": [
+      0.2111605540593317,
+      0.27409808796839813
+     ],
+     "gap_ci95": [
+      0.16005318020759837,
+      0.2236303220426738
+     ],
+     "blind_share": 0.2112488180880088
+    },
+    "meteor": {
+     "matched": 0.42827798675473666,
+     "mismatched": 0.17408658238004715,
+     "gap": 0.25419140437468957,
+     "matched_ci95": [
+      0.4019132892977811,
+      0.45434255423393716
+     ],
+     "gap_ci95": [
+      0.22858464385613403,
+      0.28046158114518555
+     ],
+     "blind_share": 0.4064803416565556
+    },
+    "cider_d": {
+     "matched": 0.7065558662769861,
+     "mismatched": 0.05091418159284372,
+     "gap": 0.6556416846841424,
+     "matched_ci95": [
+      0.6158763137769576,
+      0.8052292248078671
+     ],
+     "gap_ci95": [
+      0.5653773722323028,
+      0.7533689583578844
+     ],
+     "blind_share": 0.07205966863048335
+    },
+    "clipscore": {
+     "matched": 0.7256824109703303,
+     "mismatched": 0.443217828348279,
+     "gap": 0.28246458262205126,
+     "matched_ci95": [
+      0.713335945084691,
+      0.7390117179602385
+     ],
+     "gap_ci95": [
+      0.26653835536912085,
+      0.29804480178281667
+     ],
+     "blind_share": 0.6107600537756455
+    }
+   }
+  },
+  "region-p-beam-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.595,
+   "mean_latency_seconds": 0.0067529674999968845,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "b780d80a763b1565ac819958938eeef9dc997d98",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.28322397960763773,
+     "mismatched": 0.04340496747904982,
+     "gap": 0.23981901212858792,
+     "blind_share": 0.1532531515840593
+    },
+    "bleu4_sentence": {
+     "matched": 0.24609742998948228,
+     "mismatched": 0.05118940168018432,
+     "gap": 0.19490802830929796,
+     "matched_ci95": [
+      0.216739509715735,
+      0.27642737561386815
+     ],
+     "gap_ci95": [
+      0.16601996316906512,
+      0.2255489163403126
+     ],
+     "blind_share": 0.20800461704281942
+    },
+    "meteor": {
+     "matched": 0.4436194792661546,
+     "mismatched": 0.18513545544022747,
+     "gap": 0.2584840238259271,
+     "matched_ci95": [
+      0.4182086916371594,
+      0.4686605714724959
+     ],
+     "gap_ci95": [
+      0.23351498432092196,
+      0.2828897827710471
+     ],
+     "blind_share": 0.4173294097601006
+    },
+    "cider_d": {
+     "matched": 0.7422256045810411,
+     "mismatched": 0.05716195218513616,
+     "gap": 0.6850636523959049,
+     "matched_ci95": [
+      0.654127038640185,
+      0.831955110908912
+     ],
+     "gap_ci95": [
+      0.5974795963823336,
+      0.773167031106579
+     ],
+     "blind_share": 0.07701425527808618
+    },
+    "clipscore": {
+     "matched": 0.7388169124722481,
+     "mismatched": 0.43928370319306853,
+     "gap": 0.2995332092791796,
+     "matched_ci95": [
+      0.7266886610537767,
+      0.750965777784586
+     ],
+     "gap_ci95": [
+      0.28505603346973657,
+      0.31449721366167066
+     ],
+     "blind_share": 0.5945772163270141
+    }
+   }
+  },
+  "region-p-beam-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.91,
+   "mean_latency_seconds": 0.010639402000015253,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "9a95bd72eaf0a98b173ceef8c4a447c285998f4f",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.28940843944337047,
+     "mismatched": 0.04200385356142668,
+     "gap": 0.2474045858819438,
+     "blind_share": 0.14513693395470492
+    },
+    "bleu4_sentence": {
+     "matched": 0.2550821977123899,
+     "mismatched": 0.049252083721664945,
+     "gap": 0.20583011399072496,
+     "matched_ci95": [
+      0.22548004030222327,
+      0.2853564542590609
+     ],
+     "gap_ci95": [
+      0.17679010631628878,
+      0.23605659397366932
+     ],
+     "blind_share": 0.1930831871583513
+    },
+    "meteor": {
+     "matched": 0.44976897780192565,
+     "mismatched": 0.1855185038649676,
+     "gap": 0.264250473936958,
+     "matched_ci95": [
+      0.4259768785742095,
+      0.4730060209618055
+     ],
+     "gap_ci95": [
+      0.23958554627197334,
+      0.28740819580220484
+     ],
+     "blind_share": 0.4124750994868933
+    },
+    "cider_d": {
+     "matched": 0.7205997590661682,
+     "mismatched": 0.05236337350219047,
+     "gap": 0.6682363855639777,
+     "matched_ci95": [
+      0.6377336680457284,
+      0.8036032780676391
+     ],
+     "gap_ci95": [
+      0.5872149560231319,
+      0.7514924275712168
+     ],
+     "blind_share": 0.07266637664443384
+    },
+    "clipscore": {
+     "matched": 0.7467111548408866,
+     "mismatched": 0.4367628088593483,
+     "gap": 0.3099483459815383,
+     "matched_ci95": [
+      0.7343018874526024,
+      0.7593125149607658
+     ],
+     "gap_ci95": [
+      0.294437570925802,
+      0.32491777192801236
+     ],
+     "blind_share": 0.584915339790814
+    }
+   }
+  },
+  "region-p-beam-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.775,
+   "mean_latency_seconds": 0.005292981499951566,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "3be8dc45f183b2c924f26f13cbf069baf4a7af42",
+    "precision": "float32",
+    "generation": {
+     "length_penalty": 1.0,
+     "max_new_tokens": 24,
+     "num_beams": 3,
+     "strategy": "beam"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2805839443027772,
+     "mismatched": 0.04404618920972785,
+     "gap": 0.23653775509304936,
+     "blind_share": 0.15698043349977914
+    },
+    "bleu4_sentence": {
+     "matched": 0.2462460014640136,
+     "mismatched": 0.050760374453147954,
+     "gap": 0.19548562701086564,
+     "matched_ci95": [
+      0.21703582188659756,
+      0.2764843223270876
+     ],
+     "gap_ci95": [
+      0.1654002215308039,
+      0.22618481221796455
+     ],
+     "blind_share": 0.2061368475076176
+    },
+    "meteor": {
+     "matched": 0.44529596147785333,
+     "mismatched": 0.18509454455001162,
+     "gap": 0.2602014169278417,
+     "matched_ci95": [
+      0.4199913487910794,
+      0.46980792317207587
+     ],
+     "gap_ci95": [
+      0.23468438236522318,
+      0.28550339312315004
+     ],
+     "blind_share": 0.41566634454917967
+    },
+    "cider_d": {
+     "matched": 0.7470034427396212,
+     "mismatched": 0.055982711145682824,
+     "gap": 0.6910207315939384,
+     "matched_ci95": [
+      0.6627308685145372,
+      0.8433194135424904
+     ],
+     "gap_ci95": [
+      0.6084295291045204,
+      0.7870593663989254
+     ],
+     "blind_share": 0.07494304302048098
+    },
+    "clipscore": {
+     "matched": 0.7347717763856053,
+     "mismatched": 0.4415331163536757,
+     "gap": 0.2932386600319296,
+     "matched_ci95": [
+      0.7222698768600821,
+      0.7476305190473795
+     ],
+     "gap_ci95": [
+      0.2770994094479829,
+      0.30882360935211184
+     ],
+     "blind_share": 0.6009119165213566
+    }
+   }
+  },
+  "region-p-s17": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.23,
+   "mean_latency_seconds": 0.006132524499989813,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "b780d80a763b1565ac819958938eeef9dc997d98",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.26684823370269684,
+     "mismatched": 0.04269003168822902,
+     "gap": 0.22415820201446782,
+     "blind_share": 0.15997869311659446
+    },
+    "bleu4_sentence": {
+     "matched": 0.22991375915256534,
+     "mismatched": 0.051340594668344446,
+     "gap": 0.17857316448422086,
+     "matched_ci95": [
+      0.20114944835469,
+      0.2599319041275432
+     ],
+     "gap_ci95": [
+      0.14941895007470185,
+      0.2082467051293776
+     ],
+     "blind_share": 0.22330370682285283
+    },
+    "meteor": {
+     "matched": 0.43826473249223247,
+     "mismatched": 0.17880811431652494,
+     "gap": 0.25945661817570753,
+     "matched_ci95": [
+      0.4130782835796364,
+      0.4632627978826303
+     ],
+     "gap_ci95": [
+      0.23377052233136936,
+      0.28463295368698005
+     ],
+     "blind_share": 0.40799110916298525
+    },
+    "cider_d": {
+     "matched": 0.7293757491606071,
+     "mismatched": 0.05020374884397656,
+     "gap": 0.6791720003166306,
+     "matched_ci95": [
+      0.6346785161745827,
+      0.8257664905557899
+     ],
+     "gap_ci95": [
+      0.5877885435860724,
+      0.7720938225918706
+     ],
+     "blind_share": 0.06883111880502323
+    },
+    "clipscore": {
+     "matched": 0.7418248785659671,
+     "mismatched": 0.4425167491286993,
+     "gap": 0.29930812943726776,
+     "matched_ci95": [
+      0.7296964526176453,
+      0.7543997216969729
+     ],
+     "gap_ci95": [
+      0.2843003555014729,
+      0.3141837164387107
+     ],
+     "blind_share": 0.5965245463108964
+    }
+   }
+  },
+  "region-p-s29": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.575,
+   "mean_latency_seconds": 0.004949868999974569,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "9a95bd72eaf0a98b173ceef8c4a447c285998f4f",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.2905560325453534,
+     "mismatched": 0.03949575363517721,
+     "gap": 0.2510602789101762,
+     "blind_share": 0.13593162492336913
+    },
+    "bleu4_sentence": {
+     "matched": 0.24885629180552404,
+     "mismatched": 0.04940633828369387,
+     "gap": 0.19944995352183015,
+     "matched_ci95": [
+      0.21899823140659602,
+      0.2813552837380091
+     ],
+     "gap_ci95": [
+      0.170809201513751,
+      0.23148314036223716
+     ],
+     "blind_share": 0.19853361120684013
+    },
+    "meteor": {
+     "matched": 0.43779466990317994,
+     "mismatched": 0.18450521174914875,
+     "gap": 0.25328945815403114,
+     "matched_ci95": [
+      0.413963074527462,
+      0.46160676261990696
+     ],
+     "gap_ci95": [
+      0.22919003147484074,
+      0.2777996925714385
+     ],
+     "blind_share": 0.4214423437132134
+    },
+    "cider_d": {
+     "matched": 0.7085296702131575,
+     "mismatched": 0.053053803621498606,
+     "gap": 0.6554758665916589,
+     "matched_ci95": [
+      0.6255098238798428,
+      0.7912433154853045
+     ],
+     "gap_ci95": [
+      0.5734720008201699,
+      0.7384630798783155
+     ],
+     "blind_share": 0.07487873246795387
+    },
+    "clipscore": {
+     "matched": 0.7412555191665888,
+     "mismatched": 0.4391306022927165,
+     "gap": 0.3021249168738723,
+     "matched_ci95": [
+      0.7282615961506963,
+      0.7547540977597237
+     ],
+     "gap_ci95": [
+      0.28570902679115534,
+      0.3185544506274164
+     ],
+     "blind_share": 0.5924146140408391
+    }
+   }
+  },
+  "region-p-s43": {
+   "image_count": 200,
+   "caption_tokens_mean": 10.635,
+   "mean_latency_seconds": 0.0044090085000061665,
+   "condition": {
+    "model_id": "CaptionBench region study arm P: plain decoder on the frozen DINOv2 8x8 grid; decoder from scratch (width 256, 2 layers, 4069984 active parameters)",
+    "revision": "3be8dc45f183b2c924f26f13cbf069baf4a7af42",
+    "precision": "float32",
+    "generation": {
+     "max_new_tokens": 24,
+     "strategy": "greedy"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5070",
+    "latency_scope": "decoder only, batched; the frozen encoder and detector are excluded",
+    "torch_version": "2.12.0.dev20260407+cu128"
+   },
+   "metrics": {
+    "bleu4_corpus": {
+     "matched": 0.25879037936907956,
+     "mismatched": 0.044822875888826774,
+     "gap": 0.21396750348025279,
+     "blind_share": 0.1732014768018159
+    },
+    "bleu4_sentence": {
+     "matched": 0.2283146766943647,
+     "mismatched": 0.05159361528505555,
+     "gap": 0.17672106140930915,
+     "matched_ci95": [
+      0.20026278761808594,
+      0.26034112553505284
+     ],
+     "gap_ci95": [
+      0.1476214192132838,
+      0.20916059107936585
+     ],
+     "blind_share": 0.22597590322290917
+    },
+    "meteor": {
+     "matched": 0.4276416036245155,
+     "mismatched": 0.1845267053677355,
+     "gap": 0.24311489825677998,
+     "matched_ci95": [
+      0.4033206873604937,
+      0.4520906100628037
+     ],
+     "gap_ci95": [
+      0.2166670054456251,
+      0.26918819352985685
+     ],
+     "blind_share": 0.4314984879949999
+    },
+    "cider_d": {
+     "matched": 0.714687166269794,
+     "mismatched": 0.05215478388709113,
+     "gap": 0.6625323823827028,
+     "matched_ci95": [
+      0.6234762715691569,
+      0.8114642567458836
+     ],
+     "gap_ci95": [
+      0.5719384724144183,
+      0.7580182845403045
+     ],
+     "blind_share": 0.07297568271626516
+    },
+    "clipscore": {
+     "matched": 0.7348000714555383,
+     "mismatched": 0.44049159144051375,
+     "gap": 0.2943084800150245,
+     "matched_ci95": [
+      0.7222877444699407,
+      0.7477546935901046
+     ],
+     "gap_ci95": [
+      0.2791675844416022,
+      0.309506016522646
+     ],
+     "blind_share": 0.5994713508505249
+    }
+   }
+  }
+ }
+}

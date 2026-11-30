@@ -1,7 +1,7 @@
 # Region study: object boxes, box relations, and per-box classes
 
-Status: design fixed on November 30, 2026, before any region-study score existed.
-Results go in `results/region-study/` after the runs finish.
+Status: design fixed on November 30, 2026, before any region-study score existed. Runs and results finished the same day.
+Results are in `results/region-study/` and in the "Results" section below.
 Every result uses the 200 confirmation images. The team has inspected those images before, so every result is exploratory.
 The 1,000 test images stay sealed.
 
@@ -81,6 +81,94 @@ For each image, average each arm over its three seeds. Then resample the images 
 The 95% percentile interval conditions on these three seeds. The tables also report per-seed differences and the seed spread.
 The contrasts get no multiplicity correction, because the study is exploratory. An interval that contains zero is inconclusive.
 
+## Probes after training (N1, N2, N3)
+
+These probes come from the audit plan (`docs/audit-plan.md`, section 3). They change inputs, not weights. Their code was committed before the full results existed (commit `7e53570`).
+
+**N1, object swap** (`scripts/region_probes.py`). The target is the top-scoring detected box of each image. A donor image with another top-box class gives its top-box content. A box arm gets the donor feature in the target region. A grid arm gets the donor content, resampled with RoIAlign, in the cells whose centers lie inside the target box. Each arm captions the edited input with greedy decoding. The script counts three things:
+
+- how often the caption changes;
+- how often the target class word drops out;
+- how often the donor class word appears.
+
+Two variants run. `swap1` changes only the top box, as the audit plan declares, and it is primary. `swap` changes every box of that class, and it is secondary. We wrote `swap` first and ran it on seed 17 before we added `swap1`.
+
+Two limits apply to the N1 comparison:
+
+- A box arm keeps its whole-view region, which still shows the original object.
+- One grid box covers many cells. On seed 17, `swap1` replaced 22.5 of 64 cells on average.
+
+So N1 compares two kinds of edit, not two equal amounts of evidence.
+
+**N2, geometry permutation.** Only images with two or more object boxes take part. Scope `relation` gives the geometry term wrong positions and keeps everything else. For BG and BGK, the boxes move among the object regions. For G, the cells of the grid bias move. P, C, and BC have no geometry term, so their captions must not change. The script stops if they change. Scope `all` permutes every position input.
+
+**N3, unsupported object words** (`scripts/hallucination_proxy.py`). This is a CHAIR-style count (Rohrbach et al., 2018). A caption class is unsupported when neither the detector nor any reference names it. Each human reference, scored against the other four references and the detector, gives the noise floor of this proxy. The script also compares the per-image grounding gap of captions with and without an unsupported class.
+
+## Results (November 30, 2026)
+
+All numbers come from the 200 confirmation images and three seeds. Every result is exploratory.
+Files: `results/region-study/region-study.md` (scores and contrasts), `probes.md` (N1, N2), `hallucination-proxy.json` (N3), `posthoc.json`, and `training.json`.
+
+### Scores (greedy decoding, mean ± seed SD)
+
+| System | CIDEr-D | METEOR | CLIPScore | BLEU-4 (corpus) |
+|---|---|---|---|---|
+| P | 0.718 ± 0.011 | 0.435 ± 0.006 | 0.739 ± 0.004 | 0.272 ± 0.017 |
+| C | 0.720 ± 0.026 | 0.427 ± 0.010 | 0.731 ± 0.005 | 0.275 ± 0.012 |
+| G | 0.719 ± 0.036 | 0.430 ± 0.002 | 0.736 ± 0.009 | 0.275 ± 0.009 |
+| BC | 0.637 ± 0.006 | 0.415 ± 0.013 | 0.712 ± 0.008 | 0.243 ± 0.005 |
+| BG | 0.639 ± 0.036 | 0.417 ± 0.011 | 0.719 ± 0.007 | 0.250 ± 0.016 |
+| BGK | 0.648 ± 0.015 | 0.412 ± 0.002 | 0.713 ± 0.006 | 0.243 ± 0.004 |
+| BLIP base (released) | 0.551 | 0.358 | 0.720 | 0.229 |
+| BLIP large (released) | 0.703 | 0.467 | 0.756 | 0.205 |
+
+Our decoders learned the Flickr8k caption style, and the released BLIP models did not. So the BLIP rows are reference points, not a fair competition.
+
+### Planned contrasts (greedy, image bootstrap, 95% interval)
+
+| Contrast | Result |
+|---|---|
+| C - P | No reliable change in CIDEr-D, METEOR, or BLEU. CLIPScore -0.008 [-0.013, -0.003] |
+| G - C (Part 1 primary) | No reliable change under greedy decoding. Under beam search: CIDEr-D +0.039 [+0.010, +0.065] |
+| BC - C | Boxes score lower on all four metrics. CIDEr-D -0.084 [-0.127, -0.041]. All three seeds agree |
+| BG - BC (box-study primary) | No reliable change in CIDEr-D or METEOR. CLIPScore +0.007 [+0.002, +0.012] |
+| BGK - BG | No reliable change |
+| BG - G | The box model scores lower. CIDEr-D -0.080 [-0.130, -0.032] |
+
+The study reports 48 intervals (6 contrasts, 4 metrics, 2 decoders) with no multiplicity correction. About two or three of them can exclude zero by chance. An interval that only just excludes zero is weak evidence. The one consistent result is that boxes score below grid cells. It holds for every metric, every seed, and both decoders.
+
+Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, the grid arms had higher CIDEr-D than the box arms (BC - C: -0.084, 95% CI [-0.127, -0.041]). ORT box geometry produced no reliable change in CIDEr-D or METEOR. This result does not establish anything about human-rated grounding."
+
+### Grounding gap
+
+| System | CIDEr-D blind share | METEOR blind share | CLIPScore blind share |
+|---|---|---|---|
+| Grid arms (P, C, G) | 0.07 | 0.40 to 0.42 | 0.59 to 0.60 |
+| Box arms (BC, BG, BGK) | 0.08 | 0.42 to 0.44 | 0.61 to 0.62 |
+| BLIP base, BLIP large | 0.07 to 0.08 | 0.41 to 0.42 | 0.60 to 0.65 |
+
+The blind share is the score on other images divided by the score on the own image. CLIPScore keeps about 60% of its value on the wrong image. CIDEr-D keeps about 7%. The order is the same for every system.
+
+### Probes
+
+- **N1, object swap (primary variant, top box).** Grid arms dropped the target word in 57% to 59% of captions and adopted the donor word in 63% to 65%. Box arms dropped it in 34% to 37% and adopted the donor word in 39% to 40%. Box minus grid: dropped -0.229 [-0.291, -0.173], adopted -0.252 [-0.310, -0.200]. This is the opposite of the prediction. The two limits in the N1 description apply: the box arms keep the whole-view region, and one grid box covers 22.5 of 64 cells on average.
+- **N2, geometry permutation (scope "relation").** Wrong boxes in the geometry term changed 18% of BG captions and 23% of BGK captions. Wrong cells changed 7% of G captions. No metric changed reliably for any arm. The controls (C, BC) did not change at all. So the trained models use box geometry, but the four metrics do not register that use.
+- **N3, unsupported objects.** Region arms named an unsupported object in 4% to 7% of captions. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 14 caption sets, the captions with an unsupported object had a smaller CIDEr-D grounding gap.
+- **Per-box classes (BGK).** The head agreed with the detector on 78.6% of 1,278 confirmation boxes. Always predicting "person" gives 51.6%. The per-box loss did not change caption scores.
+
+### Post hoc check (written after the results)
+
+We checked two simple reasons for the box deficit. Neither holds:
+
+- The deficit appears for images with 0 to 2, 3 to 6, and 7 to 16 boxes.
+- Box and grid arms name the scene words of the references (grass, water, snow, street) equally often, at 0.50 to 0.52.
+
+The cause is open. Two candidates remain untested. A box token is a mean of four RoIAlign bins, which is coarser than 64 grid cells. The box arms also had a higher token loss on the selection images (2.72 against 2.67).
+
+### Cost
+
+The 18 runs took 31.2 minutes on one RTX 5070 with three processes at once. Every run selected epoch 5, 6, or 7 of 30.
+
 ## Claim limits
 
 - Automatic metrics do not measure binding accuracy. A binding claim needs the human-checked probe set from the Part 1 review, which does not exist yet.
@@ -100,6 +188,7 @@ python scripts/extract_regions.py --manifest data/flickr8k.jsonl --output-dir ou
 python scripts/run_region_study.py --work outputs/region-study --cache-dir outputs/region-study/cache --parallel 3 --baselines outputs/study-improve/val-blip-base.jsonl outputs/study-improve/val-blip-large.jsonl
 ```
 
+The second command trains the 18 runs, scores them, runs the analysis, and then runs N3, N1, and N2.
 `scripts/draw_regions.py` draws the boxes on the encoder view for a visual check. Its output contains Flickr photos, so keep it out of public folders.
 `tests/test_custom_regions.py` checks three things:
 

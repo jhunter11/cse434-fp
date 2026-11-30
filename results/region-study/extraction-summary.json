@@ -1,0 +1,34 @@
+{
+ "images": 7000,
+ "seconds": 328.0,
+ "boxes_per_image": {
+  "mean": 6.188285827636719,
+  "median": 4.0,
+  "zero_box_images": 20,
+  "at_cap": 799
+ },
+ "top_classes": {
+  "person": 22315,
+  "dog": 2608,
+  "car": 1555,
+  "chair": 1331,
+  "handbag": 1209,
+  "backpack": 1015,
+  "bench": 812,
+  "bicycle": 724,
+  "sports ball": 603,
+  "boat": 580,
+  "surfboard": 563,
+  "bird": 549,
+  "bottle": 437,
+  "potted plant": 425,
+  "umbrella": 424,
+  "horse": 374,
+  "motorcycle": 374,
+  "skateboard": 372,
+  "book": 368,
+  "tie": 355
+ },
+ "grid_cache_sha256": "77b49fe203db5ab6518868d7fccb77c83fb2c4bc92ea420d52610ca24858c043",
+ "region_cache_sha256": "81e098a7677fe32f68ee506f5a7c7bf8edaede5bc42c6b656c2c9c3f5c2781d8"
+}

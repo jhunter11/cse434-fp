@@ -1,0 +1,2900 @@
+{
+ "schema": "captionbench-region-study/v1",
+ "status": "exploratory (confirmation200, already inspected)",
+ "images": 200,
+ "seeds": [
+  17,
+  29,
+  43
+ ],
+ "arms_present": [
+  "P",
+  "C",
+  "G",
+  "BC",
+  "BG",
+  "BGK"
+ ],
+ "arms_missing": [],
+ "scorer": {
+  "tokenizer": "nltk.tokenize.wordpunct_tokenize",
+  "normalization": "str.lower; punctuation retained; no downloads for BLEU",
+  "bleu4_corpus": "nltk.translate.bleu_score.corpus_bleu; no smoothing; auto_reweigh=False; scale 0-1",
+  "bleu4_sentence": "nltk.translate.bleu_score.sentence_bleu; method1 epsilon=0.1; auto_reweigh=False; scale 0-1",
+  "meteor": "nltk.translate.meteor_score.meteor_score; best of five references; default alpha=0.9 beta=3 gamma=0.5",
+  "cider_d": "captionbench.evaluation.cider_d; n=1-4; sigma=6; document frequency over the evaluated reference images; scale 0-10; WordPunct tokens; no PTB tokenizer or stemming",
+  "clipscore": {
+   "model_id": "openai/clip-vit-base-patch32",
+   "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+   "prefix": "A photo depicting ",
+   "weight": 2.5,
+   "formula": "2.5 * max(cosine(image, text), 0); reference-free",
+   "device": "cuda",
+   "torch_version": "2.12.0.dev20260407+cu128",
+   "transformers_version": "5.5.0"
+  },
+  "nltk_version": "3.10.4"
+ },
+ "prediction_files": [
+  "confirm-region-bc-beam-s17.jsonl",
+  "confirm-region-bc-beam-s29.jsonl",
+  "confirm-region-bc-beam-s43.jsonl",
+  "confirm-region-bc-s17.jsonl",
+  "confirm-region-bc-s29.jsonl",
+  "confirm-region-bc-s43.jsonl",
+  "confirm-region-bg-beam-s17.jsonl",
+  "confirm-region-bg-beam-s29.jsonl",
+  "confirm-region-bg-beam-s43.jsonl",
+  "confirm-region-bg-s17.jsonl",
+  "confirm-region-bg-s29.jsonl",
+  "confirm-region-bg-s43.jsonl",
+  "confirm-region-bgk-beam-s17.jsonl",
+  "confirm-region-bgk-beam-s29.jsonl",
+  "confirm-region-bgk-beam-s43.jsonl",
+  "confirm-region-bgk-s17.jsonl",
+  "confirm-region-bgk-s29.jsonl",
+  "confirm-region-bgk-s43.jsonl",
+  "confirm-region-c-beam-s17.jsonl",
+  "confirm-region-c-beam-s29.jsonl",
+  "confirm-region-c-beam-s43.jsonl",
+  "confirm-region-c-s17.jsonl",
+  "confirm-region-c-s29.jsonl",
+  "confirm-region-c-s43.jsonl",
+  "confirm-region-g-beam-s17.jsonl",
+  "confirm-region-g-beam-s29.jsonl",
+  "confirm-region-g-beam-s43.jsonl",
+  "confirm-region-g-s17.jsonl",
+  "confirm-region-g-s29.jsonl",
+  "confirm-region-g-s43.jsonl",
+  "confirm-region-p-beam-s17.jsonl",
+  "confirm-region-p-beam-s29.jsonl",
+  "confirm-region-p-beam-s43.jsonl",
+  "confirm-region-p-s17.jsonl",
+  "confirm-region-p-s29.jsonl",
+  "confirm-region-p-s43.jsonl",
+  "val-blip-base.jsonl",
+  "val-blip-large.jsonl"
+ ],
+ "interval": "95% percentile bootstrap over shared images, seed-averaged per image; conditional on the three trained seeds; no multiplicity correction (exploratory)",
+ "table": {
+  "P/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.2720648818723766,
+    "sd": 0.016512850875106223,
+    "min": 0.25879037936907956,
+    "max": 0.2905560325453534,
+    "per_seed": [
+     0.26684823370269684,
+     0.2905560325453534,
+     0.25879037936907956
+    ]
+   },
+   "meteor": {
+    "mean": 0.4345670020066426,
+    "sd": 0.0060021743370868305,
+    "min": 0.4276416036245155,
+    "max": 0.43826473249223247,
+    "per_seed": [
+     0.43826473249223247,
+     0.43779466990317994,
+     0.4276416036245155
+    ]
+   },
+   "cider_d": {
+    "mean": 0.7175308618811863,
+    "sd": 0.010710028264132353,
+    "min": 0.7085296702131575,
+    "max": 0.7293757491606071,
+    "per_seed": [
+     0.7293757491606071,
+     0.7085296702131575,
+     0.714687166269794
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7392934897293647,
+    "sd": 0.003901813471846565,
+    "min": 0.7348000714555383,
+    "max": 0.7418248785659671,
+    "per_seed": [
+     0.7418248785659671,
+     0.7412555191665888,
+     0.7348000714555383
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6657267497636642,
+    "sd": 0.012166744659166123,
+    "min": 0.6554758665916589,
+    "max": 0.6791720003166306,
+    "per_seed": [
+     0.6791720003166306,
+     0.6554758665916589,
+     0.6625323823827028
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.29858050877538816,
+    "sd": 0.0039586923551576956,
+    "min": 0.2943084800150245,
+    "max": 0.3021249168738723,
+    "per_seed": [
+     0.29930812943726776,
+     0.3021249168738723,
+     0.2943084800150245
+    ]
+   },
+   "caption_words": {
+    "mean": 10.479999999999999,
+    "sd": 0.21857492994394345,
+    "min": 10.23,
+    "max": 10.635,
+    "per_seed": [
+     10.23,
+     10.575,
+     10.635
+    ]
+   }
+  },
+  "C/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.27497677578121055,
+    "sd": 0.011703911807094389,
+    "min": 0.26764692827430225,
+    "max": 0.2884746316117385,
+    "per_seed": [
+     0.26764692827430225,
+     0.26880876745759097,
+     0.2884746316117385
+    ]
+   },
+   "meteor": {
+    "mean": 0.4265080133726753,
+    "sd": 0.010197573220385529,
+    "min": 0.4169762549760803,
+    "max": 0.43726135330043314,
+    "per_seed": [
+     0.4169762549760803,
+     0.42528643184151244,
+     0.43726135330043314
+    ]
+   },
+   "cider_d": {
+    "mean": 0.7203196015719123,
+    "sd": 0.026256055603758304,
+    "min": 0.6916059574216109,
+    "max": 0.743104082608782,
+    "per_seed": [
+     0.6916059574216109,
+     0.7262487646853443,
+     0.743104082608782
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7311980702603856,
+    "sd": 0.004721926722983226,
+    "min": 0.7264719856902957,
+    "max": 0.7359158281236887,
+    "per_seed": [
+     0.7312063969671726,
+     0.7359158281236887,
+     0.7264719856902957
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.671969352579629,
+    "sd": 0.023966134066374534,
+    "min": 0.6461488251182462,
+    "max": 0.693502310396244,
+    "per_seed": [
+     0.6461488251182462,
+     0.6762569222243967,
+     0.693502310396244
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.289398826683561,
+    "sd": 0.008326512853194301,
+    "min": 0.28458035735413434,
+    "max": 0.2990134469233453,
+    "per_seed": [
+     0.28458035735413434,
+     0.2990134469233453,
+     0.28460267577320336
+    ]
+   },
+   "caption_words": {
+    "mean": 10.198333333333332,
+    "sd": 0.35218366420567243,
+    "min": 9.995,
+    "max": 10.605,
+    "per_seed": [
+     9.995,
+     10.605,
+     9.995
+    ]
+   }
+  },
+  "G/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.2752110936682454,
+    "sd": 0.008997164016401944,
+    "min": 0.2658028806343328,
+    "max": 0.28373136396174825,
+    "per_seed": [
+     0.2658028806343328,
+     0.27609903640865513,
+     0.28373136396174825
+    ]
+   },
+   "meteor": {
+    "mean": 0.4302017047253511,
+    "sd": 0.0024001165607740915,
+    "min": 0.42827798675473666,
+    "max": 0.4328912909409969,
+    "per_seed": [
+     0.4328912909409969,
+     0.42943583648031974,
+     0.42827798675473666
+    ]
+   },
+   "cider_d": {
+    "mean": 0.7188125440298837,
+    "sd": 0.03627750915309604,
+    "min": 0.690250998816022,
+    "max": 0.7596307669966432,
+    "per_seed": [
+     0.690250998816022,
+     0.7596307669966432,
+     0.7065558662769861
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7357101410627366,
+    "sd": 0.008874299229998965,
+    "min": 0.7256824109703303,
+    "max": 0.7425506584346294,
+    "per_seed": [
+     0.7388973537832498,
+     0.7425506584346294,
+     0.7256824109703303
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6673738254005261,
+    "sd": 0.03668839027499142,
+    "min": 0.6379864471809078,
+    "max": 0.7084933443365283,
+    "per_seed": [
+     0.6379864471809078,
+     0.7084933443365283,
+     0.6556416846841424
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.293919316145281,
+    "sd": 0.011160744543387663,
+    "min": 0.28246458262205126,
+    "max": 0.3047607838734984,
+    "per_seed": [
+     0.2945325819402933,
+     0.3047607838734984,
+     0.28246458262205126
+    ]
+   },
+   "caption_words": {
+    "mean": 10.020000000000001,
+    "sd": 0.3134884367883439,
+    "min": 9.765,
+    "max": 10.37,
+    "per_seed": [
+     9.765,
+     10.37,
+     9.925
+    ]
+   }
+  },
+  "BC/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.24304388755802353,
+    "sd": 0.005194478077370194,
+    "min": 0.23873922130809969,
+    "max": 0.24881353859185862,
+    "per_seed": [
+     0.24157890277411231,
+     0.24881353859185862,
+     0.23873922130809969
+    ]
+   },
+   "meteor": {
+    "mean": 0.41451135006459133,
+    "sd": 0.01261192975466228,
+    "min": 0.40181800584297805,
+    "max": 0.4270402573286628,
+    "per_seed": [
+     0.41467578702213315,
+     0.4270402573286628,
+     0.40181800584297805
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6365192210650533,
+    "sd": 0.005882626315529847,
+    "min": 0.6330704919364422,
+    "max": 0.6433116220258607,
+    "per_seed": [
+     0.6330704919364422,
+     0.6433116220258607,
+     0.6331755492328573
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7120479658866922,
+    "sd": 0.007765709440667138,
+    "min": 0.7030899820849299,
+    "max": 0.7168764399364591,
+    "per_seed": [
+     0.7161774756386876,
+     0.7168764399364591,
+     0.7030899820849299
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.5851236258234985,
+    "sd": 0.00591635305221714,
+    "min": 0.5805621753910504,
+    "max": 0.5918086796948888,
+    "per_seed": [
+     0.5805621753910504,
+     0.5918086796948888,
+     0.5830000223845565
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.27149385414707167,
+    "sd": 0.008185755967343748,
+    "min": 0.26382991556078195,
+    "max": 0.28011692297644913,
+    "per_seed": [
+     0.2705347239039838,
+     0.28011692297644913,
+     0.26382991556078195
+    ]
+   },
+   "caption_words": {
+    "mean": 10.261666666666667,
+    "sd": 0.43881469133716655,
+    "min": 9.755,
+    "max": 10.52,
+    "per_seed": [
+     9.755,
+     10.51,
+     10.52
+    ]
+   }
+  },
+  "BG/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.24967104752652144,
+    "sd": 0.01581444333450787,
+    "min": 0.2356948017655908,
+    "max": 0.26683733496661693,
+    "per_seed": [
+     0.2356948017655908,
+     0.26683733496661693,
+     0.24648100584735663
+    ]
+   },
+   "meteor": {
+    "mean": 0.41680398978674127,
+    "sd": 0.010700684057209989,
+    "min": 0.40558937221751795,
+    "max": 0.426903392055941,
+    "per_seed": [
+     0.40558937221751795,
+     0.426903392055941,
+     0.41791920508676483
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6386081494603904,
+    "sd": 0.036373026587671824,
+    "min": 0.6108113602244414,
+    "max": 0.6797737578024815,
+    "per_seed": [
+     0.6108113602244414,
+     0.6797737578024815,
+     0.6252393303542483
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7189492140586178,
+    "sd": 0.007025414499647741,
+    "min": 0.7132616544142365,
+    "max": 0.7268025046214461,
+    "per_seed": [
+     0.7132616544142365,
+     0.7268025046214461,
+     0.7167834831401706
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.5880741539262372,
+    "sd": 0.035392088289516906,
+    "min": 0.5595705651796397,
+    "max": 0.6276884991356918,
+    "per_seed": [
+     0.5595705651796397,
+     0.6276884991356918,
+     0.5769633974633802
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.2769081711365531,
+    "sd": 0.01057898789800225,
+    "min": 0.2697354519739747,
+    "max": 0.2890577695798129,
+    "per_seed": [
+     0.2697354519739747,
+     0.2890577695798129,
+     0.27193129185587167
+    ]
+   },
+   "caption_words": {
+    "mean": 10.18,
+    "sd": 0.13937359864766413,
+    "min": 10.065,
+    "max": 10.335,
+    "per_seed": [
+     10.335,
+     10.14,
+     10.065
+    ]
+   }
+  },
+  "BGK/greedy": {
+   "bleu4_corpus": {
+    "mean": 0.24311855109610167,
+    "sd": 0.004278980749484909,
+    "min": 0.23890667399956136,
+    "max": 0.24746161832801786,
+    "per_seed": [
+     0.23890667399956136,
+     0.2429873609607258,
+     0.24746161832801786
+    ]
+   },
+   "meteor": {
+    "mean": 0.41187598155268973,
+    "sd": 0.001998253876877692,
+    "min": 0.40975545432049826,
+    "max": 0.4137239898924159,
+    "per_seed": [
+     0.4121485004451549,
+     0.40975545432049826,
+     0.4137239898924159
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6475886275116265,
+    "sd": 0.014778536529496174,
+    "min": 0.6306140413057869,
+    "max": 0.6575933886732027,
+    "per_seed": [
+     0.6575933886732027,
+     0.6306140413057869,
+     0.65455845255589
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7132391311849157,
+    "sd": 0.006209359881633472,
+    "min": 0.7086560789495706,
+    "max": 0.7203058928251267,
+    "per_seed": [
+     0.7203058928251267,
+     0.7107554217800498,
+     0.7086560789495706
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.5944880062213176,
+    "sd": 0.014745979917500573,
+    "min": 0.5775070521918253,
+    "max": 0.6040644500465752,
+    "per_seed": [
+     0.6040644500465752,
+     0.5775070521918253,
+     0.6018925164255523
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.2721931099332869,
+    "sd": 0.004654807158826706,
+    "min": 0.2674922189489007,
+    "max": 0.27680042220279577,
+    "per_seed": [
+     0.27680042220279577,
+     0.2722866886481643,
+     0.2674922189489007
+    ]
+   },
+   "caption_words": {
+    "mean": 10.44,
+    "sd": 0.3252306873589883,
+    "min": 10.235,
+    "max": 10.815,
+    "per_seed": [
+     10.235,
+     10.815,
+     10.27
+    ]
+   }
+  },
+  "P/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.2844054544512618,
+    "sd": 0.004529331156603131,
+    "min": 0.2805839443027772,
+    "max": 0.28940843944337047,
+    "per_seed": [
+     0.28322397960763773,
+     0.28940843944337047,
+     0.2805839443027772
+    ]
+   },
+   "meteor": {
+    "mean": 0.4462281395153112,
+    "sd": 0.0031789620917056748,
+    "min": 0.4436194792661546,
+    "max": 0.44976897780192565,
+    "per_seed": [
+     0.4436194792661546,
+     0.44976897780192565,
+     0.44529596147785333
+    ]
+   },
+   "cider_d": {
+    "mean": 0.7366096021289436,
+    "sd": 0.014069230275264384,
+    "min": 0.7205997590661682,
+    "max": 0.7470034427396212,
+    "per_seed": [
+     0.7422256045810411,
+     0.7205997590661682,
+     0.7470034427396212
+    ]
+   },
+   "clipscore": {
+    "mean": 0.74009994789958,
+    "sd": 0.006072217420798607,
+    "min": 0.7347717763856053,
+    "max": 0.7467111548408866,
+    "per_seed": [
+     0.7388169124722481,
+     0.7467111548408866,
+     0.7347717763856053
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6814402565179404,
+    "sd": 0.011816444231222214,
+    "min": 0.6682363855639777,
+    "max": 0.6910207315939384,
+    "per_seed": [
+     0.6850636523959049,
+     0.6682363855639777,
+     0.6910207315939384
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.3009067384308825,
+    "sd": 0.008439095797629678,
+    "min": 0.2932386600319296,
+    "max": 0.3099483459815383,
+    "per_seed": [
+     0.2995332092791796,
+     0.3099483459815383,
+     0.2932386600319296
+    ]
+   },
+   "caption_words": {
+    "mean": 10.76,
+    "sd": 0.15803480629279085,
+    "min": 10.595,
+    "max": 10.91,
+    "per_seed": [
+     10.595,
+     10.91,
+     10.775
+    ]
+   }
+  },
+  "C/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.278313235220852,
+    "sd": 0.0015412082738403407,
+    "min": 0.2769814245801911,
+    "max": 0.28000140922231315,
+    "per_seed": [
+     0.28000140922231315,
+     0.2769814245801911,
+     0.2779568718600517
+    ]
+   },
+   "meteor": {
+    "mean": 0.44215814617825044,
+    "sd": 0.00731421147869951,
+    "min": 0.4344394998070093,
+    "max": 0.44898640237118764,
+    "per_seed": [
+     0.4344394998070093,
+     0.44898640237118764,
+     0.44304853635655433
+    ]
+   },
+   "cider_d": {
+    "mean": 0.7197312212004258,
+    "sd": 0.02916778809103281,
+    "min": 0.6904644449062132,
+    "max": 0.7487990028620439,
+    "per_seed": [
+     0.6904644449062132,
+     0.71993021583302,
+     0.7487990028620439
+    ]
+   },
+   "clipscore": {
+    "mean": 0.734119976311922,
+    "sd": 0.004531640816407164,
+    "min": 0.7289085933938623,
+    "max": 0.7371341828256845,
+    "per_seed": [
+     0.7363171527162194,
+     0.7371341828256845,
+     0.7289085933938623
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6672322639973259,
+    "sd": 0.02597594618823103,
+    "min": 0.6414134600731343,
+    "max": 0.6933625510779372,
+    "per_seed": [
+     0.6414134600731343,
+     0.6669207808409061,
+     0.6933625510779372
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.29330200764350595,
+    "sd": 0.004845405310488949,
+    "min": 0.28812235668301583,
+    "max": 0.2977238714881241,
+    "per_seed": [
+     0.2940597947593778,
+     0.2977238714881241,
+     0.28812235668301583
+    ]
+   },
+   "caption_words": {
+    "mean": 10.353333333333333,
+    "sd": 0.4561067126598049,
+    "min": 10.09,
+    "max": 10.88,
+    "per_seed": [
+     10.09,
+     10.88,
+     10.09
+    ]
+   }
+  },
+  "G/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.28718654247275943,
+    "sd": 0.008346856327838766,
+    "min": 0.27775876131599947,
+    "max": 0.2936347102500795,
+    "per_seed": [
+     0.29016615585219935,
+     0.27775876131599947,
+     0.2936347102500795
+    ]
+   },
+   "meteor": {
+    "mean": 0.4530816926408993,
+    "sd": 0.006589717136605506,
+    "min": 0.4487899709028518,
+    "max": 0.4606690804401927,
+    "per_seed": [
+     0.4606690804401927,
+     0.4497860265796534,
+     0.4487899709028518
+    ]
+   },
+   "cider_d": {
+    "mean": 0.75823284794896,
+    "sd": 0.0007414361297005473,
+    "min": 0.7574926522742966,
+    "max": 0.7589755183387329,
+    "per_seed": [
+     0.7574926522742966,
+     0.7582303732338503,
+     0.7589755183387329
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7365963219354551,
+    "sd": 0.006347093423357305,
+    "min": 0.7292673362419009,
+    "max": 0.740269267745316,
+    "per_seed": [
+     0.740269267745316,
+     0.7402523618191481,
+     0.7292673362419009
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.7042731288263692,
+    "sd": 0.00285593380446035,
+    "min": 0.7017461819513628,
+    "max": 0.7073716124855417,
+    "per_seed": [
+     0.7073716124855417,
+     0.7017461819513628,
+     0.7037015920422027
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.2960867657791823,
+    "sd": 0.009478425311635678,
+    "min": 0.285426334887743,
+    "max": 0.303563363365829,
+    "per_seed": [
+     0.29927059908397496,
+     0.303563363365829,
+     0.285426334887743
+    ]
+   },
+   "caption_words": {
+    "mean": 10.47,
+    "sd": 0.42092160790341954,
+    "min": 10.2,
+    "max": 10.955,
+    "per_seed": [
+     10.255,
+     10.955,
+     10.2
+    ]
+   }
+  },
+  "BC/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.25441155257365056,
+    "sd": 0.0035952684348732706,
+    "min": 0.2516685410458978,
+    "max": 0.25848173781789463,
+    "per_seed": [
+     0.25848173781789463,
+     0.2516685410458978,
+     0.2530843788571592
+    ]
+   },
+   "meteor": {
+    "mean": 0.42219366437106837,
+    "sd": 0.002120256174862043,
+    "min": 0.4205255543126242,
+    "max": 0.42457966748954107,
+    "per_seed": [
+     0.42457966748954107,
+     0.4205255543126242,
+     0.42147577131103986
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6673167609689173,
+    "sd": 0.010475623726762404,
+    "min": 0.6590020154867149,
+    "max": 0.6790825138358636,
+    "per_seed": [
+     0.6638657535841738,
+     0.6590020154867149,
+     0.6790825138358636
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7192050108065208,
+    "sd": 0.0060196279071404075,
+    "min": 0.7126553375273943,
+    "max": 0.7244953511282801,
+    "per_seed": [
+     0.7244953511282801,
+     0.7204643437638879,
+     0.7126553375273943
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6121431608176268,
+    "sd": 0.012656117059265587,
+    "min": 0.6008528103443396,
+    "max": 0.6258240867137042,
+    "per_seed": [
+     0.6097525853948363,
+     0.6008528103443396,
+     0.6258240867137042
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.28027636513113974,
+    "sd": 0.007860318889841001,
+    "min": 0.27121619284152987,
+    "max": 0.2852750359661877,
+    "per_seed": [
+     0.2843378665857017,
+     0.2852750359661877,
+     0.27121619284152987
+    ]
+   },
+   "caption_words": {
+    "mean": 10.276666666666667,
+    "sd": 0.16502525059315434,
+    "min": 10.14,
+    "max": 10.46,
+    "per_seed": [
+     10.23,
+     10.46,
+     10.14
+    ]
+   }
+  },
+  "BG/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.26772341411823875,
+    "sd": 0.008518723906643752,
+    "min": 0.26021498874710164,
+    "max": 0.27698092747996267,
+    "per_seed": [
+     0.27698092747996267,
+     0.26597432612765187,
+     0.26021498874710164
+    ]
+   },
+   "meteor": {
+    "mean": 0.4322204626744382,
+    "sd": 0.001999463578686888,
+    "min": 0.43026006694257846,
+    "max": 0.43425682862991394,
+    "per_seed": [
+     0.43214449245082237,
+     0.43026006694257846,
+     0.43425682862991394
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6811213948644878,
+    "sd": 0.0072365164253168366,
+    "min": 0.673695645106954,
+    "max": 0.688152529886424,
+    "per_seed": [
+     0.6815160096000852,
+     0.688152529886424,
+     0.673695645106954
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7225440816953778,
+    "sd": 0.00544366618923883,
+    "min": 0.716417933627963,
+    "max": 0.7268262676894665,
+    "per_seed": [
+     0.716417933627963,
+     0.7268262676894665,
+     0.7243880437687039
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6268894435549897,
+    "sd": 0.0062297278915592075,
+    "min": 0.6202416619418414,
+    "max": 0.6325934098479269,
+    "per_seed": [
+     0.6278332588752007,
+     0.6325934098479269,
+     0.6202416619418414
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.2830145943133781,
+    "sd": 0.008931532241334554,
+    "min": 0.2743651486933231,
+    "max": 0.29220373754389584,
+    "per_seed": [
+     0.2743651486933231,
+     0.29220373754389584,
+     0.2824748967029154
+    ]
+   },
+   "caption_words": {
+    "mean": 10.246666666666666,
+    "sd": 0.2341117966556433,
+    "min": 10.03,
+    "max": 10.495,
+    "per_seed": [
+     10.03,
+     10.495,
+     10.215
+    ]
+   }
+  },
+  "BGK/beam3": {
+   "bleu4_corpus": {
+    "mean": 0.2603248807743214,
+    "sd": 0.005018362510106483,
+    "min": 0.2563232352501536,
+    "max": 0.2659553160649024,
+    "per_seed": [
+     0.25869609100790825,
+     0.2563232352501536,
+     0.2659553160649024
+    ]
+   },
+   "meteor": {
+    "mean": 0.42767782273980254,
+    "sd": 0.00861394996872955,
+    "min": 0.41773288720395035,
+    "max": 0.4328046503295222,
+    "per_seed": [
+     0.4328046503295222,
+     0.41773288720395035,
+     0.43249593068593506
+    ]
+   },
+   "cider_d": {
+    "mean": 0.6876570298889403,
+    "sd": 0.024898295820958934,
+    "min": 0.666559740580941,
+    "max": 0.7151202665474464,
+    "per_seed": [
+     0.6812910825384333,
+     0.666559740580941,
+     0.7151202665474464
+    ]
+   },
+   "clipscore": {
+    "mean": 0.7205438559874892,
+    "sd": 0.0038979723966892934,
+    "min": 0.7160430574789644,
+    "max": 0.7228302884846926,
+    "per_seed": [
+     0.7227582219988108,
+     0.7228302884846926,
+     0.7160430574789644
+    ]
+   },
+   "cider_d_grounding_gap": {
+    "mean": 0.6327272585459142,
+    "sd": 0.02497358421724342,
+    "min": 0.6110852856661624,
+    "max": 0.660052749403064,
+    "per_seed": [
+     0.6270437405685161,
+     0.6110852856661624,
+     0.660052749403064
+    ]
+   },
+   "clipscore_grounding_gap": {
+    "mean": 0.28170686835112674,
+    "sd": 0.0046554626839911215,
+    "min": 0.2772307055070996,
+    "max": 0.2865229931101203,
+    "per_seed": [
+     0.2813669064361602,
+     0.2865229931101203,
+     0.2772307055070996
+    ]
+   },
+   "caption_words": {
+    "mean": 10.656666666666666,
+    "sd": 0.20617549159231607,
+    "min": 10.425,
+    "max": 10.82,
+    "per_seed": [
+     10.82,
+     10.725,
+     10.425
+    ]
+   }
+  }
+ },
+ "baselines_same_scorer": {
+  "blip-base": {
+   "bleu4_corpus": 0.22898348145128794,
+   "meteor": 0.35797186929104624,
+   "cider_d": 0.5514194906480384,
+   "clipscore": 0.7199444195255638
+  },
+  "blip-large": {
+   "bleu4_corpus": 0.20481892797853363,
+   "meteor": 0.46722207630543655,
+   "cider_d": 0.7030546724458582,
+   "clipscore": 0.75572744384408
+  }
+ },
+ "contrasts": [
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": -0.008058988633967335,
+   "ci95": [
+    -0.020889680340250218,
+    0.004382078898470145
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.02128847751615215,
+    -0.01250823806166751,
+    0.009619749675917666
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": 0.0027887396907262055,
+   "ci95": [
+    -0.03634967048002347,
+    0.04209128732150341
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.037769791738996195,
+    0.01771909447218678,
+    0.02841691633898802
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": -0.008095419468979043,
+   "ci95": [
+    -0.013274250241617366,
+    -0.0029757141446073885
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.010618481598794527,
+    -0.005339691042900108,
+    -0.008328085765242577
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": 0.0020008405543328815,
+   "ci95": [
+    -0.012329911492740589,
+    0.016969314855273955
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.0037518609671776393,
+    -0.010158205188138453,
+    0.019912587818314703
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": -0.004069993337060768,
+   "ci95": [
+    -0.015141123488498743,
+    0.007330876366291749
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.009179979459145282,
+    -0.0007825754307380084,
+    -0.002247425121298996
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": -0.016878380928517844,
+   "ci95": [
+    -0.050951348185690144,
+    0.017502382648642137
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.05176115967482797,
+    -0.0006695432331482731,
+    0.001795560122422768
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": -0.005979971587657928,
+   "ci95": [
+    -0.010983963745335739,
+    -0.0007372615238030717
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.0024997597560286744,
+    -0.009576972015202023,
+    -0.005863182991743043
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "C - P",
+   "meaning": "content relation block over grid cells (Part 1: C minus P)",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": -0.011740043977675045,
+   "ci95": [
+    -0.02469632687171315,
+    0.0013858757322718677
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.007729367217076344,
+    -0.015436891179584605,
+    -0.012053873536364224
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": 0.0036936913526758107,
+   "ci95": [
+    -0.006054104884531853,
+    0.01359448372580885
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.015915035964916557,
+    0.004149404638807308,
+    -0.00898336654569648
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": -0.0015070575420286167,
+   "ci95": [
+    -0.03640859871275274,
+    0.03475767552920887
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.001354958605588874,
+    0.03338200231129895,
+    -0.036548216331795946
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": 0.00451207080235084,
+   "ci95": [
+    0.00015405757973591062,
+    0.008956218883395197
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.007690956816077232,
+    0.006634830310940698,
+    -0.0007895747199654357
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": -0.0010648404045836366,
+   "ci95": [
+    -0.014033404015613609,
+    0.01126808796360536
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.001692869615544712,
+    0.0018553801759926547,
+    -0.006742771005288278
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": 0.010923546462648879,
+   "ci95": [
+    0.0008270256551534286,
+    0.020307342343277676
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.026229580633183425,
+    0.0007996242084657434,
+    0.005741434546297441
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": 0.038501626748534266,
+   "ci95": [
+    0.010126025509634312,
+    0.06493452802147687
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.06702820736808346,
+    0.03830015740083037,
+    0.010176515476688963
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": 0.0024763456235329297,
+   "ci95": [
+    -0.0018680702274044363,
+    0.00676940393944581
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.003952115029096537,
+    0.0031181789934635606,
+    0.0003587428480386068
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "G - C",
+   "meaning": "grid geometry bias (Part 1 primary: G minus C)",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": 0.013251900184312581,
+   "ci95": [
+    0.003290782991539467,
+    0.02279652258907056
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.015937056593794435,
+    0.0025826313777834453,
+    0.021236012581359875
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": -0.011996663308083941,
+   "ci95": [
+    -0.02556259931065306,
+    0.001972257136682347
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.0023004679539471717,
+    0.0017538254871503622,
+    -0.03544334745745509
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": -0.08380038050685902,
+   "ci95": [
+    -0.1272121412806616,
+    -0.04089307163550893
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.05853546548516875,
+    -0.0829371426594836,
+    -0.10992853337592468
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": -0.019150104373693466,
+   "ci95": [
+    -0.02593670102457206,
+    -0.012632901966571807
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.01502892132848499,
+    -0.01903938818722961,
+    -0.023382003605365798
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": -0.024030829022592647,
+   "ci95": [
+    -0.04071746761147895,
+    -0.006817589023191806
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.011670490824009894,
+    -0.022050344066309402,
+    -0.03837165217745869
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": -0.019964481807182036,
+   "ci95": [
+    -0.03294707739458298,
+    -0.007868340070164728
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.009859832317468231,
+    -0.02846084805856347,
+    -0.021572765045514475
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": -0.05241446023150825,
+   "ci95": [
+    -0.0964463012288151,
+    -0.01033046157810638
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.026598691322039403,
+    -0.060928200346305084,
+    -0.06971648902618033
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": -0.014914965505401296,
+   "ci95": [
+    -0.020692470918099084,
+    -0.009231065524121134
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.011821801587939329,
+    -0.016669839061796643,
+    -0.016253255866467975
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BC - C",
+   "meaning": "detected boxes instead of grid cells, both content-only",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": -0.017692765590372375,
+   "ci95": [
+    -0.03350454848900477,
+    -0.0013808712512640708
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.016193590084014914,
+    -0.027236078091619875,
+    -0.009648628595482295
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": 0.0022926397221499136,
+   "ci95": [
+    -0.007873523264111688,
+    0.012302406341025045
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.009086414804615195,
+    -0.00013686527272177562,
+    0.01610119924378678
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": 0.0020889283953370147,
+   "ci95": [
+    -0.034429607961397025,
+    0.037928214272134754
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.02225913171200078,
+    0.03646213577662083,
+    -0.00793621887860907
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": 0.006901248171925543,
+   "ci95": [
+    0.0016414631158113513,
+    0.012293084835012746
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.0029158212244511095,
+    0.009926064684987024,
+    0.013693501055240698
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": 0.003671581333176916,
+   "ci95": [
+    -0.009690106366192951,
+    0.01712883944427854
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.008993302892258942,
+    0.015812635770220074,
+    0.0041954111215696255
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": 0.010026798303369881,
+   "ci95": [
+    6.933981128238557e-05,
+    0.020518991355199526
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.007564824961281302,
+    0.009734512629954284,
+    0.012781057318874078
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": 0.013804633895570293,
+   "ci95": [
+    -0.019107413278525675,
+    0.04909202894075391
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.017650256015911414,
+    0.02915051439970906,
+    -0.0053868687289095885
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": 0.0033390708888570452,
+   "ci95": [
+    -0.0014908701802293486,
+    0.008275994472205637
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.008077417500317097,
+    0.00636192392557855,
+    0.01173270624130962
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - BC",
+   "meaning": "ORT box geometry (box-study primary: BG minus BC)",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": 0.016015392283278296,
+   "ci95": [
+    0.004571832494044693,
+    0.028540845767759254
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    0.018790315813163483,
+    0.022501594305426864,
+    0.006754266731244518
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": -0.004928008234051567,
+   "ci95": [
+    -0.01646184888291185,
+    0.007397742585951739
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.0065591282276369345,
+    -0.017147937735442764,
+    -0.004195215194348956
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": 0.008980478051236094,
+   "ci95": [
+    -0.02924784959877389,
+    0.04869408296944902
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.04678202844876134,
+    -0.049159716496694594,
+    0.02931912220164168
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": -0.005710082873702045,
+   "ci95": [
+    -0.012206044420599933,
+    0.001271266366044682
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.007044238410890191,
+    -0.016047082841396332,
+    -0.008127404190599985
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": -0.0035016706319377037,
+   "ci95": [
+    -0.017283520240648217,
+    0.01089768657654922
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.0008751477123680185,
+    -0.011919039997899422,
+    0.0005388803897183325
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": -0.004542639934635706,
+   "ci95": [
+    -0.015086164058577201,
+    0.005241085149819323
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.0006601578786998297,
+    -0.012527179738628103,
+    -0.0017608979439788786
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": 0.006535635024452584,
+   "ci95": [
+    -0.03314313876487121,
+    0.04448045729737436
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.0002249270616518917,
+    -0.021592789305482918,
+    0.041424621440492415
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": -0.0020002257078886015,
+   "ci95": [
+    -0.008300499618053432,
+    0.004089125680426759
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    0.006340288370847769,
+    -0.003995979204773903,
+    -0.008344986289739564
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BGK - BG",
+   "meaning": "per-box classification loss",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": -0.007698422067898977,
+   "ci95": [
+    -0.020953262275466514,
+    0.006220055309769872
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.012563278521468518,
+    -0.01131398103743747,
+    0.0007819933552090375
+   ],
+   "seeds_same_sign": false
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "greedy",
+   "metric": "meteor",
+   "difference": -0.013397714938609839,
+   "ci95": [
+    -0.0276138742718096,
+    0.001011172781787146
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.027301918723478924,
+    -0.0025324444243787214,
+    -0.010358781667971828
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "greedy",
+   "metric": "cider_d",
+   "difference": -0.08020439456949338,
+   "ci95": [
+    -0.12993550320159636,
+    -0.031761151224213816
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.07943963859158065,
+    -0.07985700919416172,
+    -0.0813165359227378
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "greedy",
+   "metric": "clipscore",
+   "difference": -0.016760927004118763,
+   "ci95": [
+    -0.024223608275254573,
+    -0.00949877655754487
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.02563569936901333,
+    -0.015748153813183285,
+    -0.008898927830159664
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "greedy",
+   "metric": "bleu4_sentence",
+   "difference": -0.019294407284832095,
+   "ci95": [
+    -0.035234840822516086,
+    -0.002185985354254062
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.022356663331813548,
+    -0.008093088472081983,
+    -0.02743347005060079
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "beam3",
+   "metric": "meteor",
+   "difference": -0.020861229966461035,
+   "ci95": [
+    -0.03405786317719181,
+    -0.006931780579006612
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.028524587989370354,
+    -0.01952595963707493,
+    -0.014533142272937838
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "beam3",
+   "metric": "cider_d",
+   "difference": -0.07711145308447222,
+   "ci95": [
+    -0.12543757341531983,
+    -0.031059547333562816
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.07597664267421145,
+    -0.0700778433474264,
+    -0.08527987323177888
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "beam3",
+   "metric": "clipscore",
+   "difference": -0.014052240240077183,
+   "ci95": [
+    -0.020068407369156684,
+    -0.007849997157851858
+   ],
+   "interval_excludes_zero": true,
+   "per_seed_difference": [
+    -0.023851334117352962,
+    -0.013426094129681654,
+    -0.004879292473196961
+   ],
+   "seeds_same_sign": true
+  },
+  {
+   "contrast": "BG - G",
+   "meaning": "box geometry model versus grid geometry model",
+   "decode": "beam3",
+   "metric": "bleu4_sentence",
+   "difference": -0.014929273491406658,
+   "ci95": [
+    -0.030826622978757358,
+    0.0014543929047882583
+   ],
+   "interval_excludes_zero": false,
+   "per_seed_difference": [
+    -0.013340330864645866,
+    -0.0073171151639764564,
+    -0.024130374445597652
+   ],
+   "seeds_same_sign": true
+  }
+ ],
+ "box_classification": {
+  "accuracy": {
+   "mean": 0.785602503912363,
+   "sd": 0.0071714799608072555,
+   "min": 0.7777777777777778,
+   "max": 0.7918622848200313,
+   "per_seed": [
+    0.7777777777777778,
+    0.7918622848200313,
+    0.7871674491392802
+   ]
+  },
+  "majority_class": "person",
+  "majority_baseline_accuracy": 0.5156494522691706,
+  "boxes": 1278,
+  "label_source": "detector class (pseudo-label), not a human annotation"
+ },
+ "training": {
+  "region-bc-s17": {
+   "arm": "BC",
+   "seed": 17,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.724461564507274,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334176,
+   "checkpoint_sha256": "cc8b18b36dcf4b446fe5d7ffa95dd72f1c1e9f6822807c24855d3bc05833249c",
+   "box_classification_confirm": null
+  },
+  "region-bc-s29": {
+   "arm": "BC",
+   "seed": 29,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.725988266485821,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334176,
+   "checkpoint_sha256": "05136264e5dc2fc37110211c1f02fd0cdfa65d2c3e7fca44e24beb047092f956",
+   "box_classification_confirm": null
+  },
+  "region-bc-s43": {
+   "arm": "BC",
+   "seed": 43,
+   "best_epoch": 5,
+   "best_search_token_loss": 2.7284960501936273,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334176,
+   "checkpoint_sha256": "03aae4344769cdc9d20275d412b2f3772f20f06eace8664b0802aa95512740fd",
+   "box_classification_confirm": null
+  },
+  "region-bg-s17": {
+   "arm": "BG",
+   "seed": 17,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.720452517378379,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "afce814354badfe7e4acca85b8ca207759a7a64e72db390f6024849fc9aadaac",
+   "box_classification_confirm": null
+  },
+  "region-bg-s29": {
+   "arm": "BG",
+   "seed": 29,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.7198120878912793,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "77bcd3163f38fca62546b93e8738317c6eedc0fbcb1f4c30e91b09e7af9256c4",
+   "box_classification_confirm": null
+  },
+  "region-bg-s43": {
+   "arm": "BG",
+   "seed": 43,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.729681343316972,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4334436,
+   "checkpoint_sha256": "a8eca7da1b5d78932df171904f488c9b5af26a7a957b39ac452d38721f2024dd",
+   "box_classification_confirm": null
+  },
+  "region-bgk-s17": {
+   "arm": "BGK",
+   "seed": 17,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.730350621232476,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4354996,
+   "checkpoint_sha256": "71afa5e4c3eef2667c0662252343b02693e03d6c0f66af7a55a50c86049fd06a",
+   "box_classification_confirm": {
+    "boxes": 1278,
+    "accuracy": 0.7777777777777778,
+    "majority_class": "person",
+    "majority_baseline_accuracy": 0.5156494522691706,
+    "per_class": {
+     "person": {
+      "boxes": 659,
+      "accuracy": 0.9590288315629742
+     },
+     "dog": {
+      "boxes": 65,
+      "accuracy": 0.8615384615384616
+     },
+     "chair": {
+      "boxes": 49,
+      "accuracy": 0.5510204081632653
+     },
+     "handbag": {
+      "boxes": 47,
+      "accuracy": 0.574468085106383
+     },
+     "car": {
+      "boxes": 32,
+      "accuracy": 0.53125
+     },
+     "bench": {
+      "boxes": 31,
+      "accuracy": 0.6774193548387096
+     },
+     "bird": {
+      "boxes": 27,
+      "accuracy": 0.8888888888888888
+     },
+     "backpack": {
+      "boxes": 24,
+      "accuracy": 0.4166666666666667
+     },
+     "book": {
+      "boxes": 24,
+      "accuracy": 0.625
+     },
+     "potted plant": {
+      "boxes": 22,
+      "accuracy": 0.9090909090909091
+     },
+     "bicycle": {
+      "boxes": 22,
+      "accuracy": 0.7727272727272727
+     },
+     "cell phone": {
+      "boxes": 17,
+      "accuracy": 0.4117647058823529
+     },
+     "skateboard": {
+      "boxes": 16,
+      "accuracy": 0.5
+     },
+     "boat": {
+      "boxes": 15,
+      "accuracy": 0.8
+     },
+     "sports ball": {
+      "boxes": 13,
+      "accuracy": 0.9230769230769231
+     },
+     "surfboard": {
+      "boxes": 13,
+      "accuracy": 0.6923076923076923
+     },
+     "sheep": {
+      "boxes": 11,
+      "accuracy": 0.18181818181818182
+     },
+     "motorcycle": {
+      "boxes": 11,
+      "accuracy": 0.5454545454545454
+     },
+     "traffic light": {
+      "boxes": 9,
+      "accuracy": 0.7777777777777778
+     },
+     "frisbee": {
+      "boxes": 9,
+      "accuracy": 0.5555555555555556
+     },
+     "tie": {
+      "boxes": 9,
+      "accuracy": 0.5555555555555556
+     },
+     "couch": {
+      "boxes": 9,
+      "accuracy": 0.1111111111111111
+     },
+     "bottle": {
+      "boxes": 9,
+      "accuracy": 0.6666666666666666
+     },
+     "horse": {
+      "boxes": 9,
+      "accuracy": 0.5555555555555556
+     },
+     "umbrella": {
+      "boxes": 8,
+      "accuracy": 0.75
+     },
+     "cow": {
+      "boxes": 8,
+      "accuracy": 0.25
+     },
+     "baseball glove": {
+      "boxes": 7,
+      "accuracy": 0.5714285714285714
+     },
+     "snowboard": {
+      "boxes": 6,
+      "accuracy": 0.0
+     },
+     "cup": {
+      "boxes": 5,
+      "accuracy": 0.4
+     },
+     "cake": {
+      "boxes": 5,
+      "accuracy": 0.6
+     },
+     "truck": {
+      "boxes": 5,
+      "accuracy": 0.2
+     },
+     "bed": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "skis": {
+      "boxes": 4,
+      "accuracy": 0.5
+     },
+     "bowl": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "vase": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "banana": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "toothbrush": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "dining table": {
+      "boxes": 4,
+      "accuracy": 0.75
+     },
+     "wine glass": {
+      "boxes": 4,
+      "accuracy": 0.75
+     },
+     "remote": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "parking meter": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "tennis racket": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "oven": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "suitcase": {
+      "boxes": 3,
+      "accuracy": 0.3333333333333333
+     },
+     "baseball bat": {
+      "boxes": 3,
+      "accuracy": 1.0
+     },
+     "stop sign": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "kite": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "tv": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "airplane": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "pizza": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "fire hydrant": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "sandwich": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "clock": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "cat": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "bus": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "spoon": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "sink": {
+      "boxes": 1,
+      "accuracy": 1.0
+     },
+     "refrigerator": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "bear": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "knife": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "scissors": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "elephant": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "donut": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "fork": {
+      "boxes": 1,
+      "accuracy": 0.0
+     }
+    },
+    "label_source": "detector class (pseudo-label), not a human annotation"
+   }
+  },
+  "region-bgk-s29": {
+   "arm": "BGK",
+   "seed": 29,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.7374066257708454,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4354996,
+   "checkpoint_sha256": "5be18677e76797235ed9bbecec004e01ed254ae413ff056819dd4951db208734",
+   "box_classification_confirm": {
+    "boxes": 1278,
+    "accuracy": 0.7918622848200313,
+    "majority_class": "person",
+    "majority_baseline_accuracy": 0.5156494522691706,
+    "per_class": {
+     "person": {
+      "boxes": 659,
+      "accuracy": 0.9635811836115327
+     },
+     "dog": {
+      "boxes": 65,
+      "accuracy": 0.8307692307692308
+     },
+     "chair": {
+      "boxes": 49,
+      "accuracy": 0.5918367346938775
+     },
+     "handbag": {
+      "boxes": 47,
+      "accuracy": 0.6170212765957447
+     },
+     "car": {
+      "boxes": 32,
+      "accuracy": 0.625
+     },
+     "bench": {
+      "boxes": 31,
+      "accuracy": 0.5806451612903226
+     },
+     "bird": {
+      "boxes": 27,
+      "accuracy": 0.9259259259259259
+     },
+     "backpack": {
+      "boxes": 24,
+      "accuracy": 0.625
+     },
+     "book": {
+      "boxes": 24,
+      "accuracy": 0.7916666666666666
+     },
+     "potted plant": {
+      "boxes": 22,
+      "accuracy": 0.9090909090909091
+     },
+     "bicycle": {
+      "boxes": 22,
+      "accuracy": 0.7272727272727273
+     },
+     "cell phone": {
+      "boxes": 17,
+      "accuracy": 0.4117647058823529
+     },
+     "skateboard": {
+      "boxes": 16,
+      "accuracy": 0.625
+     },
+     "boat": {
+      "boxes": 15,
+      "accuracy": 0.8
+     },
+     "sports ball": {
+      "boxes": 13,
+      "accuracy": 0.7692307692307693
+     },
+     "surfboard": {
+      "boxes": 13,
+      "accuracy": 0.6153846153846154
+     },
+     "sheep": {
+      "boxes": 11,
+      "accuracy": 0.5454545454545454
+     },
+     "motorcycle": {
+      "boxes": 11,
+      "accuracy": 0.5454545454545454
+     },
+     "traffic light": {
+      "boxes": 9,
+      "accuracy": 0.7777777777777778
+     },
+     "frisbee": {
+      "boxes": 9,
+      "accuracy": 0.7777777777777778
+     },
+     "tie": {
+      "boxes": 9,
+      "accuracy": 0.7777777777777778
+     },
+     "couch": {
+      "boxes": 9,
+      "accuracy": 0.4444444444444444
+     },
+     "bottle": {
+      "boxes": 9,
+      "accuracy": 0.6666666666666666
+     },
+     "horse": {
+      "boxes": 9,
+      "accuracy": 0.3333333333333333
+     },
+     "umbrella": {
+      "boxes": 8,
+      "accuracy": 0.625
+     },
+     "cow": {
+      "boxes": 8,
+      "accuracy": 0.0
+     },
+     "baseball glove": {
+      "boxes": 7,
+      "accuracy": 0.5714285714285714
+     },
+     "snowboard": {
+      "boxes": 6,
+      "accuracy": 0.16666666666666666
+     },
+     "cup": {
+      "boxes": 5,
+      "accuracy": 0.2
+     },
+     "cake": {
+      "boxes": 5,
+      "accuracy": 0.6
+     },
+     "truck": {
+      "boxes": 5,
+      "accuracy": 0.2
+     },
+     "bed": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "skis": {
+      "boxes": 4,
+      "accuracy": 0.5
+     },
+     "bowl": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "vase": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "banana": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "toothbrush": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "dining table": {
+      "boxes": 4,
+      "accuracy": 0.75
+     },
+     "wine glass": {
+      "boxes": 4,
+      "accuracy": 1.0
+     },
+     "remote": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "parking meter": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "tennis racket": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "oven": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "suitcase": {
+      "boxes": 3,
+      "accuracy": 0.3333333333333333
+     },
+     "baseball bat": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "stop sign": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "kite": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "tv": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "airplane": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "pizza": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "fire hydrant": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "sandwich": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "clock": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "cat": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "bus": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "spoon": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "sink": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "refrigerator": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "bear": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "knife": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "scissors": {
+      "boxes": 1,
+      "accuracy": 1.0
+     },
+     "elephant": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "donut": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "fork": {
+      "boxes": 1,
+      "accuracy": 0.0
+     }
+    },
+    "label_source": "detector class (pseudo-label), not a human annotation"
+   }
+  },
+  "region-bgk-s43": {
+   "arm": "BGK",
+   "seed": 43,
+   "best_epoch": 5,
+   "best_search_token_loss": 2.7362803663577613,
+   "allocated_parameters": 4354996,
+   "active_parameters": 4354996,
+   "checkpoint_sha256": "7b0d7a49fe75c3017b728c18f236f9fe4b9f005f7bdde8c3701ade6a514699ed",
+   "box_classification_confirm": {
+    "boxes": 1278,
+    "accuracy": 0.7871674491392802,
+    "majority_class": "person",
+    "majority_baseline_accuracy": 0.5156494522691706,
+    "per_class": {
+     "person": {
+      "boxes": 659,
+      "accuracy": 0.9575113808801214
+     },
+     "dog": {
+      "boxes": 65,
+      "accuracy": 0.8615384615384616
+     },
+     "chair": {
+      "boxes": 49,
+      "accuracy": 0.5510204081632653
+     },
+     "handbag": {
+      "boxes": 47,
+      "accuracy": 0.5319148936170213
+     },
+     "car": {
+      "boxes": 32,
+      "accuracy": 0.59375
+     },
+     "bench": {
+      "boxes": 31,
+      "accuracy": 0.6451612903225806
+     },
+     "bird": {
+      "boxes": 27,
+      "accuracy": 0.9259259259259259
+     },
+     "backpack": {
+      "boxes": 24,
+      "accuracy": 0.4583333333333333
+     },
+     "book": {
+      "boxes": 24,
+      "accuracy": 0.75
+     },
+     "potted plant": {
+      "boxes": 22,
+      "accuracy": 0.9090909090909091
+     },
+     "bicycle": {
+      "boxes": 22,
+      "accuracy": 0.7272727272727273
+     },
+     "cell phone": {
+      "boxes": 17,
+      "accuracy": 0.5294117647058824
+     },
+     "skateboard": {
+      "boxes": 16,
+      "accuracy": 0.75
+     },
+     "boat": {
+      "boxes": 15,
+      "accuracy": 0.7333333333333333
+     },
+     "sports ball": {
+      "boxes": 13,
+      "accuracy": 0.8461538461538461
+     },
+     "surfboard": {
+      "boxes": 13,
+      "accuracy": 0.6923076923076923
+     },
+     "sheep": {
+      "boxes": 11,
+      "accuracy": 0.5454545454545454
+     },
+     "motorcycle": {
+      "boxes": 11,
+      "accuracy": 0.36363636363636365
+     },
+     "traffic light": {
+      "boxes": 9,
+      "accuracy": 0.8888888888888888
+     },
+     "frisbee": {
+      "boxes": 9,
+      "accuracy": 0.7777777777777778
+     },
+     "tie": {
+      "boxes": 9,
+      "accuracy": 0.5555555555555556
+     },
+     "couch": {
+      "boxes": 9,
+      "accuracy": 0.1111111111111111
+     },
+     "bottle": {
+      "boxes": 9,
+      "accuracy": 0.5555555555555556
+     },
+     "horse": {
+      "boxes": 9,
+      "accuracy": 0.4444444444444444
+     },
+     "umbrella": {
+      "boxes": 8,
+      "accuracy": 0.75
+     },
+     "cow": {
+      "boxes": 8,
+      "accuracy": 0.375
+     },
+     "baseball glove": {
+      "boxes": 7,
+      "accuracy": 0.5714285714285714
+     },
+     "snowboard": {
+      "boxes": 6,
+      "accuracy": 0.5
+     },
+     "cup": {
+      "boxes": 5,
+      "accuracy": 0.2
+     },
+     "cake": {
+      "boxes": 5,
+      "accuracy": 0.6
+     },
+     "truck": {
+      "boxes": 5,
+      "accuracy": 0.2
+     },
+     "bed": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "skis": {
+      "boxes": 4,
+      "accuracy": 0.5
+     },
+     "bowl": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "vase": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "banana": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "toothbrush": {
+      "boxes": 4,
+      "accuracy": 0.25
+     },
+     "dining table": {
+      "boxes": 4,
+      "accuracy": 0.75
+     },
+     "wine glass": {
+      "boxes": 4,
+      "accuracy": 1.0
+     },
+     "remote": {
+      "boxes": 4,
+      "accuracy": 0.0
+     },
+     "parking meter": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "tennis racket": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "oven": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "suitcase": {
+      "boxes": 3,
+      "accuracy": 0.3333333333333333
+     },
+     "baseball bat": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "stop sign": {
+      "boxes": 3,
+      "accuracy": 0.6666666666666666
+     },
+     "kite": {
+      "boxes": 3,
+      "accuracy": 0.0
+     },
+     "tv": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "airplane": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "pizza": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "fire hydrant": {
+      "boxes": 2,
+      "accuracy": 0.5
+     },
+     "sandwich": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "clock": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "cat": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "bus": {
+      "boxes": 2,
+      "accuracy": 0.0
+     },
+     "spoon": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "sink": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "refrigerator": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "bear": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "knife": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "scissors": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "elephant": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "donut": {
+      "boxes": 1,
+      "accuracy": 0.0
+     },
+     "fork": {
+      "boxes": 1,
+      "accuracy": 0.0
+     }
+    },
+    "label_source": "detector class (pseudo-label), not a human annotation"
+   }
+  },
+  "region-c-s17": {
+   "arm": "C",
+   "seed": 17,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.675082236680666,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333664,
+   "checkpoint_sha256": "2c1673b4658c77038693441e56f4783122478052ba03c281d578ec047d210681",
+   "box_classification_confirm": null
+  },
+  "region-c-s29": {
+   "arm": "C",
+   "seed": 29,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.6780430526727006,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333664,
+   "checkpoint_sha256": "4bd6be9e68da501acf7ef18b3d54210f8fc04630507e6900869cb0eb1aa0a7ec",
+   "box_classification_confirm": null
+  },
+  "region-c-s43": {
+   "arm": "C",
+   "seed": 43,
+   "best_epoch": 5,
+   "best_search_token_loss": 2.687119978318333,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333664,
+   "checkpoint_sha256": "5bdd1b31a0cc84a848e988047b71f21db4f2cc4085a69fe1d7178956baec6d94",
+   "box_classification_confirm": null
+  },
+  "region-g-s17": {
+   "arm": "G",
+   "seed": 17,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.677083322256791,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333924,
+   "checkpoint_sha256": "4d0c9f03896827ab94031f18ea4429652e3672e363a5d77f13b28f3ea8d5088b",
+   "box_classification_confirm": null
+  },
+  "region-g-s29": {
+   "arm": "G",
+   "seed": 29,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.680140376360595,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333924,
+   "checkpoint_sha256": "42783ab52c00eae2ba5f507e540aff2615520c02057b0401795d6e3b417ab3bc",
+   "box_classification_confirm": null
+  },
+  "region-g-s43": {
+   "arm": "G",
+   "seed": 43,
+   "best_epoch": 5,
+   "best_search_token_loss": 2.687136703045167,
+   "allocated_parameters": 4333924,
+   "active_parameters": 4333924,
+   "checkpoint_sha256": "bf3540c05aaea3e1ed39a091b7b97d5a7c5e3612773587f1ad4016fedc85ed26",
+   "box_classification_confirm": null
+  },
+  "region-p-s17": {
+   "arm": "P",
+   "seed": 17,
+   "best_epoch": 7,
+   "best_search_token_loss": 2.669311940085899,
+   "allocated_parameters": 4069984,
+   "active_parameters": 4069984,
+   "checkpoint_sha256": "b780d80a763b1565ac819958938eeef9dc997d98852099d43de2cfd881b3c0da",
+   "box_classification_confirm": null
+  },
+  "region-p-s29": {
+   "arm": "P",
+   "seed": 29,
+   "best_epoch": 6,
+   "best_search_token_loss": 2.6642773423185697,
+   "allocated_parameters": 4069984,
+   "active_parameters": 4069984,
+   "checkpoint_sha256": "9a95bd72eaf0a98b173ceef8c4a447c285998f4f7726a5a0e6b3bb621c7828da",
+   "box_classification_confirm": null
+  },
+  "region-p-s43": {
+   "arm": "P",
+   "seed": 43,
+   "best_epoch": 5,
+   "best_search_token_loss": 2.674257513126623,
+   "allocated_parameters": 4069984,
+   "active_parameters": 4069984,
+   "checkpoint_sha256": "3be8dc45f183b2c924f26f13cbf069baf4a7af4219a3835571ae0804bd953eae",
+   "box_classification_confirm": null
+  }
+ }
+}
