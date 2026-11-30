@@ -148,6 +148,16 @@ So N1 compares two kinds of edit, not two equal amounts of evidence.
 
 **N3, unsupported object words** (`scripts/hallucination_proxy.py`). This is a CHAIR-style count (Rohrbach et al., 2018). A caption class is unsupported when neither the detector nor any reference names it. Each human reference, scored against the other four references and the detector, gives the noise floor of this proxy. The script also compares the per-image grounding gap of captions with and without an unsupported class.
 
+**N1 and N2 on the control arms (added November 30, after the control-arm scores).** The control arms get the same feature edits through their own tokens. For N1, the edited 8 x 8 grid of the grid arms goes through `cell_regions`. GB also gets the edited box of the box arms. GB has two more variants: `swap1-box` edits only its box token, and `swap1-cells` edits only its grid cells. For N2, scope "relation" gives the geometry term the positions of other regions, for every region except the whole view. These predictions were written before the run:
+
+| Contrast or variant | Question | Prediction |
+|---|---|---|
+| N1: GR - G | Does the whole-view token hold back the swap? GR has it, G does not | GR adopts the donor word less often |
+| N1: GB - BG | Do grid cells carry the swap into a box model? | GB adopts the donor word more often |
+| N1: GB, `swap1-cells` and `swap1-box` | Which tokens does GB read for the object word? | The cell edit moves GB about as much as the full edit. The box edit moves it little |
+| N1: GR4 - GR, GR16 - GR | Do coarse tiles dilute the swap? | Fewer tiles adopt the donor word less often |
+| N2 relation: GR, GB, GR4, GR16 | Do the control arms use their geometry term? | They change fewer captions than BG. No metric changes reliably |
+
 ## Results (November 30, 2026)
 
 All numbers come from the 200 confirmation images and three seeds. Every result is exploratory.

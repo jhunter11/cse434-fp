@@ -27,6 +27,17 @@ Scope "all" permutes every position input. P, C, and BC have no geometry term,
 so under scope "relation" they must not change. The script stops if they do.
 Prediction: BG and BGK lose more score than G. Null: no difference.
 
+Control arms (GR, GB, GR4, GR16; see ``docs/region-study.md``). Their tokens
+come from the grid and the region cache through ``cell_regions``, so each control
+arm sees the same feature edit through its own tokens:
+
+* N1: the grid arms' edited grid (and, for GB, the box arms' edited box) goes
+  through ``cell_regions``. GB has two more variants: ``swap1-box`` edits only its
+  box token and ``swap1-cells`` edits only its grid cells.
+* N2: scope "relation" gives the geometry term the positions of other regions,
+  for every region except the whole view (cells, and boxes for GB). Scope "all"
+  moves the same positions in the input.
+
 Every edited input set covers all 200 confirmation images, in the same batches
 as the original captions. Images outside a probe keep their original input, so
 their captions must not change. This checks that decoding is repeatable.
@@ -53,17 +64,25 @@ from captionbench.custom.experiment import load_feature_cache, load_run, predict
 from captionbench.custom.probes import (RelationBoxOverride, derangement, object_indices, permute_object_boxes,
                                         permuted_grid_geometry, shuffle_grid_cells, swap_grid_cells,
                                         swap_region_features, with_relation_boxes)
-from captionbench.custom.region_data import IGNORE_LABEL, load_region_cache, load_region_run, predict_region_records
+from captionbench.custom.region_data import (IGNORE_LABEL, cell_regions, load_region_cache, load_region_run,
+                                             predict_region_records)
 from captionbench.data import load_manifest, read_jsonl, write_jsonl
 from captionbench.evaluation import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
-ARMS = ("P", "C", "G", "BC", "BG", "BGK")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16")
+STUDY_ARMS = ("P", "C", "G", "BC", "BG", "BGK")
 GRID_ARMS, BOX_ARMS = ("P", "C", "G"), ("BC", "BG", "BGK")
-GEOMETRY_ARMS = ("G", "BG", "BGK")
+# Control arms: (include the detected boxes, tiles per side or None for the 8 x 8 cells).
+CELL_ARMS = {"GR": (False, None), "GB": (True, None), "GR4": (False, 2), "GR16": (False, 4)}
 METRICS = ("cider_d", "clipscore", "meteor", "bleu4_sentence")
-N1_CONTRASTS = [("BC", "C"), ("BG", "G"), ("BGK", "BG")]
-N2_CONTRASTS = [("BG", "G"), ("BGK", "G"), ("BG", "BC")]
+N1_CONTRASTS = [("BC", "C"), ("BG", "G"), ("BGK", "BG"),
+                ("GR", "G"), ("GB", "BG"), ("GB", "GR"), ("GR4", "GR"), ("GR16", "GR")]
+N2_CONTRASTS = [("BG", "G"), ("BGK", "G"), ("BG", "BC"), ("GR", "G"), ("GB", "BG"), ("GB", "GR")]
+N1_VARIANTS = {"swap1": "only the top-scoring box (declared in docs/audit-plan.md; primary)",
+               "swap": "every box of the top box's class (secondary)",
+               "swap1-box": "GB only: the top box edit on the box token, grid cells unchanged",
+               "swap1-cells": "GB only: the top box edit on the grid cells, box token unchanged"}
 
 
 def nameable(class_name, words):
@@ -112,7 +131,8 @@ def main(argv=None):
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--manifest", default=str(ROOT / "data" / "flickr8k.jsonl"))
     parser.add_argument("--predict-ids", default=str(ROOT / "configs" / "partition" / "confirm-ids.json"))
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
+                        help="GR, GB, GR4 and GR16 are the control arms")
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43])
     parser.add_argument("--probe-seed", type=int, default=20261130)
     parser.add_argument("--bootstrap", type=int, default=2000)
@@ -199,6 +219,40 @@ def main(argv=None):
             if arm != "P":
                 with permuted_grid_geometry(model, fixed_order):
                     outputs["relation"] = caption(grids)
+        elif arm in CELL_ARMS:
+            model, vocab, _ = load_region_run(work / "runs" / name, device)
+            include_boxes, side = CELL_ARMS[arm]
+
+            def caption(inputs, run_model=model):
+                return predict_region_records(run_model, inputs, predict_rows, vocab, device=device, batch_size=64)
+
+            def build(grid_source, region_source, boxes=include_boxes, tiles=side):
+                return cell_regions({i: grid_source[i] for i in predict_ids},
+                                    {i: region_source[i] for i in predict_ids}, include_boxes=boxes,
+                                    cells_per_side=tiles)
+            base_inputs = build(grids, regions)
+            moved = {}
+            for index, image_id in enumerate(predict_ids):
+                packed = base_inputs[image_id]["packed"]
+                if image_id in n2_set:
+                    moved[image_id], changed = permute_object_boxes(
+                        packed, channels, torch.Generator().manual_seed(args.probe_seed + index))
+                    if not changed:
+                        raise AssertionError("An eligible image did not change")
+                else:
+                    moved[image_id] = packed
+            relation_inputs = {i: {"packed": with_relation_boxes(base_inputs[i]["packed"],
+                                                                 moved[i][:, channels:channels + 4])}
+                               for i in predict_ids}
+            outputs = {"base": caption(base_inputs),
+                       "swap": caption(build(grid_swapped["swap"], region_swapped["swap"])),
+                       "swap1": caption(build(grid_swapped["swap1"], region_swapped["swap1"])),
+                       "all": caption({i: {"packed": moved[i]} for i in predict_ids}),
+                       "relation": predict_region_records(RelationBoxOverride(model), relation_inputs, predict_rows,
+                                                          vocab, device=device, batch_size=64)}
+            if include_boxes:
+                outputs["swap1-box"] = caption(build(grids, region_swapped["swap1"]))
+                outputs["swap1-cells"] = caption(build(grid_swapped["swap1"], regions))
         else:
             model, vocab, _ = load_region_run(work / "runs" / name, device)
 
@@ -217,8 +271,8 @@ def main(argv=None):
         mismatched = [image_id for image_id in predict_ids if outputs["base"][image_id] != saved[image_id]["caption"]]
         if mismatched:
             raise AssertionError(f"{name}: {len(mismatched)} recomputed captions differ from the saved captions")
-        for probe, scope_ids in (("swap", set(n1_ids)), ("swap1", set(n1_ids)), ("all", n2_set),
-                                 ("relation", n2_set)):
+        for probe, scope_ids in (("swap", set(n1_ids)), ("swap1", set(n1_ids)), ("swap1-box", set(n1_ids)),
+                                 ("swap1-cells", set(n1_ids)), ("all", n2_set), ("relation", n2_set)):
             if probe not in outputs:
                 continue
             outside = [i for i in predict_ids if i not in scope_ids and outputs[probe][i] != outputs["base"][i]]
@@ -239,7 +293,7 @@ def main(argv=None):
     # Score every caption set on the probe images, in two evaluate calls with one CLIP cache.
     clip_cache, scores = {}, {}
     manifest_rows = {row["image_id"]: row for row in load_manifest(args.manifest)}
-    for scope, ids, probes in (("n1", n1_ids, ("base", "swap", "swap1")),
+    for scope, ids, probes in (("n1", n1_ids, ("base", "swap", "swap1", "swap1-box", "swap1-cells")),
                                ("n2", eligible, ("base", "all", "relation"))):
         rows = [{**base_rows[name][i], "model": f"{name}:{probe}", "caption": outputs[probe][i]}
                 for name, outputs in captions.items() for probe in probes if probe in outputs for i in ids]
@@ -249,12 +303,14 @@ def main(argv=None):
             scores.setdefault(scope, {}).setdefault(row["model"], {})[row["image_id"]] = row
     metrics = [m for m in METRICS if not (args.no_meteor and m == "meteor")]
 
-    n1_runs, n2_runs = {"swap1": {}, "swap": {}}, {}
+    n1_runs, n2_runs = {variant: {} for variant in N1_VARIANTS}, {}
     for name, outputs in captions.items():
         base = outputs["base"]
         named = [i for i in n1_ids if plan[i]["target_class"] in class_mentions(base[i])]
         unnamed = [i for i in n1_ids if plan[i]["donor_class"] not in class_mentions(base[i])]
         for variant, per_run in n1_runs.items():
+            if variant not in outputs:
+                continue
             swap = outputs[variant]
             per_run[name] = {
                 "changed": {i: float(swap[i] != base[i]) for i in n1_ids},
@@ -338,18 +394,20 @@ def main(argv=None):
                "mean_target_regions": {"swap1": 1.0,
                                        "swap": statistics.fmean(len(plan[i]["target_regions"]) for i in n1_ids)},
                "variants": {variant: {
-                   "meaning": ("only the top-scoring box (declared in docs/audit-plan.md; primary)" if variant == "swap1"
-                               else "every box of the top box's class (secondary)"),
-                   "mean_grid_cells_replaced": statistics.fmean(cells_replaced[variant]),
+                   "meaning": N1_VARIANTS[variant],
+                   "mean_grid_cells_replaced": statistics.fmean(cells_replaced[variant.split("-")[0]]),
                    "arms": summarize(per_run, ARMS), "contrasts": contrasts(per_run, N1_CONTRASTS),
                    "pooled": (contrasts({**pool(per_run, BOX_ARMS, "box"), **pool(per_run, GRID_ARMS, "grid")},
-                                        [("BOX", "GRID")]) if set(args.arms) == set(ARMS) else None)}
-                   for variant, per_run in n1_runs.items()}},
+                                        [("BOX", "GRID")])
+                              if set(STUDY_ARMS) <= set(args.arms) and variant in ("swap", "swap1") else None)}
+                   for variant, per_run in n1_runs.items() if per_run}},
         "n2": {"images": len(eligible), "grid_cells": cell_count,
                "scopes": {scope: {"arms": summarize(per_run, ARMS), "contrasts": contrasts(per_run, N2_CONTRASTS)}
                           for scope, per_run in n2_by_scope.items()},
                "controls": "P has no relation block. C and BC have no geometry term: their relation-scope captions "
-                           "equal the original captions (checked)."},
+                           "equal the original captions (checked).",
+               "control_arms": "GR, GB, GR4, GR16: scope relation moves every region position except the whole "
+                               "view (cells, and boxes for GB) inside the geometry term only"},
         "seconds": round(time.perf_counter() - started, 1),
     }
     results_dir = work / "results"
