@@ -96,11 +96,33 @@ Written on November 30, 2026, before any fused score existed.
 
 All of this uses the confirmation images and the validation references, so the result is exploratory. A confirmation needs the sealed test run.
 
+### Fusion result
+
+Script: `scripts/fusion_check.py`. Result: `results/metric-panel/fusion.md`. The CLIPScore and BERTScore values reproduce the panel exactly, so the pairs are the same.
+
+| Score | Own image | Object swap | Role swap |
+|---|---|---|---|
+| CLIPScore | 0.973 [0.963, 0.981] | 0.812 [0.785, 0.838] | 0.693 [0.612, 0.770] |
+| BERTScore F1 | 0.923 [0.905, 0.939] | 0.753 [0.727, 0.781] | 0.920 [0.872, 0.956] |
+| RefCLIPScore | 0.979 [0.972, 0.985] | 0.818 [0.792, 0.843] | 0.709 [0.644, 0.770] |
+| Fusion | 0.974 [0.965, 0.982] | 0.816 [0.790, 0.840] | 0.889 [0.839, 0.933] |
+
+**Against the success rule.** The fusion fails it. It passes the own image (0.974 against 0.973) and the object swap (0.816 against 0.814). It is 0.031 below BERTScore on the role swap, and the allowed gap was 0.02.
+
+**Against the predictions.** All four held. The own image is 0.96 or higher, the object swap is 0.79 or higher, and the role swap is between 0.80 and 0.92. The fusion missed the success rule on the role swap, and RefCLIPScore scores below the fusion there (0.709).
+
+**What it means.** The fusion keeps the CLIPScore result on the wrong image and the wrong object. It recovers most of the role-swap loss: 0.693 to 0.889. It does not fully reach BERTScore on the role swap.
+
+**Post hoc, not pre-registered.** The lowest of the three values is 0.816 for the fusion. For every single metric of the panel it is 0.753 or less, and for RefCLIPScore it is 0.709. So the fusion has the best worst case of all the scores we tested. We did not plan this comparison, so it is a description, not a test.
+
+**RefCLIPScore**, the standard combination of image and references, does not fix the role swap. It joins CLIP vectors of whole sentences, so it keeps the single-vector problem.
+
 ## Reproduce
 
 ```powershell
 python scripts/metric_panel.py --work outputs/region-study --baselines outputs/study-improve/val-blip-base.jsonl outputs/study-improve/val-blip-large.jsonl
 python scripts/role_swap_check.py --manifest data/flickr8k.jsonl --output-dir results/metric-panel
+python scripts/fusion_check.py --work outputs/region-study --output-dir results/metric-panel
 ```
 
 The first command needs the trained region-study runs and the N1 captions from `scripts/region_probes.py`.
