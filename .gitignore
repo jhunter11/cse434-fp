@@ -21,6 +21,10 @@ checkpoints/
 *.sqlite*
 *.docx
 *.pdf
+# Our own report outputs and figures are public. They hold no Flickr photos or captions.
+!docs/figures/*.pdf
+!docs/paper/report.pdf
+!docs/paper/report.docx
 *.log
 .DS_Store
 Thumbs.db
