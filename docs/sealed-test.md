@@ -128,4 +128,141 @@ On the confirmation images the lower end was -0.043, so the claim missed by 0.00
 
 ## Deviations
 
-None at the freeze.
+None at the freeze. After the freeze:
+
+1. **Commit in the run log.** The pipeline code is commit `61230fd`. Two other commits (`2d46276` and `914d0fc`, the metric-fusion check) landed while the test ran, so `results/sealed-test/run-log.json` names `914d0fc`.
+   Those two commits change only `scripts/fusion_check.py`, `docs/metric-study.md`, and `results/metric-panel/fusion.*`. The run uses none of these files. The fusion check possibly used the GPU at the same time. This changes the run times only.
+2. **More output files.** Besides the three planned files, `results/sealed-test/` holds `run-log.json` (commands, times, and the SHA-256 of each test caption file) and `comparison.json` and `comparison.md` (all 120 test results next to the confirmation results, with labels).
+   All of them hold aggregates only. The judging code (`run_sealed_test.py --mode compare`) was in commit `61230fd`, before the test run.
+3. **Confirmation numbers in the test file.** `region-study-test.json` and `region-study-test.md` copy the training summaries of the runs. These include the BGK box accuracy on the confirmation boxes. The file labels it "confirmation boxes".
+4. **Token counts in the OC claim.** The claim text says "43 against 65". The mean on the test images is 44.5 OC tokens against 65 GR tokens, which is 32% fewer. The rule depends on the interval only, so its result does not change.
+
+There were no crashes, no repeated steps, and no change to any frozen part.
+
+## Results
+
+The run happened one time, on November 30, 2026, from 17:43 to 17:59 EST: 968 seconds in total.
+The steps took 63 s (test features), 170 s (66 caption files), 720 s (scorer), and 11 s (analysis).
+The check before it took about 15 minutes, with the rebuilt cache.
+
+### The check before the test run
+
+All four checks passed before any test image went through the pipeline:
+
+1. The rebuilt train and validation cache has the same file hashes as the study cache (`77b49fe2...` for the grid and `81e098a7...` for the regions). So all 7,000 images are equal, not only the 200 confirmation images.
+2. From the study cache, all 66 caption files match the study files, field by field, except the latency.
+3. From the rebuilt cache, the same is true.
+4. The analysis of the captions of step 3 is byte-identical to `results/region-study/region-study.json`.
+
+### What the test run covers
+
+- 1,000 test images. The scorer reports the image hash `dcb37c9f...`, which is the frozen hash. 66 caption files.
+- The test images have 6.1 boxes per image on average (median 4), against 6.2 on the train and validation images.
+- Aggregates: `results/sealed-test/`. Per-image scores and captions: `outputs/sealed-test/`, which is not in git.
+
+### Main contrasts, test against confirmation
+
+Each cell gives the difference and its 95% interval. The label applies the rule in "How each finding is judged".
+The first six rows are the primary contrasts. `results/sealed-test/comparison.md` has all 120 results.
+
+**CIDEr-D, greedy decoding (the primary measure)**
+
+| Contrast | Test, 1,000 images | Confirmation, 200 images | Label |
+|---|---|---|---|
+| C - P | -0.018 [-0.033, -0.002] | +0.003 [-0.036, +0.042] | New effect |
+| G - C | -0.007 [-0.020, +0.006] | -0.002 [-0.036, +0.035] | Still no effect |
+| BC - C | -0.056 [-0.075, -0.036] | -0.084 [-0.127, -0.041] | Held |
+| BG - BC | +0.007 [-0.008, +0.021] | +0.002 [-0.034, +0.038] | Still no effect |
+| BGK - BG | -0.019 [-0.036, -0.002] | +0.009 [-0.029, +0.049] | New effect |
+| BG - G | -0.042 [-0.062, -0.021] | -0.080 [-0.130, -0.032] | Held |
+| GR4 - GR | -0.092 [-0.115, -0.070] | -0.077 [-0.130, -0.027] | Held |
+| GR16 - GR | -0.037 [-0.053, -0.020] | -0.036 [-0.082, +0.005] | New effect |
+| GR4 - BG | -0.045 [-0.064, -0.025] | -0.032 [-0.079, +0.015] | New effect |
+| OC - GR | -0.008 [-0.024, +0.009] | -0.002 [-0.043, +0.035] | Still no effect |
+
+**CIDEr-D, beam search with 3 beams**
+
+| Contrast | Test, 1,000 images | Confirmation, 200 images | Label |
+|---|---|---|---|
+| C - P | -0.009 [-0.024, +0.007] | -0.017 [-0.051, +0.018] | Still no effect |
+| G - C | -0.006 [-0.020, +0.008] | +0.039 [+0.010, +0.065] | Reversed |
+| BC - C | -0.055 [-0.074, -0.035] | -0.052 [-0.096, -0.010] | Held |
+| BG - BC | +0.003 [-0.012, +0.017] | +0.014 [-0.019, +0.049] | Still no effect |
+| BGK - BG | -0.012 [-0.030, +0.004] | +0.007 [-0.033, +0.044] | Still no effect |
+| BG - G | -0.046 [-0.067, -0.025] | -0.077 [-0.125, -0.031] | Held |
+| GR4 - GR | -0.074 [-0.095, -0.053] | -0.110 [-0.161, -0.064] | Held |
+| GR16 - GR | -0.037 [-0.053, -0.022] | -0.048 [-0.090, -0.010] | Held |
+| GR4 - BG | -0.025 [-0.046, -0.007] | -0.058 [-0.102, -0.017] | Held |
+| OC - GR | +0.002 [-0.014, +0.019] | -0.030 [-0.069, +0.010] | Still no effect |
+
+**METEOR, greedy decoding**
+
+| Contrast | Test, 1,000 images | Confirmation, 200 images | Label |
+|---|---|---|---|
+| C - P | -0.006 [-0.011, -0.001] | -0.008 [-0.021, +0.004] | New effect |
+| G - C | -0.001 [-0.006, +0.003] | +0.004 [-0.006, +0.014] | Still no effect |
+| BC - C | -0.015 [-0.021, -0.009] | -0.012 [-0.026, +0.002] | New effect |
+| BG - BC | +0.002 [-0.002, +0.007] | +0.002 [-0.008, +0.012] | Still no effect |
+| BGK - BG | -0.005 [-0.010, +0.001] | -0.005 [-0.016, +0.007] | Still no effect |
+| BG - G | -0.012 [-0.018, -0.005] | -0.013 [-0.028, +0.001] | New effect |
+| GR4 - GR | -0.019 [-0.026, -0.013] | -0.015 [-0.030, -0.002] | Held |
+| GR16 - GR | -0.007 [-0.012, -0.002] | -0.009 [-0.022, +0.004] | New effect |
+| GR4 - BG | -0.008 [-0.014, -0.002] | -0.005 [-0.018, +0.010] | New effect |
+| OC - GR | +0.002 [-0.003, +0.007] | +0.003 [-0.008, +0.014] | Still no effect |
+
+**CLIPScore, greedy decoding**
+
+| Contrast | Test, 1,000 images | Confirmation, 200 images | Label |
+|---|---|---|---|
+| C - P | -0.002 [-0.004, +0.001] | -0.008 [-0.013, -0.003] | Weakened |
+| G - C | -0.001 [-0.003, +0.001] | +0.005 [+0.000, +0.009] | Reversed |
+| BC - C | -0.014 [-0.016, -0.011] | -0.019 [-0.026, -0.013] | Held |
+| BG - BC | +0.003 [+0.001, +0.006] | +0.007 [+0.002, +0.012] | Held |
+| BGK - BG | -0.006 [-0.009, -0.004] | -0.006 [-0.012, +0.001] | New effect |
+| BG - G | -0.009 [-0.012, -0.006] | -0.017 [-0.024, -0.009] | Held |
+| GR4 - GR | -0.017 [-0.020, -0.014] | -0.020 [-0.027, -0.013] | Held |
+| GR16 - GR | -0.006 [-0.009, -0.004] | -0.009 [-0.015, -0.003] | Held |
+| GR4 - BG | -0.006 [-0.009, -0.003] | -0.008 [-0.015, -0.001] | Held |
+| OC - GR | -0.000 [-0.003, +0.002] | +0.002 [-0.004, +0.006] | Still no effect |
+
+### Arm means
+
+Means over the three seeds. CIDEr-D is on its 0 to 10 scale.
+
+| Arm | CIDEr-D greedy, test | CIDEr-D greedy, confirmation | CIDEr-D beam3, test | CIDEr-D beam3, confirmation | METEOR greedy, test | CLIPScore greedy, test |
+|---|---:|---:|---:|---:|---:|---:|
+| P | 0.661 | 0.718 | 0.698 | 0.737 | 0.430 | 0.745 |
+| C | 0.643 | 0.720 | 0.689 | 0.720 | 0.424 | 0.744 |
+| G | 0.636 | 0.719 | 0.683 | 0.758 | 0.423 | 0.742 |
+| BC | 0.587 | 0.637 | 0.634 | 0.667 | 0.409 | 0.730 |
+| BG | 0.594 | 0.639 | 0.637 | 0.681 | 0.411 | 0.733 |
+| BGK | 0.575 | 0.648 | 0.625 | 0.688 | 0.406 | 0.727 |
+| GR | 0.641 | 0.684 | 0.686 | 0.733 | 0.423 | 0.744 |
+| GB | 0.620 | 0.712 | 0.664 | 0.737 | 0.423 | 0.744 |
+| GR4 | 0.549 | 0.607 | 0.612 | 0.623 | 0.403 | 0.727 |
+| GR16 | 0.604 | 0.649 | 0.648 | 0.685 | 0.415 | 0.738 |
+| OC | 0.634 | 0.682 | 0.688 | 0.703 | 0.425 | 0.744 |
+
+### What held, what weakened, what reversed
+
+- **Detected boxes caption worse than grid cells. This held.** BC - C and BG - G held for CIDEr-D with both decodes and for CLIPScore. Under METEOR the two contrasts now exclude zero.
+  On the test images the loss is about half to two thirds of the confirmation size: -0.056 against -0.084 for BC - C, and -0.042 against -0.080 for BG - G (CIDEr-D, greedy).
+- **Fewer and larger visual pieces cost. This held, and it is stronger.** GR4 - GR held for all four measures. GR16 - GR held under beam search and CLIPScore, and it now excludes zero under greedy CIDEr-D and METEOR too.
+  Four uniform tiles are worse than the detected boxes with both decodes (GR4 - BG): -0.045 CIDEr-D under greedy decoding (a new effect) and -0.025 under beam search (held).
+- **Grid geometry has no benefit. The confirmation gain reversed.** G - C under beam search was +0.039 [+0.010, +0.065] on the confirmation images. On the test images it is -0.006 [-0.020, +0.008]. The small CLIPScore gain of G - C reversed in the same way. G - C under greedy decoding stays at no effect.
+- **ORT box geometry (BG - BC) has no effect on CIDEr-D or METEOR.** The small CLIPScore gain held: +0.003 [+0.001, +0.006].
+- **Two small new costs.** The content relation block (C - P) is slightly worse under greedy decoding: -0.018 CIDEr-D and -0.006 METEOR. The per-box classification loss (BGK - BG) is slightly worse: -0.019 CIDEr-D under greedy decoding and -0.006 CLIPScore. Neither excludes zero under beam-search CIDEr-D.
+- **Control arms.** GR - G under greedy decoding was -0.035 [-0.069, -0.002] on the confirmation images. On the test images it is +0.005 [-0.010, +0.020] (reversed). So the region model costs nothing when it reads the same 64 grid cells.
+  GB - BG held for all measures: grid cells added to the boxes help. GB - GR is now slightly negative for CIDEr-D (-0.021 greedy, -0.022 beam): boxes added to the grid cells do not help.
+- **The hybrid OC.** OC - GR stays at no effect for all four measures. OC is better than 16 tiles and better than the box features with both decodes: OC - GR16 is +0.029 and OC - BG is +0.040 (CIDEr-D, greedy), and both intervals exclude zero.
+- **All 120 results.** 43 held, 7 weakened, 6 reversed, 33 still show no effect, and 31 show a new effect.
+  The test intervals are about 2.3 times narrower than the confirmation intervals (1,000 images against 200), so small differences now exclude zero. Nine of the ten new CIDEr-D effects are smaller than 0.05. With 120 intervals and no correction, some can be chance.
+- **Scores are lower on the test images for every arm.** The CIDEr-D of G under greedy decoding is 0.636 on the test images, against 0.719 on the confirmation images. The order of the arms stays almost the same.
+  The grid arms (P, C, G, GR, OC) score highest, and the box arms (BC, BG, BGK) and GR4 score lowest.
+- **The blind share of the metrics held.** For the 66 test caption files, a caption keeps 60% of its CLIPScore on a donor image (0.585 to 0.619), against 61% on the confirmation images. For CIDEr-D the value is 8% on both image sets.
+
+### OC claim rule
+
+On the test images, the OC - GR CIDEr-D interval (greedy) is [-0.024, +0.009]. Its lower end is above -0.04, so **the claim holds**:
+OC uses a third fewer visual tokens than GR (44.5 against 65 on the test images) and loses at most 0.04 CIDEr-D. The point estimate is -0.008.
+On the confirmation images the same claim missed by 0.003.
