@@ -167,6 +167,7 @@ Wording under the claim rules: "On the exploratory confirmation sample, under th
 | BLIP base, BLIP large | 0.07 to 0.08 | 0.41 to 0.42 | 0.60 to 0.65 |
 
 The blind share is the score on other images divided by the score on the own image. CLIPScore keeps about 60% of its value on the wrong image. CIDEr-D keeps about 7%. The order is the same for every system.
+The blind share depends on the zero point of each metric, so this order does not rank the metrics by grounding. For example, CLIPScore prefers the own image more often than CIDEr-D does. `docs/metric-study.md` compares the metrics with pairwise tests.
 
 ### Probes
 

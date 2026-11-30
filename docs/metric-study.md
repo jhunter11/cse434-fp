@@ -1,0 +1,77 @@
+# Metric study: which caption metrics register grounding?
+
+Status: run on November 30, 2026. Every result is exploratory.
+The own-image and object-swap tests use the 200 confirmation images. The role-swap test uses the references of the 1,000 validation images. The test images stay sealed.
+Files: `results/metric-panel/` (`metric-panel.md`, `role-swap.md`, and their JSON files).
+
+## Question
+
+The grounding gap scores a caption on its own image and on other images.
+Its "blind share" is the score on other images divided by the score on the own image.
+The blind share depends on the zero point of each metric, so it cannot compare one metric family with another.
+This study asks three pairwise questions instead. A pairwise answer does not depend on the scale or the zero point of a metric.
+
+1. **Own image**. Does the metric score a caption higher on its own image than on a donor image?
+2. **Object swap**. A decoder writes a new caption after an object swap (N1, variant `swap1`). Does the metric score the original caption higher?
+3. **Role swap**. A rule swaps the two people or animals in a reference sentence. For example, "a man chases a dog" becomes "a dog chases a man". Does the metric score the original sentence higher?
+
+Each answer is a share of pairs. Ties count one half. A value of 0.5 means that the metric cannot see the difference.
+
+## Metrics
+
+| Metric | Family | What it compares |
+|---|---|---|
+| Sentence BLEU-4 | n-gram | Word sequences against the references |
+| METEOR | n-gram and synonyms | Word matches with WordNet synonyms |
+| CIDEr-D | n-gram, tf-idf weighted | Word sequences, with rare words weighted up |
+| CLIPScore | image-text embedding | One vector for the image and one for the caption |
+| BERTScore F1 | contextual token embeddings | Each word, in its context, against the closest word of the best reference |
+| Sentence embedding (all-MiniLM-L6-v2) | sentence embedding | One vector for each sentence |
+| NLI entailment (DeBERTa-v3-base cross-encoder) | NLI cross-encoder | Reads a reference and the caption together. Reports the best probability that a reference entails the caption |
+
+The pinned model versions are in the provenance of each JSON file.
+
+## Results
+
+| Metric | Blind share (decoders) | Own image (decoders) | Object swap (decoders) | Role swap (references) |
+|---|---|---|---|---|
+| BLEU-4 | 0.23 | 0.889 | 0.722 | 0.769 |
+| METEOR | 0.43 | 0.899 | 0.722 | 0.784 |
+| CIDEr-D | 0.08 | 0.937 | 0.718 | 0.847 |
+| CLIPScore | 0.61 | 0.973 | 0.812 | 0.693 |
+| BERTScore F1 | 0.67 | 0.923 | 0.753 | 0.920 |
+| Sentence embedding | 0.24 | 0.970 | 0.814 | 0.744 |
+| NLI entailment | 0.08 | 0.897 | 0.766 | 0.834 |
+
+The 95% intervals are in the result files. The own-image and object-swap intervals resample images. The role-swap intervals resample images and keep all pairs of a drawn image.
+The decoder columns pool the 18 region-study runs (six arms, three seeds, greedy decoding). The released BLIP models give similar own-image values (0.90 to 0.98).
+
+## Findings
+
+1. **The blind share does not measure grounding across metrics**. CLIPScore keeps 61% of its score on other images. But it prefers the own image in 97% of comparisons. NLI keeps 8%, but it prefers the own image in only 90%. Use the blind share to compare systems on one metric. Use the pairwise preference to compare metrics.
+2. **No metric wins all three tests**. Two scores compare one vector per sentence: CLIPScore and the sentence embedding. They do best on the own image (0.97) and on the object swap (0.81). They do worst on the role swap (0.69 and 0.74). BERTScore does best on the role swap (0.92). Its interval [0.872, 0.956] does not overlap the CLIPScore interval [0.612, 0.770].
+3. **Word order survives when the comparison keeps word positions**. CLIPScore and the sentence embedding use attention inside their encoders. But they pool each sentence into one vector before the comparison. BERTScore keeps one vector for each word, and n-gram metrics keep word sequences. The NLI cross-encoder reads both sentences together. It beats the single-vector scores on the role swap, but not BERTScore or CIDEr-D.
+4. **For the region study**. Every metric sees the object swaps of grid arms more easily than those of box arms (`results/metric-panel/metric-panel.md`, second table). The grid-arm swaps change the caption more.
+
+## What is new and what is not
+
+- The own-image test is the mirror of the PASCAL-50S "HI" pairs (Vedantam et al., 2015). HI swaps the caption. We swap the image and its references.
+- The object-swap test is FOIL-style accuracy (Shekhar et al., 2017). Our swapped captions come from trained decoders after a feature swap, not from a word rule.
+- The role-swap test is the swap test of ARO (Yuksekgonul et al., 2023), applied to caption metrics on Flickr8k references.
+- New in this project: one panel joins the three tests with the grounding gap on the same metrics and systems. The panel also shows that the blind share follows the zero point of each metric.
+
+## Claim limits
+
+- Pairwise preference is not human judgment. No human labels exist for these pairs.
+- The role-swap rule makes some sentences that mean almost the same thing ("a homeless person looked at by another man"). It also makes some sentences that a language model can reject without the image, such as "an attack man trained by a dog". Both kinds affect every metric.
+- An object-swap caption can differ from the original in more than the object word.
+- The NLI and BERTScore models saw no Flickr8k training. CLIP and the sentence-embedding model saw web data of unknown overlap.
+
+## Reproduce
+
+```powershell
+python scripts/metric_panel.py --work outputs/region-study --baselines outputs/study-improve/val-blip-base.jsonl outputs/study-improve/val-blip-large.jsonl
+python scripts/role_swap_check.py --manifest data/flickr8k.jsonl --output-dir results/metric-panel
+```
+
+The first command needs the trained region-study runs and the N1 captions from `scripts/region_probes.py`.

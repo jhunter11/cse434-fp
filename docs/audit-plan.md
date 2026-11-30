@@ -108,7 +108,16 @@ We ran eight web searches on November 30. We read search summaries and abstracts
 | N2 box permutation | ORT (Herdade 2019) ablates geometry by removing it. The search found no run that permutes box coordinates at inference | Abstract and search | No | N2 keeps the trained geometry weights and gives them wrong boxes | Question (probe). Permutation tests are common in interpretability, so we claim no method |
 | N3 hallucination proxy | CHAIR (Rohrbach 2018) uses human COCO segmentations and reference captions. It reports that one source alone gives wrong rates. OpenCHAIR relaxes the COCO label list | Abstract | Partly | N3 uses detector labels plus references on Flickr8k, adds a reference noise floor, and relates the rate to the per-image grounding gap | Changed-target copy (the rate) plus partial addition (the link to the grounding gap) |
 
-Open items for the full read: the CLIPScore paper's own robustness checks, and "Do learned image captioning metrics generalize?" (arXiv 2611.30488, November 2026), which appeared in the first search and may report a mismatched-image control.
+### 4b. Full reads, November 30
+
+| Paper | Read | Finding | Effect on our claims |
+|---|---|---|---|
+| "Do learned image captioning metrics generalize?" (arXiv 2611.30488) | HTML, about 60% verbatim and the rest as a summary | It audits duplicated samples in human-judgment benchmarks. Its "unseen image" group keeps its own images and references. It reports Kendall tau for learned metrics, not a score share on other images | No overlap with the grounding gap |
+| CLIPScore (Hessel et al., EMNLP 2021) | Full PDF text (local copy) | No mismatched-image control. It reports PASCAL-50S "HI" accuracy and FOIL accuracy | See the two rows below |
+| PASCAL-50S "HI" pairs (Vedantam et al., CVPR 2015, CIDEr paper) | Known from the CIDEr paper. Its HI definition was not reread here | HI asks whether a metric prefers the correct human caption over a human caption of another image | The mirror of our control: HI swaps the caption, and we swap the image and its references. Pairwise "own image preferred" accuracy is therefore not new. The new parts are the score share that remains, per model, on model captions, with donor rules |
+| FOIL (Shekhar et al., ACL 2017), as used by CLIPScore | Abstract level | A rule swaps one noun in a reference caption, and the test asks whether the metric prefers the original | Our object-swap preference is FOIL-style accuracy. The difference: our swapped captions come from trained decoders after a feature swap, not from a word rule |
+
+Class after the full reads: the grounding gap stays a partial addition, but only for the share of a score that a caption keeps on other images. The own-image preference and the object-swap preference in the metric panel are changed-target copies of HI and FOIL accuracy. The report must cite both.
 
 ## 5. Next steps and dates
 
