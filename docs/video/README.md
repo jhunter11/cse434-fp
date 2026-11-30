@@ -1,37 +1,56 @@
-# Explainer video
+# Explainer video and slide clips
 
-There are two cuts of one silent film. Neither has a voice or music. The text on screen carries the content.
+The folder holds three silent video products. None of them has a voice or music. The presenter talks over the slide clips.
 
-| Cut | File | Photos | Where it lives |
+| Product | File | Photos | Where it lives |
 |---|---|---|---|
+| Slide clips, 7 clips, 2 min 8 s in total | `outputs/video/clips/Clip*.mp4` and `outputs/video/clips/all-clips.mp4` | Real Flickr8k photos, adults and animals only | The local machine only. `outputs/` is git-ignored. |
 | Public cut, 78 s | `captionbench-explainer.mp4` | Drawn stand-ins only | This folder. It came from the scene at commit 3dc4851. |
-| Class cut, 5 min 20 s | `outputs/video/captionbench-explainer-class.mp4` | Real Flickr8k photos | The local machine only. `outputs/` is git-ignored. |
+| Class cut, 5 min 20 s | `outputs/video/captionbench-explainer-class.mp4` | Real Flickr8k photos | The local machine only. Superseded by the slide clips. |
 
-Keep the class cut out of the public repository and use it for class only. It shows Flickr8k photos.
+Use the slide clips for the class talk. Keep them out of the public repository, because they show Flickr8k photos.
 
-## What the class cut shows
+Do not use the class cut. It shows a child in its object-swap scene. It also draws the detector boxes and the grid on the full photo. The encoder and the detector see only a square centre crop (Resize 256, CenterCrop 224), so its boxes sit in the wrong place. The slide clips draw that crop.
 
-One real confirmation photo carries the film: a man who walks a black dog (`534886684_a6c9f40fa1.jpg`).
+## The slide clips
 
-- The grounding gap moves decoder G's caption for this photo to one of its real donor photos (cyclic shift 151).
-- The object-swap test uses the probe N1 edit for this photo. The cells under the dog box get the content of the top box of donor photo `2123932281_1a4fd38455.jpg`, a girl. The captions before and after are decoder G's real outputs (seed 29).
-- The region study draws the 64-cell mesh and the four detector boxes (dog, person, two cars) on the same photo. Then it shows the OC tokens for this photo: 22 kept cells, 4 quarter means, and the whole view, for 27 tokens.
+`clips.py` holds one scene for each clip. Each clip carries one idea and ends on a hold, so the presenter can talk.
 
-Each caption stays on screen for 1.0 s plus 0.28 s per word, and key results stay longer.
+| Clip | Length | What it shows |
+|---|---|---|
+| `Clip1Captioner` | 19 s | How the caption model reads a photo: 16 x 16 patches, 64 pieces, then one word at a time. The training goal is to guess the next word of the human captions. |
+| `Clip2WrongPhoto` | 20 s | A caption moves to the wrong photo. CLIPScore keeps 61% of its score and CIDEr-D keeps 8%. CLIPScore still rates the right photo higher in 97% of pairs. |
+| `Clip3TwoWays` | 17 s | The grid model gets 64 equal pieces. The box model gets the whole photo plus one piece for each detected box, 5 pieces here. |
+| `Clip4FewerPieces` | 16 s | With 4, 16, and 64 tiles, fewer pieces give a lower CIDEr-D. The box model, at 7.4 pieces on average, scores between 4 and 16 tiles. |
+| `Clip5Hybrid` | 15 s | The hybrid keeps the cells under the boxes and averages the rest. It uses a third fewer pieces than 64 cells and gets the same score. |
+| `Clip6SwapOnePhoto` | 26 s | Probe N1 on one photo: the features of an eagle replace the features of a dog. The caption of the grid model names a bird. The caption of the box model still names a dog. |
+| `Clip7SwapAllPhotos` | 15 s | Over 200 photos, grid models name the swapped-in object in 63% to 65% of captions. Box models do so in 39% to 40%. A box-design model with 64 cells reaches 63%, and one with 4 tiles reaches 39%. |
 
-## How to render it again
+### The photos
 
-Use Manim Community 0.22.1. The scene needs no LaTeX. It needs `data/flickr8k/` and `outputs/region-study/` on the local machine. Run this command from the repository root:
+- `534886684_a6c9f40fa1.jpg`, a man who walks a black dog, carries clips 2 to 5. Clip 2 moves its caption from decoder G (seed 17) to its real grounding-gap donor. The donor is `3474985112_24ef46e82d.jpg` (cyclic shift 151), an adult cyclist.
+- `3235746553_a40416c00e.jpg`, a brown dog on a beach, carries clips 1 and 6. Its probe N1 donor is `3242088278_43eea5d17e.jpg`, a bald eagle. We found the donor by a rebuild of `swap_plan` in `scripts/region_probes.py` with seed 20261130.
+- Clip 6 shows seed 43 of decoders G and BG, so both runs come from the same seed. The clip also counts all three seeds. G names a bird after the swap in 3 of 3 runs, and BG in 1 of 3.
+
+### What the clips claim and what they do not
+
+- Every number comes from the 200 confirmation photos, which the team saw. The clips say so on screen.
+- The clips do not say why box models follow a swap less often. Clip 7 shows the control result: a box-design model with 4 tiles behaves like the box models. The report rules out the whole-view token as the cause.
+- Clip 7 states the caveat from the report: the swap changes more pieces in grid models than in box models.
+- Mosaics and pasted crops draw features as pixels. Each clip that uses one says so on screen.
+
+## How to render
+
+Use Manim Community 0.22.1. The scenes need no LaTeX. They need `data/flickr8k/` and `outputs/region-study/` on the local machine. Run these commands from the repository root:
 
 ```
+manim -r 1920,1080 --frame_rate 30 docs/video/clips.py -a
 manim -r 1920,1080 --frame_rate 30 docs/video/captionbench_explainer.py CaptionBench
 ```
 
 ## Where the numbers come from
 
-The scene reads every result from `results/metric-panel/` and `results/region-study/`. It reads every caption from its run file in `outputs/region-study/`.
+The scenes read every result from `results/metric-panel/` and `results/region-study/`. They read every caption from its run file in `outputs/region-study/`.
 Asserts compare each result with the rounded value in `docs/paper/report.md`. A changed result file stops the render.
-The two token averages (BG 7.39 and OC 43.0) come from `docs/region-study.md`, as in `scripts/make_final_figures.py`.
-The kept-cell rule in the scene copies `object_cell_mask` in `src/captionbench/custom/region_data.py`. Both give 22 cells for this photo.
-
-Every result is exploratory. Every number uses 200 photos that the team has seen.
+The token averages (BG 7.39 and OC 43.0) come from `docs/region-study.md`, as in `scripts/make_final_figures.py`.
+The kept-cell rule in the scenes copies `object_cell_mask` in `src/captionbench/custom/region_data.py`. Both give 22 cells for the man-and-dog photo.
