@@ -316,6 +316,41 @@ class CellRegionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cell_regions({"a": grid}, regions, include_boxes=False, cells_per_side=3)
 
+    def test_object_cells_keep_box_cells_and_pool_the_rest(self):
+        from captionbench.custom.region_data import object_cell_mask, object_cell_regions
+
+        channels = 3
+        grid = torch.randn(channels, 8, 8)
+        # Two boxes in the top-left quarter; their joining box adds the cells between them.
+        boxes = torch.tensor([[[0.0, 0.0, 1.0, 1.0], [0.0, 0.0, 0.2, 0.2], [0.3, 0.3, 0.45, 0.45],
+                               [0.0, 0.0, 1.0, 1.0]]])
+        packed = pack_regions(torch.randn(1, 4, channels), boxes, torch.tensor([[True, True, True, False]]))[0]
+        regions = {"a": {"packed": packed, "labels": torch.tensor([IGNORE_LABEL, 1, 2, IGNORE_LABEL])}}
+        mask = object_cell_mask([[0.0, 0.0, 0.2, 0.2], [0.3, 0.3, 0.45, 0.45]], 8, 8)
+        self.assertTrue(bool(mask[:4, :4].all()))  # the joining box covers cells 0 to 3 in both directions
+        self.assertEqual(int(mask.sum()), 16)
+        self.assertEqual(int(object_cell_mask([[0.0, 0.0, 0.2, 0.2], [0.3, 0.3, 0.45, 0.45]], 8, 8,
+                                              interaction=False).sum()), 8)
+        out = object_cell_regions({"a": grid}, regions)["a"]["packed"]
+        self.assertEqual(tuple(out.shape), (1 + 64 + 4, channels + 5))
+        self.assertTrue(torch.equal(out[0], packed[0]))  # whole view first
+        valid = out[:, channels + 4] > 0.5
+        self.assertEqual(int(valid.sum()), 1 + 16 + 3)  # whole view, 16 object cells, 3 background quarters
+        cells = out[1:17]
+        self.assertTrue(torch.equal(cells[:, :channels], grid.flatten(1).T[mask.flatten()]))
+        self.assertTrue(torch.equal(cells[:, channels:channels + 4], grid_cell_boxes(8, 8)[mask.flatten()]))
+        background = out[17:20]
+        self.assertTrue(torch.allclose(background[0, :channels], grid[:, :4, 4:].mean(dim=(1, 2))))
+        self.assertTrue(torch.allclose(background[2, :channels], grid[:, 4:, 4:].mean(dim=(1, 2))))
+        self.assertEqual(background[:, channels:channels + 4].tolist(),
+                         [[0.5, 0.0, 1.0, 0.5], [0.0, 0.5, 0.5, 1.0], [0.5, 0.5, 1.0, 1.0]])
+        self.assertFalse(bool(valid[20:].any()))
+        no_boxes = {"b": {"packed": pack_regions(torch.randn(1, 2, channels), boxes[:, :2],
+                                                 torch.tensor([[True, False]]))[0],
+                          "labels": torch.tensor([IGNORE_LABEL, IGNORE_LABEL])}}
+        only_background = object_cell_regions({"b": grid}, no_boxes)["b"]["packed"]
+        self.assertEqual(int((only_background[:, channels + 4] > 0.5).sum()), 1 + 4)
+
     def test_model_runs_on_cell_regions(self):
         from captionbench.custom.region_data import cell_regions
 

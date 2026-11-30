@@ -41,6 +41,7 @@ import torch
 from captionbench.custom.experiment import (build_vocab, fit_condition, load_feature_cache, predict_records)
 from captionbench.custom.models import ModelConfig
 from captionbench.custom.region_data import (box_classification_report, cell_regions, fit_region_condition,
+                                             object_cell_regions,
                                              load_region_cache, predict_region_records)
 from captionbench.custom.regions import RegionOptions
 from captionbench.data import load_manifest, write_jsonl
@@ -61,6 +62,8 @@ ARMS = {
             "options": {"relation": True, "geometry": True, "classify": False}},
     "GR16": {"kind": "cells", "boxes": False, "cells_per_side": 4,
              "options": {"relation": True, "geometry": True, "classify": False}},
+    # Hybrid arm, added after the background check (docs/region-study.md, "Hybrid arm OC").
+    "OC": {"kind": "object_cells", "options": {"relation": True, "geometry": True, "classify": False}},
 }
 DESCRIPTIONS = {
     "P": "plain decoder on the frozen DINOv2 8x8 grid",
@@ -73,6 +76,7 @@ DESCRIPTIONS = {
     "GB": "whole view + detected boxes + 64 grid cells as regions, ORT geometry (control)",
     "GR4": "whole view + 4 tiles (2x2 means of the grid) as regions, ORT geometry (control)",
     "GR16": "whole view + 16 tiles (4x4 means of the grid) as regions, ORT geometry (control)",
+    "OC": "whole view + grid cells under the detected boxes and their joining box + 4 background means (hybrid)",
 }
 
 
@@ -141,10 +145,13 @@ def main(argv=None):
         box_report = None
     else:
         regions, cache_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
-        if arm["kind"] == "cells":
+        if arm["kind"] in ("cells", "object_cells"):
             grids, grid_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
-            regions = cell_regions(grids, regions, include_boxes=arm["boxes"],
-                                   cells_per_side=arm.get("cells_per_side"))
+            if arm["kind"] == "cells":
+                regions = cell_regions(grids, regions, include_boxes=arm["boxes"],
+                                       cells_per_side=arm.get("cells_per_side"))
+            else:
+                regions = object_cell_regions(grids, regions)
             cache_meta = {**cache_meta, "cache_file_sha256": [cache_meta["cache_file_sha256"],
                                                               grid_meta["cache_file_sha256"]]}
             del grids

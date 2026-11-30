@@ -131,6 +131,74 @@ def cell_regions(grids, regions, include_boxes, cells_per_side=None):
     return result
 
 
+QUADRANT_BOXES = ((0.0, 0.0, 0.5, 0.5), (0.5, 0.0, 1.0, 0.5), (0.0, 0.5, 0.5, 1.0), (0.5, 0.5, 1.0, 1.0))
+
+
+def object_cell_mask(boxes, height, width, interaction=True):
+    """Cells whose centers lie inside any box, plus the box that joins the first two boxes.
+
+    ``boxes`` are [x1, y1, x2, y2] fractions in detector score order. A box too small
+    to hold a cell center takes the cell under its center (``covered_cells``).
+    """
+    from .probes import covered_cells
+
+    mask = torch.zeros(height, width, dtype=torch.bool)
+    boxes = [list(map(float, box)) for box in boxes]
+    if interaction and len(boxes) >= 2:
+        first, second = boxes[0], boxes[1]
+        boxes = boxes + [[min(first[0], second[0]), min(first[1], second[1]),
+                          max(first[2], second[2]), max(first[3], second[3])]]
+    for box in boxes:
+        top, bottom, left, right = covered_cells(box, height, width)
+        mask[top:bottom, left:right] = True
+    return mask
+
+
+def object_cell_regions(grids, regions, interaction=True):
+    """Detector-guided tokens for the hybrid arm OC.
+
+    Each image gets the whole-view region (region 0 of the region cache), then the
+    grid cells under its detected boxes (and under the box that joins the two top
+    boxes), each with its cell box, then one background region per image quarter:
+    the mean of the cells that are left, with the quarter as its box. The detector
+    chooses where the fine cells go. The box features themselves are not used.
+    Every image is padded to 1 + cells + 4 regions. Every label is ignored.
+    """
+    result = {}
+    for image_id, item in regions.items():
+        packed = item["packed"]
+        grid = grids[image_id]
+        channels, height, width = grid.shape
+        if packed.shape[1] != channels + 5:
+            raise ValueError("The grid and region caches have different feature sizes.")
+        valid = packed[:, channels + 4] > 0.5
+        boxes = packed[1:][valid[1:], channels:channels + 4].tolist()
+        mask = object_cell_mask(boxes, height, width, interaction=interaction)
+        cells = grid.flatten(1).T
+        features = [cells[mask.flatten()]]
+        cell_boxes = [grid_cell_boxes(height, width)[mask.flatten()]]
+        for quarter, (rows, columns) in enumerate(((slice(0, height // 2), slice(0, width // 2)),
+                                                   (slice(0, height // 2), slice(width // 2, width)),
+                                                   (slice(height // 2, height), slice(0, width // 2)),
+                                                   (slice(height // 2, height), slice(width // 2, width)))):
+            left = ~mask[rows, columns]
+            if left.any():
+                features.append(grid[:, rows, columns][:, left].mean(dim=1)[None])
+                cell_boxes.append(torch.tensor([QUADRANT_BOXES[quarter]], dtype=grid.dtype))
+        features, cell_boxes = torch.cat(features), torch.cat(cell_boxes)
+        size = height * width + 4
+        count = features.shape[0]
+        padded_features = torch.zeros(size, channels, dtype=grid.dtype)
+        padded_boxes = torch.tensor([[0.0, 0.0, 1.0, 1.0]], dtype=grid.dtype).repeat(size, 1)
+        padded_features[:count], padded_boxes[:count] = features, cell_boxes
+        valid_rows = torch.arange(size) < count
+        tokens = pack_regions(padded_features[None], padded_boxes[None], valid_rows[None])[0]
+        merged = torch.cat([packed[:1], tokens]).contiguous()
+        result[image_id] = {"packed": merged,
+                            "labels": torch.full((merged.shape[0],), IGNORE_LABEL, dtype=torch.long)}
+    return result
+
+
 # ---------------------------------------------------------------- data
 
 class RegionCaptionDataset(Dataset):
@@ -344,6 +412,7 @@ def box_classification_report(model, regions, records, class_names, device="cpu"
             "rows": rows}
 
 
-__all__ = ["encoder_view", "resized_size", "save_region_cache", "load_region_cache", "cell_regions", "fit_region_condition",
+__all__ = ["encoder_view", "resized_size", "save_region_cache", "load_region_cache", "cell_regions",
+           "object_cell_mask", "object_cell_regions", "fit_region_condition",
            "load_region_run", "predict_region_records", "box_classification_report", "IGNORE_LABEL",
            "WHOLE_VIEW_INDEX"]

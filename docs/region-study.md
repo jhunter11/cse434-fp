@@ -125,6 +125,29 @@ How we read the results:
 
 These three contrasts add 24 intervals (3 contrasts, 4 metrics, 2 decoders).
 
+## Hybrid arm OC (added November 30, after the background check)
+
+The control arms show that more grid cells give better captions, and that the box features add nothing on top of the cells. The background check ("Where fine detail matters") shows that the cells outside the boxes can be averaged at no measurable cost. The hybrid arm OC uses the detector to choose where the fine cells go, not as a feature. This design and its predictions were written before OC was trained.
+
+OC gets these tokens (`object_cell_regions` in `src/captionbench/custom/region_data.py`):
+
+- the whole-view token;
+- every 8 x 8 grid cell whose center lies inside a detected box, with its cell box;
+- every cell inside the box that joins the two top boxes, which holds a possible interaction;
+- one background token for each quarter of the image that has cells left: their mean, with the quarter as its box.
+
+On the confirmation images, OC has 43 tokens per image on average (median 46, range 5 to 65). GR has 65. OC uses `RegionCaptioner` with ORT geometry, the fixed settings, the same seeds, and no per-box loss.
+
+| Contrast | Question | Prediction |
+|---|---|---|
+| OC - GR | Do the cells outside the boxes need full detail? | No reliable change |
+| OC - GR16 | At a similar small budget, do detector-chosen cells beat uniform tiles? | OC scores higher |
+| OC - BG | Do the grid cells under the boxes beat the box features? | OC scores higher |
+
+Claim rule: if the lower end of the greedy CIDEr-D interval for OC - GR is above -0.04, the claim is "a third fewer visual tokens (43 against 65), at most 0.04 CIDEr-D lower". If it is not, we report the loss. A detector still has to run, so this is a saving in visual tokens, not in total compute.
+
+These three contrasts add 24 intervals. N1, N2, and N3 also run for OC.
+
 ## Probes after training (N1, N2, N3)
 
 These probes come from the audit plan (`docs/audit-plan.md`, section 3). They change inputs, not weights. Their code was committed before the full results existed (commit `7e53570`).

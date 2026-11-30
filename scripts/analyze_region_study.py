@@ -23,7 +23,7 @@ import random
 import statistics
 from pathlib import Path
 
-ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16", "OC")
 CONTRASTS = [
     ("C", "P", "content relation block over grid cells (Part 1: C minus P)"),
     ("G", "C", "grid geometry bias (Part 1 primary: G minus C)"),
@@ -39,6 +39,10 @@ CONTRASTS = [
     ("GR4", "BG", "tile control: 4 uniform tiles versus the detected boxes (median 4 boxes per image)"),
     ("GR4", "GR", "tile control: 4 tiles versus 64 cells"),
     ("GR16", "GR", "tile control: 16 tiles versus 64 cells"),
+    # Hybrid arm, added after the background check (docs/region-study.md, "Hybrid arm OC").
+    ("OC", "GR", "hybrid: object cells and 4 background means versus all 64 cells"),
+    ("OC", "GR16", "hybrid versus 16 uniform tiles"),
+    ("OC", "BG", "hybrid versus the detected box features"),
 ]
 PER_IMAGE_METRICS = ("meteor", "cider_d", "clipscore", "bleu4_sentence")
 TABLE_METRICS = ("bleu4_corpus", "meteor", "cider_d", "clipscore")

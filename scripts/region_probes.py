@@ -65,20 +65,21 @@ from captionbench.custom.probes import (RelationBoxOverride, derangement, object
                                         permuted_grid_geometry, shuffle_grid_cells, swap_grid_cells,
                                         swap_region_features, with_relation_boxes)
 from captionbench.custom.region_data import (IGNORE_LABEL, cell_regions, load_region_cache, load_region_run,
-                                             predict_region_records)
+                                             object_cell_regions, predict_region_records)
 from captionbench.data import load_manifest, read_jsonl, write_jsonl
 from captionbench.evaluation import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
-ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16", "OC")
 STUDY_ARMS = ("P", "C", "G", "BC", "BG", "BGK")
 GRID_ARMS, BOX_ARMS = ("P", "C", "G"), ("BC", "BG", "BGK")
 # Control arms: (include the detected boxes, tiles per side or None for the 8 x 8 cells).
-CELL_ARMS = {"GR": (False, None), "GB": (True, None), "GR4": (False, 2), "GR16": (False, 4)}
+# OC (the hybrid arm) uses object_cell_regions instead: (None, None).
+CELL_ARMS = {"GR": (False, None), "GB": (True, None), "GR4": (False, 2), "GR16": (False, 4), "OC": (None, None)}
 METRICS = ("cider_d", "clipscore", "meteor", "bleu4_sentence")
 N1_CONTRASTS = [("BC", "C"), ("BG", "G"), ("BGK", "BG"),
-                ("GR", "G"), ("GB", "BG"), ("GB", "GR"), ("GR4", "GR"), ("GR16", "GR")]
-N2_CONTRASTS = [("BG", "G"), ("BGK", "G"), ("BG", "BC"), ("GR", "G"), ("GB", "BG"), ("GB", "GR")]
+                ("GR", "G"), ("GB", "BG"), ("GB", "GR"), ("GR4", "GR"), ("GR16", "GR"), ("OC", "GR"), ("OC", "BG")]
+N2_CONTRASTS = [("BG", "G"), ("BGK", "G"), ("BG", "BC"), ("GR", "G"), ("GB", "BG"), ("GB", "GR"), ("OC", "GR")]
 N1_VARIANTS = {"swap1": "only the top-scoring box (declared in docs/audit-plan.md; primary)",
                "swap": "every box of the top box's class (secondary)",
                "swap1-box": "GB only: the top box edit on the box token, grid cells unchanged",
@@ -226,10 +227,13 @@ def main(argv=None):
             def caption(inputs, run_model=model):
                 return predict_region_records(run_model, inputs, predict_rows, vocab, device=device, batch_size=64)
 
-            def build(grid_source, region_source, boxes=include_boxes, tiles=side):
-                return cell_regions({i: grid_source[i] for i in predict_ids},
-                                    {i: region_source[i] for i in predict_ids}, include_boxes=boxes,
-                                    cells_per_side=tiles)
+            def build(grid_source, region_source, boxes=include_boxes, tiles=side, hybrid=arm == "OC"):
+                grid_part = {i: grid_source[i] for i in predict_ids}
+                region_part = {i: region_source[i] for i in predict_ids}
+                if hybrid:
+                    # The detected boxes choose the cells; the region cache boxes are not edited by N1.
+                    return object_cell_regions(grid_part, region_part)
+                return cell_regions(grid_part, region_part, include_boxes=boxes, cells_per_side=tiles)
             base_inputs = build(grids, regions)
             moved = {}
             for index, image_id in enumerate(predict_ids):
