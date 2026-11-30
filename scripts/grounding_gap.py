@@ -57,7 +57,8 @@ def main(argv=None):
     parser.add_argument("--bootstrap-samples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261111)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--per-image-output", help="Optional JSON file with matched per-image scores")
+    parser.add_argument("--per-image-output", help="Optional JSON file with matched per-image scores and, for "
+                        "each metric, the mean score on the donor images")
     args = parser.parse_args(argv)
 
     image_ids = sorted(json.loads(Path(args.image_ids).read_text(encoding="utf-8")))
@@ -67,7 +68,9 @@ def main(argv=None):
     paths = sorted({path for pattern in args.predictions for path in glob.glob(pattern)})
     predictions = [row for path in paths for row in read_jsonl(path) if row["image_id"] in keep]
     clip, meteor = not args.no_clipscore, not args.no_meteor
-    matched = evaluate(records, predictions, include_meteor=meteor, split=args.split, include_clipscore=clip)
+    clip_cache = {}  # one CLIP load; each image and caption is embedded once across all six passes
+    matched = evaluate(records, predictions, include_meteor=meteor, split=args.split, include_clipscore=clip,
+                       clip_cache=clip_cache)
 
     donor_lists = []
     for path in args.donor_maps or []:
@@ -87,12 +90,12 @@ def main(argv=None):
                     "references": by_id[donor]["references"]}
                    for image_id, donor in zip(image_ids, donors, strict=True)]
         shifted_runs.append(evaluate(swapped, _strip(predictions), include_meteor=meteor, split=args.split,
-                                     include_clipscore=clip))
+                                     include_clipscore=clip, clip_cache=clip_cache))
 
     def per_image(result, model):
         return {row["image_id"]: row for row in result["per_image"] if row["model"] == model}
 
-    models = {}
+    models, donor_means = {}, {}
     for model, summary in matched["per_model"].items():
         own = per_image(matched, model)
         others = [per_image(run, model) for run in shifted_runs]
@@ -109,6 +112,8 @@ def main(argv=None):
             matched_values = [own[i][key] for i in image_ids]
             mismatched_values = [statistics.fmean(other[i][key] for other in others) for i in image_ids]
             gaps = [a - b for a, b in zip(matched_values, mismatched_values, strict=True)]
+            for image_id, value in zip(image_ids, mismatched_values, strict=True):
+                donor_means.setdefault((model, image_id), {})[f"{key}_mismatched"] = value
             entry["metrics"][name] = {
                 "matched": statistics.fmean(matched_values), "mismatched": statistics.fmean(mismatched_values),
                 "gap": statistics.fmean(gaps),
@@ -136,7 +141,9 @@ def main(argv=None):
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     if args.per_image_output:
-        Path(args.per_image_output).write_text(json.dumps(matched["per_image"]) + "\n", encoding="utf-8")
+        # Each row also carries "<metric>_mismatched": that image's mean score over the donor assignments.
+        rows = [{**row, **donor_means.get((row["model"], row["image_id"]), {})} for row in matched["per_image"]]
+        Path(args.per_image_output).write_text(json.dumps(rows) + "\n", encoding="utf-8")
     for model, entry in sorted(models.items()):
         print(model, {name: (round(v["matched"], 4), round(v["mismatched"], 4)) for name, v in entry["metrics"].items()})
 

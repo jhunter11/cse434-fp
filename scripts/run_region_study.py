@@ -7,7 +7,9 @@ trainer never overwrites a run.
 
 The scorer reads every region caption file, plus optional baseline caption
 files (for example released BLIP base and large on the same confirmation
-images), and scores them with one scorer in one process.
+images), and scores them with one scorer in one process. The analysis then
+runs, followed by the probes: N3 (``hallucination_proxy.py``) on every scored
+caption file, and N1 and N2 (``region_probes.py``) on the trained checkpoints.
 
 Example:
     python scripts/run_region_study.py --work outputs/region-study --cache-dir outputs/region-study/cache \
@@ -43,6 +45,7 @@ def main(argv=None):
     parser.add_argument("--baselines", nargs="*", default=[], help="Extra caption files to score with the arms")
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--skip-scoring", action="store_true")
+    parser.add_argument("--skip-probes", action="store_true", help="Score and analyze, but skip N1, N2, and N3")
     parser.add_argument("--train-args", nargs=argparse.REMAINDER, default=[],
                         help="Passed unchanged to train_region_decoder.py (for example smoke settings)")
     args = parser.parse_args(argv)
@@ -96,6 +99,19 @@ def main(argv=None):
                     "--per-image-output", str(work / "per-image.json")], cwd=ROOT, check=True)
     subprocess.run([sys.executable, str(SCRIPTS / "analyze_region_study.py"), "--work", str(work),
                     "--bootstrap", str(args.bootstrap)], cwd=ROOT, check=True)
+    if args.skip_probes:
+        return
+    # N3: object words that neither the detector nor the references support, for every scored caption file.
+    subprocess.run([sys.executable, str(SCRIPTS / "hallucination_proxy.py"), "--manifest", args.manifest,
+                    "--image-ids", str(ROOT / "configs" / "partition" / "confirm-ids.json"),
+                    "--detections", str(Path(args.cache_dir) / "detections.json"),
+                    "--predictions", *patterns, "--per-image", str(work / "per-image.json"),
+                    "--bootstrap", str(args.bootstrap), "--output", str(results / "hallucination-proxy.json")],
+                   cwd=ROOT, check=True)
+    # N1 and N2: inference probes on the trained checkpoints.
+    subprocess.run([sys.executable, str(SCRIPTS / "region_probes.py"), "--work", str(work), "--cache-dir",
+                    args.cache_dir, "--manifest", args.manifest, "--arms", *args.arms, "--seeds",
+                    *map(str, args.seeds), "--bootstrap", str(args.bootstrap)], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

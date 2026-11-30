@@ -239,6 +239,7 @@ def evaluate(
     split: str = "test",
     include_clipscore: bool = False,
     clipscore_device: str = "auto",
+    clip_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compute BLEU-4, CIDEr-D, optional NLTK METEOR, and optional CLIPScore.
 
@@ -266,7 +267,7 @@ def evaluate(
         clip_scores, clip_provenance = clipscore(
             {i: images[i]["image_path"] for i in image_ids},
             {model: {i: by_model[model][i]["caption"] for i in image_ids} for model in by_model},
-            device=clipscore_device)
+            device=clipscore_device, cache=clip_cache)
     per_model: dict[str, Any] = {}
     per_image: list[dict[str, Any]] = []
 
