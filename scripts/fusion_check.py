@@ -77,10 +77,29 @@ def score_items(items, cache, semantic_cache):
     return result
 
 
+def best_single_from(panel_path, role_swap_path):
+    """Best of the seven panel metrics on each test, unrounded, from a metric-panel JSON and a role-swap JSON."""
+    panel = json.loads(Path(panel_path).read_text(encoding="utf-8"))["summary"]
+    role = json.loads(Path(role_swap_path).read_text(encoding="utf-8"))["summary"]
+    return {"own_image": max(e["value"] for e in panel["own_image_preference"]["all decoders"].values()),
+            "object_swap": max(e["value"] for e in panel["object_swap_preference"]["all decoders"].values()),
+            "role_swap": max(e["prefers_original"] for e in role.values())}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--work", required=True)
+    parser.add_argument("--work", help="study folder; the default caption and probe folders come from it")
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--split", default="val", help="manifest split of the images and references (default val)")
+    parser.add_argument("--captions-dir", help="folder of the caption files (default: --work)")
+    parser.add_argument("--captions-prefix", default="confirm-", help="caption file name is <prefix><run>.jsonl")
+    parser.add_argument("--probes-dir", help="folder of the <run>-swap1.jsonl files (default: <work>/probes)")
+    parser.add_argument("--z-stats", help="fusion.json whose z_stats are used as they are (default: compute them "
+                                          "on the own-image captions of this run)")
+    parser.add_argument("--best-single-from", nargs=2, metavar=("PANEL_JSON", "ROLE_SWAP_JSON"),
+                        help="take the best single values from these files (default: the confirmation values)")
+    parser.add_argument("--status", default="exploratory (confirmation images, validation references)")
+    parser.add_argument("--title", default="Fusion check (exploratory)")
     parser.add_argument("--manifest", default=str(ROOT / "data" / "flickr8k.jsonl"))
     parser.add_argument("--image-ids", default=str(ROOT / "configs" / "partition" / "confirm-ids.json"))
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43])
@@ -89,30 +108,40 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     started = time.perf_counter()
-    work = Path(args.work)
+    if not args.work and not (args.captions_dir and args.probes_dir):
+        parser.error("give --work, or both --captions-dir and --probes-dir")
+    work = Path(args.work) if args.work else None
+    captions_dir = Path(args.captions_dir) if args.captions_dir else work
+    probes_dir = Path(args.probes_dir) if args.probes_dir else work / "probes"
+    best_single = best_single_from(*args.best_single_from) if args.best_single_from else BEST_SINGLE
     image_ids = sorted(json.loads(Path(args.image_ids).read_text(encoding="utf-8")))
-    val = [row for row in load_manifest(args.manifest) if row["split"] == "val"]
+    val = [row for row in load_manifest(args.manifest) if row["split"] == args.split]
     by_id = {row["image_id"]: row for row in val}
     runs = [f"region-{arm.lower()}-s{seed}" for arms in GROUPS.values() for arm in arms for seed in args.seeds]
     cache, semantic_cache = {}, {}
 
     # Own image and donors.
-    captions = {run: {row["image_id"]: row["caption"] for row in read_jsonl(work / f"confirm-{run}.jsonl")}
-                for run in runs}
+    captions = {run: {row["image_id"]: row["caption"]
+                      for row in read_jsonl(captions_dir / f"{args.captions_prefix}{run}.jsonl")} for run in runs}
+    position = {i: n for n, i in enumerate(image_ids)}
     items = []
     for run in runs:
         for i in image_ids:
             for shift in (0, *SHIFTS):
-                d = image_ids[(image_ids.index(i) + shift) % len(image_ids)]
+                d = image_ids[(position[i] + shift) % len(image_ids)]
                 items.append({"key": (run, i, shift), "image_path": by_id[d]["image_path"],
                               "caption": captions[run][i], "references": by_id[d]["references"]})
     own = score_items(items, cache, semantic_cache)
     print(f"own image scored in {time.perf_counter() - started:.0f}s", flush=True)
 
     # z statistics, fixed on the own-image decoder captions (shift 0).
-    base = [v for (run, i, shift), v in own.items() if shift == 0]
-    stats = {m: (statistics.fmean(v[m] for v in base), statistics.pstdev(v[m] for v in base))
-             for m in ("clipscore", "bertscore_f1")}
+    if args.z_stats:
+        fixed = json.loads(Path(args.z_stats).read_text(encoding="utf-8"))["z_stats"]
+        stats = {m: (fixed[m]["mean"], fixed[m]["sd"]) for m in ("clipscore", "bertscore_f1")}
+    else:
+        base = [v for (run, i, shift), v in own.items() if shift == 0]
+        stats = {m: (statistics.fmean(v[m] for v in base), statistics.pstdev(v[m] for v in base))
+                 for m in ("clipscore", "bertscore_f1")}
 
     def fuse(entry):
         entry["fusion"] = sum((entry[m] - mean) / sd for m, (mean, sd) in stats.items())
@@ -124,7 +153,7 @@ def main(argv=None):
     # Object swap (N1-changed captions).
     swap_items = []
     for run in runs:
-        for row in read_jsonl(work / "probes" / f"{run}-swap1.jsonl"):
+        for row in read_jsonl(probes_dir / f"{run}-swap1.jsonl"):
             i = row["image_id"]
             if i in captions[run] and row["caption"] != captions[run][i]:
                 swap_items.append({"key": (run, i), "image_path": by_id[i]["image_path"],
@@ -170,8 +199,8 @@ def main(argv=None):
 
     verdict = {test: {"fusion": summary["fusion"][test]["value"], "best_single": best,
                       "passes": summary["fusion"][test]["value"] >= best - MARGIN}
-               for test, best in BEST_SINGLE.items()}
-    output = {"schema": "captionbench-fusion/v1", "status": "exploratory (confirmation images, validation references)",
+               for test, best in best_single.items()}
+    output = {"schema": "captionbench-fusion/v1", "status": args.status,
               "rule": "z(clipscore) + z(bertscore_f1), z fixed on own-image decoder captions",
               "z_stats": {m: {"mean": mean, "sd": sd} for m, (mean, sd) in stats.items()},
               "success_rule": f"fusion within {MARGIN} of the best single panel metric on every test",
@@ -183,7 +212,7 @@ def main(argv=None):
     (out / "fusion.json").write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
     names = {"clipscore": "CLIPScore", "bertscore_f1": "BERTScore F1", "refclipscore": "RefCLIPScore",
              "fusion": "Fusion z(CLIP) + z(BERT)"}
-    lines = ["# Fusion check (exploratory)", "",
+    lines = [f"# {args.title}", "",
              "Share of pairs where the score prefers the correct side (0.5 = blind). Ties count one half. "
              "95% bootstrap intervals over images.", "",
              "| Score | Own image | Object swap | Role swap |", "|---|---|---|---|"]

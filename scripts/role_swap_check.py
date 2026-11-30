@@ -89,12 +89,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--split", default="val", help="manifest split of the references (default val)")
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261130)
     args = parser.parse_args(argv)
 
     started = time.perf_counter()
-    rows = [row for row in load_manifest(args.manifest) if row["split"] == "val"]
+    rows = [row for row in load_manifest(args.manifest) if row["split"] == args.split]
     pairs = []
     for row in rows:
         for index, reference in enumerate(row["references"]):
@@ -103,7 +104,7 @@ def main(argv=None):
                 others = [r for j, r in enumerate(row["references"]) if j != index]
                 pairs.append({"image_id": row["image_id"], "image_path": row["image_path"], "original": result[0],
                               "swapped": result[1], "others": others})
-    print(f"{len(pairs)} swappable references from {len(rows)} validation images", flush=True)
+    print(f"{len(pairs)} swappable references from {len(rows)} {args.split} images", flush=True)
 
     _, sentence_bleu, smoothing_class, tokenize = _load_bleu()
     meteor = _load_meteor()
@@ -145,7 +146,7 @@ def main(argv=None):
                            "ties": sum(w == 0.5 for w in wins), "mean_drop": statistics.fmean(drops)}
     examples = [{"original": pair["original"], "swapped": pair["swapped"]}
                 for pair in random.Random(args.seed).sample(pairs, min(12, len(pairs)))]
-    result = {"schema": "captionbench-role-swap/v1", "split": "val", "images": len(rows),
+    result = {"schema": "captionbench-role-swap/v1", "split": args.split, "images": len(rows),
               "pairs": len(pairs), "images_with_a_pair": len({pair["image_id"] for pair in pairs}),
               "rule": "swap the two entity words; exactly two, different, a verb-like word between, "
                       "no and/or/with/comma between",
@@ -157,7 +158,7 @@ def main(argv=None):
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     (output / "role-swap.json").write_text(json.dumps(result, indent=1, default=str) + "\n", encoding="utf-8")
-    lines = ["# Role-swap check (validation images)", "",
+    lines = [f"# Role-swap check ({'validation' if args.split == 'val' else args.split} images)", "",
              f"{len(pairs)} reference sentences from {result['images_with_a_pair']} images, each with its two "
              "entities swapped. Share of pairs where the metric scores the original higher (0.5 = blind to the swap). "
              "Ties count one half.", "",
@@ -167,7 +168,8 @@ def main(argv=None):
                      f"| {entry['ties']} | {entry['mean_drop']:+.4f} |")
     (output / "role-swap.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
-    print(json.dumps(examples, indent=1))
+    if args.split == "val":  # sealed splits print no sentences
+        print(json.dumps(examples, indent=1))
 
 
 if __name__ == "__main__":

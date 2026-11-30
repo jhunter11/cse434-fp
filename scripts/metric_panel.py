@@ -61,6 +61,15 @@ def bootstrap(values, samples, seed):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--work", required=True)
+    parser.add_argument("--split", default="val", help="manifest split of the images (default val)")
+    parser.add_argument("--captions-dir", help="folder of the caption files (default: --work)")
+    parser.add_argument("--captions-prefix", default="confirm-",
+                        help="caption file name is <prefix><run>.jsonl, for example test-region-g-s17.jsonl")
+    parser.add_argument("--probes-dir", help="folder of the <run>-swap1.jsonl files (default: <work>/probes)")
+    parser.add_argument("--output-dir", help="folder for the result files (default: <work>/results)")
+    parser.add_argument("--stem", default="metric-panel", help="result file stem (default metric-panel)")
+    parser.add_argument("--status", default="exploratory (confirmation images)")
+    parser.add_argument("--title", default="Metric panel (exploratory, confirmation images)")
     parser.add_argument("--manifest", default=str(ROOT / "data" / "flickr8k.jsonl"))
     parser.add_argument("--image-ids", default=str(ROOT / "configs" / "partition" / "confirm-ids.json"))
     parser.add_argument("--baselines", nargs="*", default=[])
@@ -71,19 +80,22 @@ def main(argv=None):
 
     started = time.perf_counter()
     work = Path(args.work)
+    captions_dir = Path(args.captions_dir) if args.captions_dir else work
+    probes_dir = Path(args.probes_dir) if args.probes_dir else work / "probes"
+    results = Path(args.output_dir) if args.output_dir else work / "results"
     image_ids = sorted(json.loads(Path(args.image_ids).read_text(encoding="utf-8")))
     keep = set(image_ids)
-    by_id = {row["image_id"]: row for row in load_manifest(args.manifest) if row["split"] == "val"}
+    by_id = {row["image_id"]: row for row in load_manifest(args.manifest) if row["split"] == args.split}
     records = [by_id[i] for i in image_ids]
     runs = {f"region-{arm.lower()}-s{seed}": arm for arms in GROUPS.values() for arm in arms for seed in args.seeds}
-    base_rows = [row for name in runs for row in read_jsonl(work / f"confirm-{name}.jsonl")]
+    base_rows = [row for name in runs for row in read_jsonl(captions_dir / f"{args.captions_prefix}{name}.jsonl")]
     baseline_rows = [row for path in args.baselines for row in read_jsonl(path) if row["image_id"] in keep]
-    swap_rows = [row for name in runs for row in read_jsonl(work / "probes" / f"{name}-swap1.jsonl")]
-    plan_ids = {name: {row["image_id"] for row in read_jsonl(work / "probes" / f"{name}-swap1.jsonl")} for name in runs}
+    swap_rows = [row for name in runs for row in read_jsonl(probes_dir / f"{name}-swap1.jsonl")]
+    plan_ids = {name: {row["image_id"] for row in read_jsonl(probes_dir / f"{name}-swap1.jsonl")} for name in runs}
     baselines = sorted({row["model"] for row in baseline_rows})
 
     clip_cache, semantic_cache = {}, {}
-    own = evaluate(records, [*base_rows, *baseline_rows, *swap_rows], include_meteor=True, split="val",
+    own = evaluate(records, [*base_rows, *baseline_rows, *swap_rows], include_meteor=True, split=args.split,
                    include_clipscore=True, clip_cache=clip_cache, include_semantic=True,
                    semantic_cache=semantic_cache)
     own_scores = {}
@@ -94,9 +106,9 @@ def main(argv=None):
     stripped = [{k: v for k, v in row.items() if k != "image_sha256"} for row in [*base_rows, *baseline_rows]]
     for shift in SHIFTS:
         donors = image_ids[shift:] + image_ids[:shift]
-        swapped = [{"image_id": i, "split": "val", "image_path": by_id[d]["image_path"],
+        swapped = [{"image_id": i, "split": args.split, "image_path": by_id[d]["image_path"],
                     "references": by_id[d]["references"]} for i, d in zip(image_ids, donors, strict=True)]
-        result = evaluate(swapped, stripped, include_meteor=True, split="val", include_clipscore=True,
+        result = evaluate(swapped, stripped, include_meteor=True, split=args.split, include_clipscore=True,
                           clip_cache=clip_cache, include_semantic=True, semantic_cache=semantic_cache)
         table = {}
         for row in result["per_image"]:
@@ -146,7 +158,7 @@ def main(argv=None):
     blind = {metric: {label: statistics.fmean(per_system[n][metric]["blind_share"] for n in names)
                       for label, names in {**groups, **({"BLIP (released)": baselines} if baselines else {})}.items()}
              for metric in METRICS}
-    output = {"schema": "captionbench-metric-panel/v1", "status": "exploratory (confirmation images)",
+    output = {"schema": "captionbench-metric-panel/v1", "status": args.status,
               "images": len(image_ids), "seeds": args.seeds, "shifts": list(SHIFTS), "decoding": "greedy",
               "families": FAMILIES, "summary": summary, "blind_share": blind,
               "per_system": {name: {m: {k: v for k, v in e.items() if k not in ("image_win", "swap_win")}
@@ -155,10 +167,9 @@ def main(argv=None):
               "scorer_provenance": {"clipscore": own["provenance"]["clipscore"],
                                     "semantic": own["provenance"]["semantic"]},
               "seconds": round(time.perf_counter() - started, 1)}
-    results = work / "results"
-    results.mkdir(exist_ok=True)
-    (results / "metric-panel.json").write_text(json.dumps(output, indent=1, default=str) + "\n", encoding="utf-8")
-    lines = ["# Metric panel (exploratory, confirmation images)", "",
+    results.mkdir(parents=True, exist_ok=True)
+    (results / f"{args.stem}.json").write_text(json.dumps(output, indent=1, default=str) + "\n", encoding="utf-8")
+    lines = [f"# {args.title}", "",
              "Own-image preference: share of donor comparisons in which the caption scores higher on its own image "
              "(0.5 = no preference). Object-swap preference: share of N1-changed captions in which the original "
              "caption scores higher on the own image. Ties count one half. 95% image bootstrap intervals.", "",
@@ -179,7 +190,7 @@ def main(argv=None):
                      f"{cell(summary['own_image_preference']['box arms'][metric])} | "
                      f"{cell(summary['object_swap_preference']['grid arms'][metric])} | "
                      f"{cell(summary['object_swap_preference']['box arms'][metric])} |")
-    (results / "metric-panel.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (results / f"{args.stem}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 

@@ -72,6 +72,7 @@ from captionbench.evaluation import evaluate
 ROOT = Path(__file__).resolve().parents[1]
 ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16", "OC")
 STUDY_ARMS = ("P", "C", "G", "BC", "BG", "BGK")
+CACHE_SPLITS = {"val": ("train", "val"), "test": ("test",)}
 GRID_ARMS, BOX_ARMS = ("P", "C", "G"), ("BC", "BG", "BGK")
 # Control arms: (include the detected boxes, tiles per side or None for the 8 x 8 cells).
 # OC (the hybrid arm) uses object_cell_regions instead: (None, None).
@@ -132,24 +133,43 @@ def main(argv=None):
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--manifest", default=str(ROOT / "data" / "flickr8k.jsonl"))
     parser.add_argument("--predict-ids", default=str(ROOT / "configs" / "partition" / "confirm-ids.json"))
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS),
-                        help="GR, GB, GR4 and GR16 are the control arms")
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=None,
+                        help="default: every arm (the six study arms with --swap1-only). "
+                             "GR, GB, GR4 and GR16 are the control arms")
+    parser.add_argument("--split", choices=list(CACHE_SPLITS), default="val",
+                        help="split of the predicted images; the cache holds train and val, or test")
+    parser.add_argument("--runs-dir", help="folder of the run checkpoints (default: <work>/runs)")
+    parser.add_argument("--captions-dir", help="folder of the unedited caption files (default: --work)")
+    parser.add_argument("--captions-prefix", default="confirm-", help="caption file name is <prefix><run>.jsonl")
+    parser.add_argument("--probes-dir", help="folder for the edited caption files (default: <work>/probes)")
+    parser.add_argument("--results-dir", help="folder for the result files (default: <work>/results)")
+    parser.add_argument("--swap1-only", action="store_true",
+                        help="run N1 swap1 alone: no swap, no GB variants, no N2, no scoring; "
+                             "writes <run>-swap1.jsonl and swap1-only.json")
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43])
     parser.add_argument("--probe-seed", type=int, default=20261130)
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--no-meteor", action="store_true")
     args = parser.parse_args(argv)
+    args.arms = args.arms or list(STUDY_ARMS if args.swap1_only else ARMS)
+    only = args.swap1_only
+    if only and not set(args.arms) <= set(STUDY_ARMS):
+        parser.error("--swap1-only runs the six study arms only")
 
     started = time.perf_counter()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     work, cache_dir = Path(args.work), Path(args.cache_dir)
+    runs_dir = Path(args.runs_dir) if args.runs_dir else work / "runs"
+    captions_dir = Path(args.captions_dir) if args.captions_dir else work
+    probe_dir = Path(args.probes_dir) if args.probes_dir else work / "probes"
+    results_dir = Path(args.results_dir) if args.results_dir else work / "results"
     records = [{**row, "sha256": row["image_sha256"]} for row in load_manifest(args.manifest)]
     by_id = {row["image_id"]: row for row in records}
     predict_ids = json.loads(Path(args.predict_ids).read_text(encoding="utf-8"))
     predict_rows = [by_id[image_id] for image_id in predict_ids]
-    if any(row["split"] != "val" for row in predict_rows):
-        raise ValueError("Probe images must come from the validation split")
-    cached_rows = [row for row in records if row["split"] in ("train", "val")]
+    if any(row["split"] != args.split for row in predict_rows):
+        raise ValueError(f"Probe images must come from the {args.split} split")
+    cached_rows = [row for row in records if row["split"] in CACHE_SPLITS[args.split]]
     grids, _ = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
     regions, region_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
     class_names = region_meta["source"]["class_names"]
@@ -158,7 +178,7 @@ def main(argv=None):
     runs = [(arm, seed) for seed in args.seeds for arm in args.arms]
     vocabularies = set()
     for arm, seed in runs:
-        checkpoint = torch.load(work / "runs" / f"region-{arm.lower()}-s{seed}" / "best.pt", map_location="cpu",
+        checkpoint = torch.load(runs_dir / f"region-{arm.lower()}-s{seed}" / "best.pt", map_location="cpu",
                                 weights_only=True)
         vocabularies.add(json.dumps(checkpoint["metadata"]["vocabulary"], sort_keys=True))
     if len(vocabularies) != 1:
@@ -168,13 +188,13 @@ def main(argv=None):
     # Fixed edits, shared by every arm and seed, so every comparison is paired.
     plan = swap_plan(predict_ids, regions, class_names, words, args.probe_seed)
     n1_ids = sorted(plan)
-    eligible = sorted(image_id for image_id in predict_ids if len(object_indices(regions[image_id]["packed"],
-                                                                                 channels)) >= 2)
+    eligible = [] if only else sorted(image_id for image_id in predict_ids
+                                      if len(object_indices(regions[image_id]["packed"], channels)) >= 2)
     n2_set = set(eligible)
     cell_count = next(iter(grids.values()))[0].numel()
     fixed_order = derangement(cell_count, torch.Generator().manual_seed(args.probe_seed))
     box_moved, grid_shuffled = {}, {}
-    for index, image_id in enumerate(predict_ids):
+    for index, image_id in enumerate(predict_ids if not only else []):
         generator = torch.Generator().manual_seed(args.probe_seed + index)
         moved, changed = permute_object_boxes(regions[image_id]["packed"], channels, generator)
         box_moved[image_id] = moved if image_id in n2_set else regions[image_id]["packed"]
@@ -203,25 +223,25 @@ def main(argv=None):
                 packed, channels, torch.tensor(targets), donor_packed[1, :channels])}
     print(f"N1: {len(n1_ids)} images. N2: {len(eligible)} images with two or more boxes.", flush=True)
 
-    probe_dir = work / "probes"
     probe_dir.mkdir(parents=True, exist_ok=True)
     captions, base_rows = {}, {}
     for arm, seed in runs:
         name = f"region-{arm.lower()}-s{seed}"
-        saved = {row["image_id"]: row for row in read_jsonl(work / f"confirm-{name}.jsonl")}
+        saved = {row["image_id"]: row for row in read_jsonl(captions_dir / f"{args.captions_prefix}{name}.jsonl")}
         base_rows[name] = saved
         if arm in GRID_ARMS:
-            model, vocab, _ = load_run(work / "runs" / name, device)
+            model, vocab, _ = load_run(runs_dir / name, device)
 
             def caption(features, run_model=model):
                 return predict_records(run_model, features, predict_rows, vocab, device=device, batch_size=64)
-            outputs = {"base": caption(grids), "swap": caption(grid_swapped["swap"]),
-                       "swap1": caption(grid_swapped["swap1"]), "all": caption(grid_shuffled)}
-            if arm != "P":
+            outputs = {"base": caption(grids), "swap1": caption(grid_swapped["swap1"])} if only else {
+                "base": caption(grids), "swap": caption(grid_swapped["swap"]),
+                "swap1": caption(grid_swapped["swap1"]), "all": caption(grid_shuffled)}
+            if arm != "P" and not only:
                 with permuted_grid_geometry(model, fixed_order):
                     outputs["relation"] = caption(grids)
         elif arm in CELL_ARMS:
-            model, vocab, _ = load_region_run(work / "runs" / name, device)
+            model, vocab, _ = load_region_run(runs_dir / name, device)
             include_boxes, side = CELL_ARMS[arm]
 
             def caption(inputs, run_model=model):
@@ -258,18 +278,21 @@ def main(argv=None):
                 outputs["swap1-box"] = caption(build(grids, region_swapped["swap1"]))
                 outputs["swap1-cells"] = caption(build(grid_swapped["swap1"], regions))
         else:
-            model, vocab, _ = load_region_run(work / "runs" / name, device)
+            model, vocab, _ = load_region_run(runs_dir / name, device)
 
             def caption(inputs, run_model=model):
                 return predict_region_records(run_model, inputs, predict_rows, vocab, device=device, batch_size=64)
-            relation_inputs = {image_id: {"packed": with_relation_boxes(regions[image_id]["packed"],
-                                                                        box_moved[image_id][:, channels:channels + 4])}
-                               for image_id in predict_ids}
-            outputs = {"base": caption(regions), "swap": caption(region_swapped["swap"]),
-                       "swap1": caption(region_swapped["swap1"]),
-                       "all": caption({image_id: {"packed": box_moved[image_id]} for image_id in predict_ids}),
-                       "relation": predict_region_records(RelationBoxOverride(model), relation_inputs, predict_rows,
-                                                          vocab, device=device, batch_size=64)}
+            if only:
+                outputs = {"base": caption(regions), "swap1": caption(region_swapped["swap1"])}
+            else:
+                relation_inputs = {image_id: {"packed": with_relation_boxes(
+                    regions[image_id]["packed"], box_moved[image_id][:, channels:channels + 4])}
+                    for image_id in predict_ids}
+                outputs = {"base": caption(regions), "swap": caption(region_swapped["swap"]),
+                           "swap1": caption(region_swapped["swap1"]),
+                           "all": caption({image_id: {"packed": box_moved[image_id]} for image_id in predict_ids}),
+                           "relation": predict_region_records(RelationBoxOverride(model), relation_inputs,
+                                                              predict_rows, vocab, device=device, batch_size=64)}
         outputs = {probe: {image_id: " ".join(tokens).strip() for image_id, tokens in result.items()}
                    for probe, result in outputs.items()}
         mismatched = [image_id for image_id in predict_ids if outputs["base"][image_id] != saved[image_id]["caption"]]
@@ -282,7 +305,7 @@ def main(argv=None):
             outside = [i for i in predict_ids if i not in scope_ids and outputs[probe][i] != outputs["base"][i]]
             if outside and not (probe == "relation" and arm in GRID_ARMS):  # G's grid bias edit acts on every image
                 raise AssertionError(f"{name}/{probe}: {len(outside)} unedited images changed their caption")
-        if arm in ("C", "BC") and outputs["relation"] != outputs["base"]:
+        if arm in ("C", "BC") and "relation" in outputs and outputs["relation"] != outputs["base"]:
             raise AssertionError(f"{name}: an arm without a geometry term changed under the relation permutation")
         for probe, result in outputs.items():
             if probe != "base":
@@ -294,6 +317,17 @@ def main(argv=None):
         if device == "cuda":
             torch.cuda.empty_cache()
 
+    if only:
+        changed = {name: sum(outputs["swap1"][i] != outputs["base"][i] for i in n1_ids)
+                   for name, outputs in captions.items()}
+        summary = {"schema": "captionbench-region-probes-swap1-only/v1", "split": args.split,
+                   "probe_seed": args.probe_seed, "predicted_images": len(predict_ids), "n1_images": len(n1_ids),
+                   "changed_captions": changed, "seconds": round(time.perf_counter() - started, 1)}
+        results_dir.mkdir(parents=True, exist_ok=True)
+        (results_dir / "swap1-only.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps(summary, indent=1))
+        return
+
     # Score every caption set on the probe images, in two evaluate calls with one CLIP cache.
     clip_cache, scores = {}, {}
     manifest_rows = {row["image_id"]: row for row in load_manifest(args.manifest)}
@@ -301,7 +335,7 @@ def main(argv=None):
                                ("n2", eligible, ("base", "all", "relation"))):
         rows = [{**base_rows[name][i], "model": f"{name}:{probe}", "caption": outputs[probe][i]}
                 for name, outputs in captions.items() for probe in probes if probe in outputs for i in ids]
-        result = evaluate([manifest_rows[i] for i in ids], rows, include_meteor=not args.no_meteor, split="val",
+        result = evaluate([manifest_rows[i] for i in ids], rows, include_meteor=not args.no_meteor, split=args.split,
                           include_clipscore=True, clip_cache=clip_cache)
         for row in result["per_image"]:
             scores.setdefault(scope, {}).setdefault(row["model"], {})[row["image_id"]] = row
@@ -414,7 +448,6 @@ def main(argv=None):
                                "view (cells, and boxes for GB) inside the geometry term only"},
         "seconds": round(time.perf_counter() - started, 1),
     }
-    results_dir = work / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "probes.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     (results_dir / "probes.md").write_text(markdown(result, metrics), encoding="utf-8")
