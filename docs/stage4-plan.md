@@ -6,7 +6,7 @@ Inputs: `docs/metric-study.md` (the panel and the fusion), `results/metric-panel
 
 ## Two facts that change the plan
 
-1. **The sealed test images are no longer untouched for the region study**. The owner approved the region-study test run in chat on November 30, 2026. Its protocol froze in commit a75d915 and its pipeline in 61230fd. It scores the 33 region runs on the 1,000 test images. The metric panel and the fusion have no test number yet. So the test images can still serve as a held-out set for stage 4. That use is a new test run and needs the explicit approval of the team.
+1. **The sealed test images are no longer untouched for the region study**. The owner approved the region-study test run in chat on November 30, 2026. Its protocol froze in commit a75d915 and its pipeline in 61230fd. It scored the 33 region runs on the 1,000 test images once, and its results are in commit 36f30cc. The metric panel and the fusion have no test number yet. So the test images can still serve as a held-out set for stage 4. That use is a new test run and needs the explicit approval of the team.
 2. **The Flickr8k human ratings cover only the test images**. We checked the image IDs only. `ExpertAnnotations.txt` has 5,822 ratings on 1,000 images. `CrowdFlowerAnnotations.txt` has 47,830 ratings on 1,000 images. Every one of these images is in the test split. So any check of a metric against human judgment on Flickr8k touches the sealed images.
 
 ## The four stages
@@ -20,15 +20,16 @@ Inputs: `docs/metric-study.md` (the panel and the fusion), `results/metric-panel
 
 ## Part A. Audit of each stage
 
-Every result below uses the 200 confirmation images or the validation references. The team saw those images, so every result is exploratory.
+Stage 1 now has a sealed result. Every other result below uses the 200 confirmation images or the validation references. The team saw those images, so those results are exploratory.
 
 ### Stage 1. How we caption
 
 - **Claim**. With a frozen DINOv2 encoder, box decoders write worse captions than grid decoders. The number of visual tokens explains most of the gap.
-- **Evidence**. `results/region-study/region-study.json`, greedy CIDEr-D: G 0.719 and BG 0.639. BG − G is −0.080 [−0.130, −0.032]. BC − C is −0.084 [−0.127, −0.041]. GR4 − GR is −0.077 [−0.130, −0.027]. OC − GR is −0.002 [−0.043, +0.035].
-- **Weakest point**. Our box feature is weak by design. Each box gives one 768-value vector, the average of a 2 x 2 RoIAlign grid over 16 x 16 patches. A grader can say that we tested one weak box encoding, not boxes. Also, the region pipeline alone costs 0.035 (GR 0.684 against G 0.719). So BG − G mixes the choice of boxes with the change of pipeline.
-- **Smallest fix**. Lead with the contrasts inside one pipeline: GR4 − BG and GB − GR. Name the box encoding as a limit. Report the sealed region run when it finishes.
-- **Status**. Exploratory until the sealed region run reports.
+- **Evidence, sealed test**. `results/sealed-test/region-study-test.json`, 1,000 images, greedy CIDEr-D: G 0.636 and BG 0.594. BG − G is −0.042 [−0.062, −0.021]. BC − C is −0.056 [−0.075, −0.036]. GR4 − GR is −0.092 [−0.115, −0.070]. GR4 − BG is −0.045 [−0.064, −0.025]. OC − GR is −0.008 [−0.024, +0.009], so the OC claim rule holds.
+- **Evidence, confirmation**. `results/region-study/region-study.json`, 200 images: BG − G was −0.080 [−0.130, −0.032]. The box gap held on the test images at about half its size.
+- **Weakest point**. Our box feature is weak by design. Each box gives one 768-value vector, the average of a 2 x 2 RoIAlign grid over 16 x 16 patches. A grader can say that we tested one weak box encoding, not boxes. Also, the sealed run judged 120 intervals with no correction, so some of its 31 new effects can be chance. One earlier worry is gone: the region pipeline cost (GR − G, −0.035 on confirmation) reversed to +0.005 [−0.010, +0.020] on the test images.
+- **Smallest fix**. Name the box encoding as a limit. Report the primary contrasts and the OC rule as the sealed claims. Call the new small effects, such as C − P and BGK − BG, tentative.
+- **Status**. Sealed for the primary contrasts and the OC rule. Every other stage stays exploratory.
 
 ### Stage 2. What errors come up
 

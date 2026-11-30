@@ -13,8 +13,9 @@ One idea per clip:
   Clip2WrongPhoto     Move a caption to the wrong photo: CLIPScore keeps 61% of its score, CIDEr-D 8%,
                       yet CLIPScore still rates the right photo higher in 97% of pairs.
   Clip3TwoWays        Grid: 64 equal pieces. Boxes: the whole photo plus one piece per detected object.
-  Clip4FewerPieces    Fewer pieces, lower score: 4, 16 and 64 tiles, and the box model lands among them.
-  Clip5Hybrid         The hybrid keeps the cells under the boxes and averages the rest: a third fewer pieces, same score.
+  Clip4FewerPieces    Fewer pieces, lower score: 4, 16 and 64 tiles, and the box model lands among them (test set).
+  Clip5Hybrid         The hybrid keeps the cells under the boxes and averages the rest: a third fewer pieces, same score
+                      (test set).
   Clip6SwapOnePhoto   An eagle's features replace the dog's: the grid model's caption says bird, the box model's says dog.
   Clip7SwapAllPhotos  How often each model names the swapped-in object, over 200 photos.
 
@@ -42,10 +43,11 @@ import captionbench_explainer as base  # noqa: E402,F401  (importing it runs the
 from captionbench.coco_words import class_mentions  # noqa: E402
 from captionbench_explainer import (ADOPTED, AQUA, BLIND, BLUE, BOXES, DETECTIONS, DIM, DONOR_IMAGE,  # noqa: E402
                                     HOOK_CAPTION, IMAGE, IMAGES, INK, INK_2, KEEP, LABELS, LEFT_OVER, MONO, OC_TOKENS,
-                                    ORANGE, OWN, SCORES, SURFACE, TOKENS, WORK, at, box_tag, cell_box, cider,
-                                    contrast, frame_box, joining_box, mesh, picture, signed, span, text)
+                                    ORANGE, OWN, SCORES, SURFACE, TOKENS, WORK, at, box_tag, cell_box,
+                                    frame_box, joining_box, mesh, picture, signed, span, text)
 
 FOOT = "Exploratory: 200 confirmation photos the team has seen."
+TEST_FOOT = "Sealed test: 1,000 photos that nobody looked at before the one run."
 SEEDS = (17, 29, 43)
 SWAP_IMAGE = "3235746553_a40416c00e.jpg"   # a brown dog running on a beach; one detector box, "dog"
 EAGLE = "3242088278_43eea5d17e.jpg"        # its probe N1 donor: top box "bird", a bald eagle (swap_plan rebuilt 2026-11-30)
@@ -53,6 +55,39 @@ assert DETECTIONS[SWAP_IMAGE]["labels"] == ["dog"] and DETECTIONS[EAGLE]["labels
 SWAP_BOX, EAGLE_BOX = DETECTIONS[SWAP_IMAGE]["boxes"][0], DETECTIONS[EAGLE]["boxes"][0]
 SWAP_ROWS, SWAP_COLS = span(SWAP_BOX[1], SWAP_BOX[3], 8), span(SWAP_BOX[0], SWAP_BOX[2], 8)
 SWAP_CELLS = (SWAP_ROWS[1] - SWAP_ROWS[0]) * (SWAP_COLS[1] - SWAP_COLS[0])
+
+# The sealed test run (docs/sealed-test.md): one run on the 1,000 test images, frozen in a75d915.
+TEST = json.loads((base.ROOT / "results" / "sealed-test" / "region-study-test.json").read_text(encoding="utf-8"))
+TEST_DETECTIONS = json.loads((base.ROOT / "outputs" / "sealed-test" / "cache" / "detections.json")
+                             .read_text(encoding="utf-8"))
+TEST_IDS = json.loads((base.ROOT / "configs" / "partition" / "test-ids.json").read_text(encoding="utf-8"))
+
+
+def test_cider(arm):
+    return TEST["table"][f"{arm}/greedy"]["cider_d"]["mean"]
+
+
+def test_contrast(name):
+    for row in TEST["contrasts"]:
+        if row["contrast"] == name and row["decode"] == "greedy" and row["metric"] == "cider_d":
+            return row["difference"], row["ci95"]
+    raise KeyError(name)
+
+
+def oc_tokens(boxes):
+    keep = base.oc_mask(boxes)
+    quarters = [[(r, c) for r in range(8) for c in range(8) if (r >= 4) == qr and (c >= 4) == qc]
+                for qr in (False, True) for qc in (False, True)]
+    return 1 + len(keep) + sum(1 for q in quarters if any(cell not in keep for cell in q))
+
+
+TEST_TOKENS = {"GR4": 5, "GR16": 17, "GR": 65,
+               "BG": sum(1 + len(TEST_DETECTIONS[i]["boxes"]) for i in TEST_IDS) / len(TEST_IDS),
+               "OC": sum(oc_tokens(TEST_DETECTIONS[i]["boxes"]) for i in TEST_IDS) / len(TEST_IDS)}
+assert len(TEST_IDS) == 1000 and f"{TEST_TOKENS['BG']:.1f}" == "7.1" and f"{TEST_TOKENS['OC']:.1f}" == "44.5"
+assert [f"{test_cider(a):.3f}" for a in ("GR4", "GR16", "GR", "BG", "OC", "G")] == \
+    ["0.549", "0.604", "0.641", "0.594", "0.634", "0.636"]
+assert [signed(v) for v in (test_contrast("OC - GR")[0], *test_contrast("OC - GR")[1])] == ["−0.008", "−0.024", "+0.009"]
 
 
 def run_caption(arm, seed, image_id, probe=None):
@@ -73,6 +108,7 @@ READ_CAPTION = run_caption("g", 29, SWAP_IMAGE)
 GRID_BEFORE, GRID_AFTER = run_caption("g", 43, SWAP_IMAGE), run_caption("g", 43, SWAP_IMAGE, "swap1")
 BOX_BEFORE, BOX_AFTER = run_caption("bg", 43, SWAP_IMAGE), run_caption("bg", 43, SWAP_IMAGE, "swap1")
 SAYS_BIRD = {arm: sum(says(run_caption(arm, s, SWAP_IMAGE, "swap1"), "bird") for s in SEEDS) for arm in ("g", "bg")}
+TOKENS_BG_TEXT = f"{TEST_TOKENS['BG']:.1f}"
 assert says(READ_CAPTION, "dog") and says(GRID_BEFORE, "dog") and says(BOX_BEFORE, "dog")
 assert says(GRID_AFTER, "bird") and not says(BOX_AFTER, "bird") and says(BOX_AFTER, "dog")
 assert SAYS_BIRD == {"g": 3, "bg": 1} and SWAP_CELLS == 40
@@ -280,6 +316,7 @@ class Clip2WrongPhoto(Clip, Scene):
         self.wait(2.0)
         verdict = text(f"The {BLIND['clipscore']:.0%} is a high floor, not a blind grader.", 34, INK).move_to([0, -2.45, 0])
         self.play(FadeIn(verdict), run_time=0.6)
+        self.foot(FOOT, 20)
         self.close(4.0)
 
 
@@ -320,7 +357,7 @@ class Clip3TwoWays(Clip, Scene):
                           for i in range(len(BOXES)) if i != 1])
         count = VGroup(text(f"{1 + len(BOXES)} pieces here", 44, ORANGE, BOLD),
                        text(f"the whole photo + {len(BOXES)} boxes", 26, INK_2),
-                       text(f"{TOKENS['BG']:.1f} on an average photo", 24, INK_2))
+                       text(f"{TOKENS_BG_TEXT} on an average photo", 24, INK_2))
         count.arrange(DOWN, aligned_edge=LEFT, buff=0.1).next_to(box_side, DOWN, buff=0.3, aligned_edge=LEFT)
         self.play(FadeIn(others), FadeIn(count, shift=LEFT * 0.1), run_time=0.7)
         self.wait(1.0)
@@ -343,7 +380,7 @@ class Clip4FewerPieces(Clip, Scene):
         note.next_to(Group(*[c[0] for c in cards]), DOWN, buff=0.12)
 
         lo, hi = math.log10(4), math.log10(80)
-        y_lo, y_hi = 0.58, 0.70
+        y_lo, y_hi = 0.51, 0.66
         left_x, right_x, bottom_y, top_y = -5.6, 5.6, -3.0, -0.75
 
         def place(tokens, score):
@@ -360,9 +397,9 @@ class Clip4FewerPieces(Clip, Scene):
         for i, ((arm, n, name), (pic, title)) in enumerate(zip(tiles, cards)):
             if i:
                 self.play(FadeIn(pic), FadeIn(title), run_time=0.6)
-            score = cider(arm)[0]
-            dot = Dot(place(TOKENS[arm], score), radius=0.11, color=BLUE)
-            tag = VGroup(text(f"{score:.3f}", 26, INK, BOLD, font=MONO), text(f"{TOKENS[arm]} pieces", 20, INK_2))
+            score = test_cider(arm)
+            dot = Dot(place(TEST_TOKENS[arm], score), radius=0.11, color=BLUE)
+            tag = VGroup(text(f"{score:.3f}", 26, INK, BOLD, font=MONO), text(f"{TEST_TOKENS[arm]} pieces", 20, INK_2))
             tag.arrange(RIGHT, buff=0.15, aligned_edge=DOWN)
             if arm == "GR":
                 tag.next_to(dot, UP + LEFT, buff=0.08)
@@ -375,10 +412,10 @@ class Clip4FewerPieces(Clip, Scene):
             dots.append(dot)
             self.wait(0.8)
         self.wait(1.0)
-        bg = cider("BG")[0]
+        bg = test_cider("BG")
         diamond = Square(0.24, fill_color=ORANGE, fill_opacity=1, stroke_width=0).rotate(math.pi / 4)
-        diamond.move_to(place(TOKENS["BG"], bg))
-        bg_tag = text(f"box model {bg:.3f}  ({TOKENS['BG']:.1f} pieces)", 24, INK, BOLD).next_to(diamond, UP, buff=0.12)
+        diamond.move_to(place(TEST_TOKENS["BG"], bg))
+        bg_tag = text(f"box model {bg:.3f}  ({TEST_TOKENS['BG']:.1f} pieces)", 24, INK, BOLD).next_to(diamond, UP, buff=0.12)
         self.play(FadeIn(diamond, shift=DOWN * 0.5), FadeIn(bg_tag), run_time=0.9)
         self.wait(1.6)
         verdict = VGroup(text("Fewer pieces → lower score.", 40, INK, BOLD),
@@ -386,7 +423,7 @@ class Clip4FewerPieces(Clip, Scene):
         verdict.arrange(DOWN, buff=0.2).move_to([0, 1.6, 0])
         self.play(*[FadeOut(m) for card in cards for m in card], FadeOut(note), run_time=0.6)
         self.play(FadeIn(verdict, shift=UP * 0.1), run_time=0.6)
-        self.foot(FOOT, 20)
+        self.foot(TEST_FOOT, 20)
         self.close(4.0)
 
 
@@ -420,11 +457,11 @@ class Clip5Hybrid(Clip, Scene):
         self.play(FadeIn(side, shift=LEFT * 0.1), run_time=0.6)
         self.wait(1.8)
 
-        oc, gr = cider("OC")[0], cider("GR")[0]
-        diff, (low, high) = contrast("OC - GR")
+        oc, gr = test_cider("OC"), test_cider("GR")
+        diff, (low, high) = test_contrast("OC - GR")
         result = VGroup(text("caption score (CIDEr-D)", 24, INK_2),
-                        text(f"hybrid     {oc:.3f}   {TOKENS['OC']:.0f} pieces on average", 28, AQUA, BOLD),
-                        text(f"64 cells   {gr:.3f}   {TOKENS['GR']} pieces", 28, BLUE, BOLD),
+                        text(f"hybrid     {oc:.3f}   {TEST_TOKENS['OC']:.1f} pieces on average", 26, AQUA, BOLD),
+                        text(f"64 cells   {gr:.3f}   {TEST_TOKENS['GR']} pieces", 26, BLUE, BOLD),
                         text(f"difference {signed(diff)}, 95% interval [{signed(low)}, {signed(high)}]", 22, INK_2))
         result.arrange(DOWN, aligned_edge=LEFT, buff=0.14).next_to(side, DOWN, buff=0.55, aligned_edge=LEFT)
         if result.get_right()[0] > 6.9:
@@ -434,7 +471,7 @@ class Clip5Hybrid(Clip, Scene):
         verdict = text("A third fewer pieces, the same score.", 30, INK, BOLD)
         verdict.next_to(result, DOWN, buff=0.35, aligned_edge=LEFT)
         self.play(FadeIn(verdict), run_time=0.5)
-        self.foot(FOOT, 20)
+        self.foot(TEST_FOOT, 20)
         self.close(4.0)
 
 

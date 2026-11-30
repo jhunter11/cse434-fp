@@ -21,8 +21,8 @@ Do not use the class cut. It shows a child in its object-swap scene. It also dra
 | `Clip1Captioner` | 19 s | How the caption model reads a photo: 16 x 16 patches, 64 pieces, then one word at a time. The training goal is to guess the next word of the human captions. |
 | `Clip2WrongPhoto` | 20 s | A caption moves to the wrong photo. CLIPScore keeps 61% of its score and CIDEr-D keeps 8%. CLIPScore still rates the right photo higher in 97% of pairs. |
 | `Clip3TwoWays` | 17 s | The grid model gets 64 equal pieces. The box model gets the whole photo plus one piece for each detected box, 5 pieces here. |
-| `Clip4FewerPieces` | 16 s | With 4, 16, and 64 tiles, fewer pieces give a lower CIDEr-D. The box model, at 7.4 pieces on average, scores between 4 and 16 tiles. |
-| `Clip5Hybrid` | 15 s | The hybrid keeps the cells under the boxes and averages the rest. It uses a third fewer pieces than 64 cells and gets the same score. |
+| `Clip4FewerPieces` | 16 s | On the 1,000 sealed test photos, fewer tiles give a lower CIDEr-D. The box model, at 7.1 pieces on average, scores between 4 and 16 tiles. |
+| `Clip5Hybrid` | 15 s | The hybrid keeps the cells under the boxes and averages the rest. On the sealed test photos it uses a third fewer pieces than 64 cells and gets the same score. |
 | `Clip6SwapOnePhoto` | 26 s | Probe N1 on one photo: the features of an eagle replace the features of a dog. The caption of the grid model names a bird. The caption of the box model still names a dog. |
 | `Clip7SwapAllPhotos` | 15 s | Over 200 photos, grid models name the swapped-in object in 63% to 65% of captions. Box models do so in 39% to 40%. A box-design model with 64 cells reaches 63%, and one with 4 tiles reaches 39%. |
 
@@ -34,7 +34,7 @@ Do not use the class cut. It shows a child in its object-swap scene. It also dra
 
 ### What the clips claim and what they do not
 
-- Every number comes from the 200 confirmation photos, which the team saw. The clips say so on screen.
+- Clips 4 and 5 show the sealed test: 1,000 photos and one run (`docs/sealed-test.md`). Clips 2, 6, and 7 show the 200 confirmation photos, which the team saw. Each of these clips says which on screen.
 - The clips do not say why box models follow a swap less often. Clip 7 shows the control result: a box-design model with 4 tiles behaves like the box models. The report rules out the whole-view token as the cause.
 - Clip 7 states the caveat from the report: the swap changes more pieces in grid models than in box models.
 - Mosaics and pasted crops draw features as pixels. Each clip that uses one says so on screen.
@@ -50,7 +50,7 @@ manim -r 1920,1080 --frame_rate 30 docs/video/captionbench_explainer.py CaptionB
 
 ## Where the numbers come from
 
-The scenes read every result from `results/metric-panel/` and `results/region-study/`. They read every caption from its run file in `outputs/region-study/`.
+The scenes read every result from `results/metric-panel/`, `results/region-study/`, and `results/sealed-test/`. They read every caption from its run file in `outputs/region-study/`.
 Asserts compare each result with the rounded value in `docs/paper/report.md`. A changed result file stops the render.
-The token averages (BG 7.39 and OC 43.0) come from `docs/region-study.md`, as in `scripts/make_final_figures.py`.
+The class cut takes its token averages (BG 7.39 and OC 43.0) from `docs/region-study.md`. The clips compute the test averages (BG 7.1 and OC 44.5) from `outputs/sealed-test/cache/detections.json` with the same rule.
 The kept-cell rule in the scenes copies `object_cell_mask` in `src/captionbench/custom/region_data.py`. Both give 22 cells for the man-and-dog photo.

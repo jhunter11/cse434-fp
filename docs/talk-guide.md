@@ -21,7 +21,7 @@ The slide clips are in `outputs/video/clips/` on the local machine (see `docs/vi
 | Loss | What training makes smaller. Here: the cross-entropy of the next word against the human captions. We did not change the loss. |
 | Grader (metric) | A score that judges a finished caption. CIDEr-D compares its words with five human captions. CLIPScore compares the caption with the photo itself. |
 | Model (arm) | One decoder design. We trained 11 designs, each 3 times with different random seeds. |
-| Confirmation photos | 200 photos that no model trained on. Every number in the clips comes from them. The team saw them while it chose what to test, so we call the results exploratory. |
+| Confirmation photos | 200 photos that no model trained on. Clips 2, 6, and 7 use them. The team saw them while it chose what to test, so we call the results exploratory. |
 | Sealed test | 1,000 photos that nobody looked at, scored once at the end. |
 
 ## Running order
@@ -75,14 +75,17 @@ Show the three-test table from the report.
 
 ### 4:00, Clip 4: fewer pieces, lower score (speaker 2)
 
-- "The box models wrote worse captions. CIDEr-D was 0.639 for the box model and 0.719 for the grid model. The difference is −0.080, and its 95% interval runs from −0.130 to −0.032."
+- "The box models wrote worse captions. On 1,000 sealed test photos, CIDEr-D was 0.594 for the box model and 0.636 for the grid model. The difference is −0.042, and its 95% interval runs from −0.062 to −0.021."
+- "On the 200 photos that we explored first, the gap looked twice as large: −0.080. The direction held. The size shrank."
 - "To find out why, we built control models with the box model's design but uniform tiles: 4, 16, and 64. Fewer tiles gave lower scores."
-- "The box model, with 7.4 pieces on average, lands between 4 and 16 tiles. Boxes did not fail because they are boxes. They failed because they are few."
+- "On the sealed photos: 4 tiles 0.549, 16 tiles 0.604, 64 cells 0.641. The box model, with 7.1 pieces on average, scores 0.594, between 4 and 16 tiles."
+- "Boxes did not fail because they are boxes. They failed because they are few. With the same few pieces, detected boxes even beat 4 uniform tiles."
 
 ### 5:00, Clip 5: the hybrid (speaker 2)
 
 - "If the count matters, can we spend pieces better? The hybrid keeps the fine cells under the boxes and averages the background into at most 4 pieces."
-- "It uses a third fewer pieces than 64 cells and gets the same score: difference −0.002, interval −0.043 to +0.035. It saves pieces. It does not improve captions."
+- "On the sealed photos it uses 44.5 pieces against 65 and gets the same score: difference −0.008, interval −0.024 to +0.009."
+- "Before the test, we wrote down a rule: the hybrid may lose at most 0.04. It passed. It saves pieces. It does not improve captions."
 
 ### 5:30, Clips 6 and 7: the swap test (speaker 3)
 
@@ -90,11 +93,14 @@ Show the three-test table from the report.
 - "The grid model now writes 'a bird is standing on the beach'. The box model still writes about a dog."
 - "Over 200 photos, grid models named the new object in 63% to 65% of captions, and box models in 39% to 40%."
 - "Again it is the count. The box design with 64 cells reached 63%. With 4 tiles it fell to 39%."
-- "One caveat: in a grid model, the swap changes more pieces."
+- "Two caveats. In a grid model, the swap changes more pieces. And these swap numbers come from the 200 photos that we explored, not from the sealed test."
 
 ### 6:45, the sealed test (speaker 3)
 
-The section "Sealed test results" below holds the numbers. Say which findings held on the 1,000 new photos and which did not.
+- "Before the talk, we ran every trained model once on 1,000 photos that nobody had looked at. We wrote the rules for judging the result before the run."
+- "The main findings held: boxes caption worse than a grid, fewer pieces caption worse, and the hybrid matches 64 cells."
+- "Two smaller findings reversed. A geometry bonus for the grid, under beam search, disappeared. A cost that we blamed on the box-style design disappeared too."
+- "Most effects are smaller on the new photos. That is normal when you choose what to report from the photos that you explored."
 
 ### 7:15, takeaways and limits (speaker 1)
 
@@ -111,7 +117,9 @@ The section "Sealed test results" below holds the numbers. Say which findings he
 
 **"Why did boxes do worse? Would smaller boxes help?"** Each box becomes one piece, so the decoder gets about 7 pieces instead of 64. Detail inside a box is averaged away, and the background has only the whole-photo piece. The tile controls show that the piece count explains most of the gap. More or smaller boxes per photo might help. We did not test that.
 
-**"Does it generalize to new photos?"** The scores come from 200 photos that no model trained on, so they do measure new photos from the same dataset. We call them exploratory because the team saw those photos while it chose what to test. The sealed test on 1,000 untouched photos checks this. We did not test other datasets or other encoders.
+**"Does it generalize to new photos?"** Within Flickr8k, yes for the main findings. We explored on 200 photos that no model trained on. Then we ran every model once on 1,000 sealed photos, with the judging rules written first. The box gap, the piece-count effect, and the hybrid result held there. We did not test other datasets or other encoders.
+
+**"Why are the effects smaller on the test photos?"** We picked what to study and report while we looked at the 200 exploration photos. Effects chosen that way tend to look larger than they are. The 1,000 sealed photos also give intervals about 2.3 times narrower, so they measure the size better. Every model scores lower on the test photos, and the order of the models stays almost the same.
 
 **"What is the 95% interval?"** We resample the photos 2,000 times and recompute the difference each time. The interval holds the middle 95% of those differences. An interval that does not cross zero means the difference is reliable at that level for these photos.
 
@@ -125,8 +133,28 @@ The section "Sealed test results" below holds the numbers. Say which findings he
 - Do not say that a combined loss or reward fixes the graders. We did not test it.
 - Do not say that boxes are worse in general. We tested one encoder, one detector, and one dataset.
 - Do not say why box models follow a swap less often. The controls point to the piece count. The report rules out the whole-photo piece as the cause.
-- Do not call the confirmation numbers final. Say which ones the sealed test confirmed.
+- Quote the sealed test numbers for the region study. The grader panel, the fusion, and the swap test have no sealed result yet, so call them exploratory.
+- Do not claim the grid geometry bonus or the cost of the box-style design. Both reversed on the sealed photos.
 
 ## Sealed test results
 
-Pending. The run was approved on 2026-11-30 and is in progress. This section gets the results when it finishes.
+The run happened one time on November 30, 2026, on the 1,000 test photos. The protocol froze first, in commit a75d915. The results are in commit 36f30cc. Details: `docs/sealed-test.md` and `results/sealed-test/`.
+
+CIDEr-D, greedy decoding. Each value is a difference with its 95% interval.
+
+| Contrast | Sealed test, 1,000 photos | Exploration, 200 photos | Label |
+|---|---|---|---|
+| Boxes minus grid (BG − G) | −0.042 [−0.062, −0.021] | −0.080 [−0.130, −0.032] | Held |
+| Boxes minus cells, no geometry (BC − C) | −0.056 [−0.075, −0.036] | −0.084 [−0.127, −0.041] | Held |
+| 4 tiles minus 64 cells (GR4 − GR) | −0.092 [−0.115, −0.070] | −0.077 [−0.130, −0.027] | Held |
+| 16 tiles minus 64 cells (GR16 − GR) | −0.037 [−0.053, −0.020] | −0.036 [−0.082, +0.005] | New effect |
+| 4 tiles minus boxes (GR4 − BG) | −0.045 [−0.064, −0.025] | −0.032 [−0.079, +0.015] | New effect |
+| Hybrid minus 64 cells (OC − GR) | −0.008 [−0.024, +0.009] | −0.002 [−0.043, +0.035] | Still no effect |
+| Box-style design minus grid (GR − G) | +0.005 [−0.010, +0.020] | −0.035 [−0.069, −0.002] | Reversed |
+
+- **Held.** Box models caption worse than grid models, with both decodes. Fewer pieces cost more.
+- **New, small.** 16 tiles also cost. Boxes beat 4 tiles. The relation block (C − P, −0.018) and the per-box class loss (BGK − BG, −0.019) cost a little.
+- **Reversed.** The grid geometry gain under beam search (G − C, +0.039 before, −0.006 now) and the cost of the box-style design (GR − G).
+- **Hybrid rule.** The lower end of the interval, −0.024, is above −0.04, so the hybrid claim holds.
+- **Graders.** A wrong-photo caption keeps 60% of its CLIPScore on the test photos, against 61% before. CIDEr-D keeps 8% on both.
+- **Limits.** The run judged 120 intervals with no correction, so a few new effects can be chance. Nine of the ten new CIDEr-D effects are below 0.05. The swap test, the grader panel, and the fusion did not run on the sealed photos.
