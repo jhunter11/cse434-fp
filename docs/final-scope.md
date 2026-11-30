@@ -18,9 +18,9 @@ Does a decoder that relates detected objects, instead of grid cells, change that
 | 2 | Region study: six matched arms (P, C, G, BC, BG, BGK), three seeds, six contrasts fixed in advance | `docs/region-study.md`, `results/region-study/` | Done November 30. Boxes score below grid cells. Box geometry gives no reliable gain |
 | 3 | Probes of the trained arms: object swap (N1), geometry permutation (N2), unsupported object words (N3) | `scripts/region_probes.py`, `scripts/hallucination_proxy.py` | Done November 30. Exploratory |
 | 4 | What is new and what is a copy | `docs/audit-plan.md`, sections 1 and 4a | First literature pass done |
-| 5 | Why boxes score lower: two simple reasons ruled out | `scripts/region_posthoc.py`, `results/region-study/posthoc.json` | Done November 30. Post hoc |
-| 6 | Control arms GR and GB: grid cells through the region model, and grid cells plus boxes | `docs/region-study.md`, "Control arms" | Designed and committed before training (commit `8112ca1`) |
-| 7 | Metric panel: which of seven metrics prefer the own image, and which prefer the caption before an object swap | `scripts/metric_panel.py`, `src/captionbench/semantic.py` | Running November 30. Own-image and swap preference are changed-target copies of PASCAL-50S HI and FOIL accuracy (`docs/audit-plan.md`, section 4b) |
+| 5 | Why boxes score lower: two simple reasons ruled out | `scripts/region_posthoc.py`, `results/region-study/posthoc.json` | Done November 30. Post hoc. Claim 6 gives the answer |
+| 6 | Control arms: GR (grid cells through the region model), GB (cells plus boxes), GR4 and GR16 (4 or 16 uniform tiles) | `docs/region-study.md`, "Control arms" and "Tile-count controls" | Done November 30. Each design was committed before its training (`8112ca1`, `ce28c20`). Cells added to boxes recover the deficit (GB - BG CIDEr-D +0.074 [+0.029, +0.118]). Scores rise with the tile count, and the box arm scores between 4 and 16 tiles. So the deficit is mostly a token-count effect |
+| 7 | Metric panel: which of seven metrics prefer the own image, the caption before an object swap, and a sentence before a role swap | `docs/metric-study.md`, `results/metric-panel/` | Done November 30. No metric wins all three tests. The tests are changed-target copies of PASCAL-50S HI, FOIL, and ARO (`docs/audit-plan.md`, section 4b) |
 
 Every number comes from the 200 confirmation images. The team has seen those images, so every result is exploratory.
 Released BLIP base and large are reference rows, not competitors.
@@ -28,7 +28,7 @@ Released BLIP base and large are reference rows, not competitors.
 ## Out of scope
 
 - LLM or VLM judges. The metric panel covers the n-gram, embedding, and NLI families. A judge adds cost and prompt choices without a new family.
-- More arms, encoders, decoders, or tuning. We keep the six-arm recipe.
+- More arms beyond the four control arms, and other encoders, decoders, or tuning. Every arm uses the one fixed recipe.
 - Changes to training length or early stopping. The best epoch was 5 to 7 of 30 in every run. We report this as a cost, not a result.
 
 ## After the presentation, only if the report needs it

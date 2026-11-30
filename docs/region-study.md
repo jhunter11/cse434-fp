@@ -163,6 +163,10 @@ Files: `results/region-study/region-study.md` (scores and contrasts), `probes.md
 | BC | 0.637 ± 0.006 | 0.415 ± 0.013 | 0.712 ± 0.008 | 0.243 ± 0.005 |
 | BG | 0.639 ± 0.036 | 0.417 ± 0.011 | 0.719 ± 0.007 | 0.250 ± 0.016 |
 | BGK | 0.648 ± 0.015 | 0.412 ± 0.002 | 0.713 ± 0.006 | 0.243 ± 0.004 |
+| GR (control) | 0.684 ± 0.030 | 0.427 ± 0.003 | 0.731 ± 0.005 | 0.261 ± 0.009 |
+| GB (control) | 0.712 ± 0.017 | 0.436 ± 0.003 | 0.731 ± 0.006 | 0.275 ± 0.008 |
+| GR4 (control) | 0.607 ± 0.023 | 0.412 ± 0.008 | 0.711 ± 0.010 | 0.233 ± 0.019 |
+| GR16 (control) | 0.649 ± 0.013 | 0.418 ± 0.004 | 0.722 ± 0.004 | 0.246 ± 0.008 |
 | BLIP base (released) | 0.551 | 0.358 | 0.720 | 0.229 |
 | BLIP large (released) | 0.703 | 0.467 | 0.756 | 0.205 |
 
@@ -189,6 +193,8 @@ Wording under the claim rules: "On the exploratory confirmation sample, under th
 |---|---|---|---|
 | Grid arms (P, C, G) | 0.07 | 0.40 to 0.42 | 0.59 to 0.60 |
 | Box arms (BC, BG, BGK) | 0.08 | 0.42 to 0.44 | 0.61 to 0.62 |
+| Cell arms (GR, GB) | 0.07 | 0.41 | 0.60 to 0.61 |
+| Tile arms (GR16, GR4) | 0.08, 0.09 | 0.43, 0.45 | 0.61, 0.62 |
 | BLIP base, BLIP large | 0.07 to 0.08 | 0.41 to 0.42 | 0.60 to 0.65 |
 
 The blind share is the score on other images divided by the score on the own image. CLIPScore keeps about 60% of its value on the wrong image. CIDEr-D keeps about 7%. The order is the same for every system.
@@ -198,7 +204,7 @@ The blind share depends on the zero point of each metric, so this order does not
 
 - **N1, object swap (primary variant, top box).** Grid arms dropped the target word in 57% to 59% of captions and adopted the donor word in 63% to 65%. Box arms dropped it in 34% to 37% and adopted the donor word in 39% to 40%. Box minus grid: dropped -0.229 [-0.291, -0.173], adopted -0.252 [-0.310, -0.200]. This is the opposite of the prediction. The two limits in the N1 description apply: the box arms keep the whole-view region, and one grid box covers 22.5 of 64 cells on average.
 - **N2, geometry permutation (scope "relation").** Wrong boxes in the geometry term changed 18% of BG captions and 23% of BGK captions. Wrong cells changed 7% of G captions. No metric changed reliably for any arm. The controls (C, BC) did not change at all. So the trained models use box geometry, but the four metrics do not register that use.
-- **N3, unsupported objects.** Region arms named an unsupported object in 4% to 7% of captions. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 14 caption sets, the captions with an unsupported object had a smaller CIDEr-D grounding gap.
+- **N3, unsupported objects.** The six study arms and GR and GB named an unsupported object in 4% to 7% of captions. The tile arms GR4 and GR16 gave 6.8% to 8.5%. The human references give 2%, BLIP base 6%, and BLIP large 17%. In all 22 caption sets (62 caption files), the captions with an unsupported object had a smaller CIDEr-D grounding gap.
 - **Per-box classes (BGK).** The head agreed with the detector on 78.6% of 1,278 confirmation boxes. Always predicting "person" gives 51.6%. The per-box loss did not change caption scores.
 
 ### Post hoc check (written after the results)
@@ -208,17 +214,67 @@ We checked two simple reasons for the box deficit. Neither holds:
 - The deficit appears for images with 0 to 2, 3 to 6, and 7 to 16 boxes.
 - Box and grid arms name the scene words of the references (grass, water, snow, street) equally often, at 0.50 to 0.52.
 
-The cause is open. Two candidates remain untested. A box token is a mean of four RoIAlign bins, which is coarser than 64 grid cells. The box arms also had a higher token loss on the selection images (2.72 against 2.67).
+After this check, two candidates remained. A box arm sees fewer and coarser tokens than 64 grid cells. The box arms also had a higher token loss on the selection images (2.72 against 2.67). The control arms below test the first candidate.
+
+### Control arms GR and GB
+
+The design and predictions are in "Control arms" above. They were committed before training (commit `8112ca1`).
+
+| Contrast | Prediction | Result | Prediction held |
+|---|---|---|---|
+| GB - BG | GB scores higher, by about the size of the box deficit | GB scores higher on all four metrics under greedy decoding, and all three seeds agree. CIDEr-D +0.074 [+0.029, +0.118]. The box deficit (BG - G) was -0.080 | Yes |
+| GB - GR | No reliable change | No reliable change under greedy decoding. One beam interval just excludes zero: CLIPScore +0.0054 [+0.0002, +0.0108] | Yes |
+| GR - G | No reliable change | GR scores a little lower. Greedy CIDEr-D -0.035 [-0.069, -0.002], but one seed gives -0.110 and the other two give +0.008 and -0.002. Beam METEOR -0.011 [-0.022, -0.002] and beam CLIPScore -0.007 [-0.012, -0.002] | Partly. 3 of 8 intervals exclude zero, all of them negative |
+
+The token loss on the selection images agrees. GR gives 2.676 to 2.681 and GB gives 2.678 to 2.687. The grid arms give 2.664 to 2.687, and the box arms give 2.720 to 2.737.
+
+The control contrasts add 24 intervals, so about one of them can exclude zero by chance. What this shows:
+
+- The box deficit comes mostly from the loss of the 64 grid cells. Grid cells added back to the boxes recover nearly all of it.
+- Detected boxes add no measurable gain on top of the grid cells.
+- The region model with cell boxes costs a little against the grid model (GR - G). The cost is at most 0.035 in CIDEr-D, less than half of the box deficit, and one seed gives most of it.
+
+Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, grid cells added to the detected boxes raised CIDEr-D (GB - BG: +0.074, 95% CI [+0.029, +0.118]). Detected boxes added to the grid cells produced no reliable change. This result does not establish anything about human-rated grounding."
+
+### Tile-count controls GR4 and GR16
+
+The design and predictions are in "Tile-count controls" above. They were committed before training (commit `ce28c20`).
+
+| Contrast | Prediction | Result | Prediction held |
+|---|---|---|---|
+| GR4 - GR | GR4 scores lower | GR4 scores lower on all four metrics under both decoders, and all three seeds agree. Greedy CIDEr-D -0.077 [-0.130, -0.027] | Yes |
+| GR4 - BG | No reliable change | Greedy: no reliable change in CIDEr-D, METEOR, or BLEU, and CLIPScore -0.008 [-0.015, -0.001]. Beam: GR4 scores lower on all four metrics, CIDEr-D -0.058 [-0.102, -0.017] | Under greedy decoding, mostly. Under beam search, no: the boxes beat 4 tiles |
+| GR16 - GR | No reliable change | GR16 scores lower. Greedy: CLIPScore -0.009 [-0.015, -0.003], and the other three intervals contain zero. Beam: CIDEr-D -0.048 [-0.090, -0.010], and the METEOR and BLEU intervals also exclude zero. Every seed gives a lower CIDEr-D | No. 16 tiles also cost |
+
+The scores rise with the number of tiles, and the token loss falls in the same order:
+
+| Arm | Visual tokens | CIDEr-D, greedy | CIDEr-D, beam | Token loss on the selection images |
+|---|---|---|---|---|
+| GR4 | whole view + 4 tiles | 0.607 | 0.623 | 2.738 to 2.744 |
+| BG | whole view + detected boxes (median 4, mean 6.2, at most 16) | 0.639 | 0.681 | 2.720 to 2.730 |
+| GR16 | whole view + 16 tiles | 0.649 | 0.685 | 2.706 to 2.716 |
+| GR | whole view + 64 cells | 0.684 | 0.733 | 2.676 to 2.681 |
+
+The tile contrasts add 24 intervals. The study now reports 96 intervals in all. What this shows:
+
+- Under the fixed recipe, the caption scores rise with the number of visual tokens: 4 tiles, then 16, then 64.
+- The box arm BG scores between 4 and 16 tiles, close to 16 tiles. This comparison was not planned, so it has no interval.
+- So the box deficit is mostly an effect of the token count. Detected boxes are not worse than fixed tiles of a similar count. Under beam search, they beat 4 tiles.
+- Fewer tokens also give a larger blind share on every metric (see "Grounding gap") and more unsupported object words (see N3).
+
+Wording under the claim rules: "On the exploratory confirmation sample, under the declared encoder, detector, budget, and scorer, captions scored higher with more grid tiles (GR4 - GR CIDEr-D: -0.077, 95% CI [-0.130, -0.027]). The box arm scored between the 4-tile and 16-tile arms. This result does not establish anything about human-rated grounding."
 
 ### Cost
 
-The 18 runs took 31.2 minutes on one RTX 5070 with three processes at once. Every run selected epoch 5, 6, or 7 of 30.
+The 18 runs of the six study arms took 31.2 minutes on one RTX 5070 with three processes at once. The six GR and GB runs took 17.0 minutes with two processes. The six GR4 and GR16 runs took 9.3 minutes with three processes. Every run selected epoch 5, 6, or 7 of 30.
 
 ## Claim limits
 
 - Automatic metrics do not measure binding accuracy. A binding claim needs the human-checked probe set from the Part 1 review, which does not exist yet.
 - Frozen DINOv2 and the COCO detector carry outside pretraining. Their overlap with Flickr8k images is unknown. COCO and Flickr8k both come from Flickr.
 - Per-box accuracy is agreement with the detector, not correctness against people.
+- The probes N1 and N2 ran on the six study arms only. The control arms have scores, grounding gaps, and N3 counts, but no N1 or N2 results.
+- The control arms test the token count with uniform tiles. They do not test boxes of other sizes or other detectors.
 - Local runs use one RTX 5070 with PyTorch `2.12.0.dev20260407+cu128` and NLTK 3.10.4. The November 13 cloud runs used other versions.
   Do not mix these runs with the cloud scores in one controlled comparison.
 

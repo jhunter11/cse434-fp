@@ -92,7 +92,7 @@ Read the [research review](docs/research.md) for prior methods, primary sources,
 | Grounding gap | `scripts/grounding_gap.py` scores each caption on its own image and on other images. `scripts/donor_rules.py` selects the nearest and the farthest other image |
 | Human study | Blinded rating forms and separate accuracy/detail correlations |
 | Demo | Local image upload, model selection, caption output, and saved comparison gallery |
-| Region study | Detected object boxes, ORT box relations, and per-box classes on frozen DINOv2 features. Design and results: [docs/region-study.md](docs/region-study.md) |
+| Region study | Detected object boxes, ORT box relations, and per-box classes on frozen DINOv2 features, with control arms that locate the box deficit. Design and results: [docs/region-study.md](docs/region-study.md) |
 | Metric study | Which of seven caption metrics register the own image, an object swap, and a role swap: [docs/metric-study.md](docs/metric-study.md) |
 | Final scope | What the final presentation and report claim, and what stays out: [docs/final-scope.md](docs/final-scope.md) |
 | Planned extensions | BERTScore, BLIP-2 scores, the sealed test run, and the human rating study |

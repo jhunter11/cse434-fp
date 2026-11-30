@@ -36,6 +36,30 @@
   "confirm-region-g-s17.jsonl",
   "confirm-region-g-s29.jsonl",
   "confirm-region-g-s43.jsonl",
+  "confirm-region-gb-beam-s17.jsonl",
+  "confirm-region-gb-beam-s29.jsonl",
+  "confirm-region-gb-beam-s43.jsonl",
+  "confirm-region-gb-s17.jsonl",
+  "confirm-region-gb-s29.jsonl",
+  "confirm-region-gb-s43.jsonl",
+  "confirm-region-gr-beam-s17.jsonl",
+  "confirm-region-gr-beam-s29.jsonl",
+  "confirm-region-gr-beam-s43.jsonl",
+  "confirm-region-gr-s17.jsonl",
+  "confirm-region-gr-s29.jsonl",
+  "confirm-region-gr-s43.jsonl",
+  "confirm-region-gr16-beam-s17.jsonl",
+  "confirm-region-gr16-beam-s29.jsonl",
+  "confirm-region-gr16-beam-s43.jsonl",
+  "confirm-region-gr16-s17.jsonl",
+  "confirm-region-gr16-s29.jsonl",
+  "confirm-region-gr16-s43.jsonl",
+  "confirm-region-gr4-beam-s17.jsonl",
+  "confirm-region-gr4-beam-s29.jsonl",
+  "confirm-region-gr4-beam-s43.jsonl",
+  "confirm-region-gr4-s17.jsonl",
+  "confirm-region-gr4-s29.jsonl",
+  "confirm-region-gr4-s43.jsonl",
   "confirm-region-p-beam-s17.jsonl",
   "confirm-region-p-beam-s29.jsonl",
   "confirm-region-p-beam-s43.jsonl",
@@ -139,11 +163,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.25059101078659296,
-    "without_unsupported": 0.25349605241988565,
+    "with_unsupported": 0.25059099216014147,
+    "without_unsupported": 0.2534960444937361,
     "difference_ci95": [
-     -0.03940321858443899,
-     0.035968169986092036
+     -0.039403239727443,
+     0.03596811392839919
     ],
     "images_with_unsupported": 12,
     "spearman_rate_vs_gap": {
@@ -3407,6 +3431,2543 @@
     }
    }
   },
+  "region-gb-beam-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.275,
+   "against_detector_and_references": {
+    "chair_i": 0.03529411764705882,
+    "chair_s": 0.045
+   },
+   "against_references_only": {
+    "chair_i": 0.07450980392156863,
+    "chair_s": 0.095
+   },
+   "against_detector_only": {
+    "chair_i": 0.07450980392156863,
+    "chair_s": 0.095
+   },
+   "agreed_recall": 0.8942470389170897,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "frisbee"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "3005872315_e6771763bd.jpg",
+     "classes": [
+      "frisbee"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3094568845_d0b56c5651.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3425756814_13909354d4.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3514278386_de2343577e.jpg",
+     "classes": [
+      "baseball bat"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.15979075928529105,
+    "without_unsupported": 0.29893679813486745,
+    "difference_ci95": [
+     -0.2114292080489753,
+     -0.06546544025957135
+    ],
+    "images_with_unsupported": 9,
+    "spearman_rate_vs_gap": {
+     "rho": -0.21275960527110893,
+     "p_value": 0.0024886095274999223,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.26280599000896715,
+    "without_unsupported": 0.7072861488701724,
+    "difference_ci95": [
+     -0.6293448666367619,
+     -0.25762355293001377
+    ],
+    "images_with_unsupported": 9,
+    "spearman_rate_vs_gap": {
+     "rho": -0.16718198516984187,
+     "p_value": 0.017973285592027738,
+     "n": 200
+    }
+   }
+  },
+  "region-gb-beam-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.3,
+   "against_detector_and_references": {
+    "chair_i": 0.05,
+    "chair_s": 0.065
+   },
+   "against_references_only": {
+    "chair_i": 0.08461538461538462,
+    "chair_s": 0.11
+   },
+   "against_detector_only": {
+    "chair_i": 0.09230769230769231,
+    "chair_s": 0.12
+   },
+   "agreed_recall": 0.8967851099830795,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1346051107_9cdc14e070.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "241347356_8a515555fd.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2679565682_91ecd283ff.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3174453534_fcc927c647.jpg",
+     "classes": [
+      "bed"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.2304989778651641,
+    "without_unsupported": 0.3026384845933812,
+    "difference_ci95": [
+     -0.13213725447814095,
+     -0.010573162545163883
+    ],
+    "images_with_unsupported": 13,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1480685778891797,
+     "p_value": 0.036400211576726474,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.40362295202084086,
+    "without_unsupported": 0.7178306655196243,
+    "difference_ci95": [
+     -0.5421954189692395,
+     -0.07621289397477848
+    ],
+    "images_with_unsupported": 13,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1232336466250069,
+     "p_value": 0.08212349843663504,
+     "n": 200
+    }
+   }
+  },
+  "region-gb-beam-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.29,
+   "against_detector_and_references": {
+    "chair_i": 0.046511627906976744,
+    "chair_s": 0.055
+   },
+   "against_references_only": {
+    "chair_i": 0.08139534883720931,
+    "chair_s": 0.09
+   },
+   "against_detector_only": {
+    "chair_i": 0.09302325581395349,
+    "chair_s": 0.115
+   },
+   "agreed_recall": 0.88917089678511,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1077931201_1e0bb83105.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2458033289_f0616879df.jpg",
+     "classes": [
+      "truck"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack",
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3242088278_43eea5d17e.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3266261886_36e1323d2f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1836031506007368,
+    "without_unsupported": 0.29961898930804437,
+    "difference_ci95": [
+     -0.16225161023900278,
+     -0.06921232401242389
+    ],
+    "images_with_unsupported": 11,
+    "spearman_rate_vs_gap": {
+     "rho": -0.2362285150239494,
+     "p_value": 0.000758184547726787,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.20973935425363363,
+    "without_unsupported": 0.6954687312910355,
+    "difference_ci95": [
+     -0.6363220217073948,
+     -0.3198099693200675
+    ],
+    "images_with_unsupported": 11,
+    "spearman_rate_vs_gap": {
+     "rho": -0.22454249329150544,
+     "p_value": 0.0013909423704386702,
+     "n": 200
+    }
+   }
+  },
+  "region-gb-s17": {
+   "images": 200,
+   "captions_with_a_class": 0.995,
+   "class_mentions_per_caption": 1.265,
+   "against_detector_and_references": {
+    "chair_i": 0.043478260869565216,
+    "chair_s": 0.055
+   },
+   "against_references_only": {
+    "chair_i": 0.08300395256916997,
+    "chair_s": 0.105
+   },
+   "against_detector_only": {
+    "chair_i": 0.07905138339920949,
+    "chair_s": 0.1
+   },
+   "agreed_recall": 0.88663282571912,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1346051107_9cdc14e070.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3005872315_e6771763bd.jpg",
+     "classes": [
+      "frisbee"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3444684583_6656e38088.jpg",
+     "classes": [
+      "snowboard"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1674104556441307,
+    "without_unsupported": 0.2831464556277429,
+    "difference_ci95": [
+     -0.19647364430541658,
+     -0.03854724937201462
+    ],
+    "images_with_unsupported": 11,
+    "spearman_rate_vs_gap": {
+     "rho": -0.18785917122729293,
+     "p_value": 0.007725513811020731,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.24025779499515496,
+    "without_unsupported": 0.6674531315887178,
+    "difference_ci95": [
+     -0.604838220099135,
+     -0.23881369521224616
+    ],
+    "images_with_unsupported": 11,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1841183184291754,
+     "p_value": 0.009058042537072233,
+     "n": 200
+    }
+   }
+  },
+  "region-gb-s29": {
+   "images": 200,
+   "captions_with_a_class": 0.995,
+   "class_mentions_per_caption": 1.31,
+   "against_detector_and_references": {
+    "chair_i": 0.061068702290076333,
+    "chair_s": 0.08
+   },
+   "against_references_only": {
+    "chair_i": 0.09541984732824428,
+    "chair_s": 0.125
+   },
+   "against_detector_only": {
+    "chair_i": 0.09923664122137404,
+    "chair_s": 0.13
+   },
+   "agreed_recall": 0.8942470389170897,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1346051107_9cdc14e070.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "1476241331_2f43b67aed.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2679565682_91ecd283ff.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "27782020_4dab210360.jpg",
+     "classes": [
+      "truck"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.19500945671461523,
+    "without_unsupported": 0.3025851083473991,
+    "difference_ci95": [
+     -0.16453408663485036,
+     -0.05315536828509165
+    ],
+    "images_with_unsupported": 16,
+    "spearman_rate_vs_gap": {
+     "rho": -0.22980730385487755,
+     "p_value": 0.0010621741259334437,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.41969558188528683,
+    "without_unsupported": 0.6926582702328951,
+    "difference_ci95": [
+     -0.49749428902253445,
+     -0.01449398354207665
+    ],
+    "images_with_unsupported": 16,
+    "spearman_rate_vs_gap": {
+     "rho": -0.15683629911597297,
+     "p_value": 0.026565675364296014,
+     "n": 200
+    }
+   }
+  },
+  "region-gb-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.265,
+   "against_detector_and_references": {
+    "chair_i": 0.05138339920948617,
+    "chair_s": 0.06
+   },
+   "against_references_only": {
+    "chair_i": 0.08695652173913043,
+    "chair_s": 0.095
+   },
+   "against_detector_only": {
+    "chair_i": 0.08695652173913043,
+    "chair_s": 0.105
+   },
+   "agreed_recall": 0.8828257191201353,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1077931201_1e0bb83105.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "bowl"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack",
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3209966887_5b744bd050.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3242088278_43eea5d17e.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3266261886_36e1323d2f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.18641261383891106,
+    "without_unsupported": 0.29684638216140424,
+    "difference_ci95": [
+     -0.15555640950085636,
+     -0.06798323888516597
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.2465546201885784,
+     "p_value": 0.00043245433853751386,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.20393256046269007,
+    "without_unsupported": 0.704451485963923,
+    "difference_ci95": [
+     -0.6765254485825032,
+     -0.32011031540100043
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.23590926059512557,
+     "p_value": 0.000771167061235436,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-beam-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.23,
+   "against_detector_and_references": {
+    "chair_i": 0.032520325203252036,
+    "chair_s": 0.04
+   },
+   "against_references_only": {
+    "chair_i": 0.056910569105691054,
+    "chair_s": 0.07
+   },
+   "against_detector_only": {
+    "chair_i": 0.06504065040650407,
+    "chair_s": 0.08
+   },
+   "agreed_recall": 0.88917089678511,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "295729735_8360f2e64c.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "3005872315_e6771763bd.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3266261886_36e1323d2f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3425756814_13909354d4.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1970853330567479,
+    "without_unsupported": 0.2884234437078703,
+    "difference_ci95": [
+     -0.15295637992676347,
+     -0.03627642158729333
+    ],
+    "images_with_unsupported": 8,
+    "spearman_rate_vs_gap": {
+     "rho": -0.15897180212690332,
+     "p_value": 0.0245489951281212,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.35028952955942294,
+    "without_unsupported": 0.6809860793565924,
+    "difference_ci95": [
+     -0.536129564415231,
+     -0.13338609869587348
+    ],
+    "images_with_unsupported": 8,
+    "spearman_rate_vs_gap": {
+     "rho": -0.10313846075755147,
+     "p_value": 0.14613098939790362,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-beam-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.29,
+   "against_detector_and_references": {
+    "chair_i": 0.01937984496124031,
+    "chair_s": 0.025
+   },
+   "against_references_only": {
+    "chair_i": 0.06976744186046512,
+    "chair_s": 0.085
+   },
+   "against_detector_only": {
+    "chair_i": 0.05813953488372093,
+    "chair_s": 0.07
+   },
+   "agreed_recall": 0.9069373942470389,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3266261886_36e1323d2f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3616808182_fb4eaec778.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "3722572342_6904d11d52.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.12305120378732681,
+    "without_unsupported": 0.2994150628646215,
+    "difference_ci95": [
+     -0.28300502359485014,
+     -0.07298607144218225
+    ],
+    "images_with_unsupported": 5,
+    "spearman_rate_vs_gap": {
+     "rho": -0.19254561219349461,
+     "p_value": 0.006303803458419593,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.07962929600245569,
+    "without_unsupported": 0.6800139765581217,
+    "difference_ci95": [
+     -0.759466885395871,
+     -0.41810558809686504
+    ],
+    "images_with_unsupported": 5,
+    "spearman_rate_vs_gap": {
+     "rho": -0.19988123781288494,
+     "p_value": 0.0045436666157594886,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-beam-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.31,
+   "against_detector_and_references": {
+    "chair_i": 0.04580152671755725,
+    "chair_s": 0.06
+   },
+   "against_references_only": {
+    "chair_i": 0.07251908396946564,
+    "chair_s": 0.095
+   },
+   "against_detector_only": {
+    "chair_i": 0.09541984732824428,
+    "chair_s": 0.125
+   },
+   "agreed_recall": 0.904399323181049,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1077931201_1e0bb83105.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "241347356_8a515555fd.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3146355833_1b7fc80210.jpg",
+     "classes": [
+      "bird"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3209966887_5b744bd050.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3383037991_8f07784b81.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3425756814_13909354d4.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.241311041948696,
+    "without_unsupported": 0.28652161538125354,
+    "difference_ci95": [
+     -0.0919118133829312,
+     0.003045534305538722
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.10393874370059064,
+     "p_value": 0.143010343885047,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.6060832681023745,
+    "without_unsupported": 0.709562360774163,
+    "difference_ci95": [
+     -0.43272723511443384,
+     0.2228002817034701
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.044888852487209314,
+     "p_value": 0.5279336945719263,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.245,
+   "against_detector_and_references": {
+    "chair_i": 0.03614457831325301,
+    "chair_s": 0.045
+   },
+   "against_references_only": {
+    "chair_i": 0.07630522088353414,
+    "chair_s": 0.09
+   },
+   "against_detector_only": {
+    "chair_i": 0.0642570281124498,
+    "chair_s": 0.08
+   },
+   "agreed_recall": 0.88663282571912,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "2095444126_201ff9f222.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "295729735_8360f2e64c.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3514278386_de2343577e.jpg",
+     "classes": [
+      "baseball bat"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.18099995536936653,
+    "without_unsupported": 0.285895581059743,
+    "difference_ci95": [
+     -0.17309859866810579,
+     -0.043080802239724686
+    ],
+    "images_with_unsupported": 9,
+    "spearman_rate_vs_gap": {
+     "rho": -0.18174439295247735,
+     "p_value": 0.01000576730149042,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.23420512622228054,
+    "without_unsupported": 0.6631724309512819,
+    "difference_ci95": [
+     -0.6051640838207417,
+     -0.23924456822597184
+    ],
+    "images_with_unsupported": 9,
+    "spearman_rate_vs_gap": {
+     "rho": -0.15526688912340164,
+     "p_value": 0.028136834962963788,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.27,
+   "against_detector_and_references": {
+    "chair_i": 0.027559055118110236,
+    "chair_s": 0.035
+   },
+   "against_references_only": {
+    "chair_i": 0.06299212598425197,
+    "chair_s": 0.075
+   },
+   "against_detector_only": {
+    "chair_i": 0.06692913385826772,
+    "chair_s": 0.075
+   },
+   "agreed_recall": 0.9018612521150592,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3205839744_24504ba179.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3421706363_a3e22a4908.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "3616808182_fb4eaec778.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "3722572342_6904d11d52.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.2205525812293802,
+    "without_unsupported": 0.2979147142195022,
+    "difference_ci95": [
+     -0.17114382630129996,
+     0.01525600174845898
+    ],
+    "images_with_unsupported": 7,
+    "spearman_rate_vs_gap": {
+     "rho": -0.10611172563378533,
+     "p_value": 0.13479297561250309,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.3771537337662693,
+    "without_unsupported": 0.6089001967312153,
+    "difference_ci95": [
+     -0.5133849219001559,
+     0.14322794926150317
+    ],
+    "images_with_unsupported": 7,
+    "spearman_rate_vs_gap": {
+     "rho": -0.094667311115904,
+     "p_value": 0.18239963767055975,
+     "n": 200
+    }
+   }
+  },
+  "region-gr-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.335,
+   "against_detector_and_references": {
+    "chair_i": 0.06741573033707865,
+    "chair_s": 0.085
+   },
+   "against_references_only": {
+    "chair_i": 0.10486891385767791,
+    "chair_s": 0.125
+   },
+   "against_detector_only": {
+    "chair_i": 0.11235955056179775,
+    "chair_s": 0.14
+   },
+   "agreed_recall": 0.8967851099830795,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "241347356_8a515555fd.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack",
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "295729735_8360f2e64c.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "3146355833_1b7fc80210.jpg",
+     "classes": [
+      "bird"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.23505526978303404,
+    "without_unsupported": 0.28429899409494763,
+    "difference_ci95": [
+     -0.10087446495651126,
+     -0.0004989777750636915
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.11038524859686115,
+     "p_value": 0.1196944781681214,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.5090847165538485,
+    "without_unsupported": 0.6697014855985085,
+    "difference_ci95": [
+     -0.3855460242471455,
+     0.0857215258423637
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.06352585498214088,
+     "p_value": 0.3715021574879611,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-beam-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.295,
+   "against_detector_and_references": {
+    "chair_i": 0.05791505791505792,
+    "chair_s": 0.075
+   },
+   "against_references_only": {
+    "chair_i": 0.09266409266409266,
+    "chair_s": 0.115
+   },
+   "against_detector_only": {
+    "chair_i": 0.09266409266409266,
+    "chair_s": 0.12
+   },
+   "agreed_recall": 0.8942470389170897,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3146355833_1b7fc80210.jpg",
+     "classes": [
+      "cat"
+     ]
+    },
+    {
+     "image_id": "3186863842_5832573c5e.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3250076419_eb3de15063.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.22608552823464076,
+    "without_unsupported": 0.2902528753353132,
+    "difference_ci95": [
+     -0.11441203865247804,
+     -0.009466310348865137
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.15196828238916502,
+     "p_value": 0.031699651981512054,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.3411055945547438,
+    "without_unsupported": 0.6623160762398576,
+    "difference_ci95": [
+     -0.5060865284438859,
+     -0.1189834625810462
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1528227476080957,
+     "p_value": 0.030741754110660924,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-beam-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.24,
+   "against_detector_and_references": {
+    "chair_i": 0.03225806451612903,
+    "chair_s": 0.04
+   },
+   "against_references_only": {
+    "chair_i": 0.06451612903225806,
+    "chair_s": 0.08
+   },
+   "against_detector_only": {
+    "chair_i": 0.07258064516129033,
+    "chair_s": 0.09
+   },
+   "agreed_recall": 0.8840947546531303,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1346051107_9cdc14e070.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3444684583_6656e38088.jpg",
+     "classes": [
+      "bicycle"
+     ]
+    },
+    {
+     "image_id": "3474985112_24ef46e82d.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "3722572342_6904d11d52.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1689242380671203,
+    "without_unsupported": 0.29598678344821866,
+    "difference_ci95": [
+     -0.17902568485199782,
+     -0.07272466117865406
+    ],
+    "images_with_unsupported": 8,
+    "spearman_rate_vs_gap": {
+     "rho": -0.212727468836263,
+     "p_value": 0.0024924596272178725,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.47757305950078327,
+    "without_unsupported": 0.6491770324055638,
+    "difference_ci95": [
+     -0.48649098138571,
+     0.20273980720150575
+    ],
+    "images_with_unsupported": 8,
+    "spearman_rate_vs_gap": {
+     "rho": -0.06234155570394722,
+     "p_value": 0.3805029594058069,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-beam-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.345,
+   "against_detector_and_references": {
+    "chair_i": 0.07063197026022305,
+    "chair_s": 0.09
+   },
+   "against_references_only": {
+    "chair_i": 0.10780669144981413,
+    "chair_s": 0.135
+   },
+   "against_detector_only": {
+    "chair_i": 0.11524163568773234,
+    "chair_s": 0.15
+   },
+   "agreed_recall": 0.8967851099830795,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1077931201_1e0bb83105.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "1319634306_816f21677f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "1528205014_1323aa9dfd.jpg",
+     "classes": [
+      "bottle"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack",
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2863027424_9c75105660.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3057618932_3b80ae85de.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "3146355833_1b7fc80210.jpg",
+     "classes": [
+      "bird"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.27191169125338394,
+    "without_unsupported": 0.28839560466112346,
+    "difference_ci95": [
+     -0.06860889315091173,
+     0.034792813912525256
+    ],
+    "images_with_unsupported": 18,
+    "spearman_rate_vs_gap": {
+     "rho": -0.03187730297151149,
+     "p_value": 0.6540800646699024,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.47974149376477676,
+    "without_unsupported": 0.625152819315225,
+    "difference_ci95": [
+     -0.35030367016437974,
+     0.06752159784539857
+    ],
+    "images_with_unsupported": 18,
+    "spearman_rate_vs_gap": {
+     "rho": -0.07130556759440536,
+     "p_value": 0.3156823479054258,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.295,
+   "against_detector_and_references": {
+    "chair_i": 0.05791505791505792,
+    "chair_s": 0.075
+   },
+   "against_references_only": {
+    "chair_i": 0.09652509652509653,
+    "chair_s": 0.115
+   },
+   "against_detector_only": {
+    "chair_i": 0.09266409266409266,
+    "chair_s": 0.12
+   },
+   "agreed_recall": 0.8917089678510998,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "1528205014_1323aa9dfd.jpg",
+     "classes": [
+      "cup"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "2286823363_7d554ea740.jpg",
+     "classes": [
+      "bed"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2623146491_b64698b875.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "295729735_8360f2e64c.jpg",
+     "classes": [
+      "car"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.24876382301251093,
+    "without_unsupported": 0.2807164065942571,
+    "difference_ci95": [
+     -0.08068043268747158,
+     0.01939856857732608
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.07383391607507102,
+     "p_value": 0.29878461472407697,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.4051326054257863,
+    "without_unsupported": 0.6280983754855914,
+    "difference_ci95": [
+     -0.4150173945300598,
+     -0.025523240480447518
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.08733010272801722,
+     "p_value": 0.21883059651209308,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.26,
+   "against_detector_and_references": {
+    "chair_i": 0.051587301587301584,
+    "chair_s": 0.065
+   },
+   "against_references_only": {
+    "chair_i": 0.09126984126984126,
+    "chair_s": 0.115
+   },
+   "against_detector_only": {
+    "chair_i": 0.09126984126984126,
+    "chair_s": 0.115
+   },
+   "agreed_recall": 0.8764805414551607,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "2218843713_cf28ea319e.jpg",
+     "classes": [
+      "boat"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3174453534_fcc927c647.jpg",
+     "classes": [
+      "bed"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3383037991_8f07784b81.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.20436577527568892,
+    "without_unsupported": 0.2929148451091453,
+    "difference_ci95": [
+     -0.15094723467416649,
+     -0.02753527808347539
+    ],
+    "images_with_unsupported": 13,
+    "spearman_rate_vs_gap": {
+     "rho": -0.16257455740033488,
+     "p_value": 0.021444624582251243,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.4052133297230353,
+    "without_unsupported": 0.6039923031113148,
+    "difference_ci95": [
+     -0.3821391375160438,
+     -0.003067428668430794
+    ],
+    "images_with_unsupported": 13,
+    "spearman_rate_vs_gap": {
+     "rho": -0.08124777752265151,
+     "p_value": 0.2527452179587185,
+     "n": 200
+    }
+   }
+  },
+  "region-gr16-s43": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.335,
+   "against_detector_and_references": {
+    "chair_i": 0.08614232209737828,
+    "chair_s": 0.105
+   },
+   "against_references_only": {
+    "chair_i": 0.1198501872659176,
+    "chair_s": 0.14
+   },
+   "against_detector_only": {
+    "chair_i": 0.1198501872659176,
+    "chair_s": 0.15
+   },
+   "agreed_recall": 0.8917089678510998,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1346051107_9cdc14e070.jpg",
+     "classes": [
+      "bottle"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "1528205014_1323aa9dfd.jpg",
+     "classes": [
+      "bottle"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "train"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack",
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2596619849_7b635dd310.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "295729735_8360f2e64c.jpg",
+     "classes": [
+      "backpack"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.21611224363247553,
+    "without_unsupported": 0.2807800183020657,
+    "difference_ci95": [
+     -0.11334803629390072,
+     -0.019293102119380567
+    ],
+    "images_with_unsupported": 21,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1711443781675648,
+     "p_value": 0.015389498160931311,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.3598101920900588,
+    "without_unsupported": 0.6176343432603705,
+    "difference_ci95": [
+     -0.4285761290367145,
+     -0.07382202084300954
+    ],
+    "images_with_unsupported": 21,
+    "spearman_rate_vs_gap": {
+     "rho": -0.13524606966239636,
+     "p_value": 0.05620251742850869,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-beam-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.23,
+   "against_detector_and_references": {
+    "chair_i": 0.04878048780487805,
+    "chair_s": 0.06
+   },
+   "against_references_only": {
+    "chair_i": 0.07723577235772358,
+    "chair_s": 0.095
+   },
+   "against_detector_only": {
+    "chair_i": 0.08536585365853659,
+    "chair_s": 0.105
+   },
+   "agreed_recall": 0.871404399323181,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "2094323311_27d58b1513.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3242088278_43eea5d17e.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3266261886_36e1323d2f.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3381161854_af8b05243c.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3383037991_8f07784b81.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3425756814_13909354d4.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "3436259762_43709321ff.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1783889081949989,
+    "without_unsupported": 0.26889289892774,
+    "difference_ci95": [
+     -0.142432683834423,
+     -0.03560794617135263
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.19531567029431157,
+     "p_value": 0.005577952739188136,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.3152013292094385,
+    "without_unsupported": 0.5911493082832362,
+    "difference_ci95": [
+     -0.4987686954863838,
+     -0.020089193534760574
+    ],
+    "images_with_unsupported": 12,
+    "spearman_rate_vs_gap": {
+     "rho": -0.14208122859466013,
+     "p_value": 0.0447570652622392,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-beam-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.275,
+   "against_detector_and_references": {
+    "chair_i": 0.08627450980392157,
+    "chair_s": 0.11
+   },
+   "against_references_only": {
+    "chair_i": 0.12156862745098039,
+    "chair_s": 0.155
+   },
+   "against_detector_only": {
+    "chair_i": 0.12156862745098039,
+    "chair_s": 0.155
+   },
+   "agreed_recall": 0.8671742808798647,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1396064003_3fd949c9dd.jpg",
+     "classes": [
+      "surfboard"
+     ]
+    },
+    {
+     "image_id": "1440024115_129212c988.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "239453674_0df7767208.jpg",
+     "classes": [
+      "frisbee"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3044745642_1d0784ff29.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3077781040_bc27778609.jpg",
+     "classes": [
+      "motorcycle"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.2077653550288894,
+    "without_unsupported": 0.280454901120301,
+    "difference_ci95": [
+     -0.12882388230751862,
+     -0.013056412814860419
+    ],
+    "images_with_unsupported": 22,
+    "spearman_rate_vs_gap": {
+     "rho": -0.19197742701135,
+     "p_value": 0.006462719340801638,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.25331167824567663,
+    "without_unsupported": 0.5875072814559753,
+    "difference_ci95": [
+     -0.5129346938470015,
+     -0.12789459587715507
+    ],
+    "images_with_unsupported": 22,
+    "spearman_rate_vs_gap": {
+     "rho": -0.22542802882199225,
+     "p_value": 0.0013298258618322685,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-beam-s43": {
+   "images": 200,
+   "captions_with_a_class": 0.995,
+   "class_mentions_per_caption": 1.23,
+   "against_detector_and_references": {
+    "chair_i": 0.06910569105691057,
+    "chair_s": 0.085
+   },
+   "against_references_only": {
+    "chair_i": 0.0975609756097561,
+    "chair_s": 0.12
+   },
+   "against_detector_only": {
+    "chair_i": 0.10569105691056911,
+    "chair_s": 0.13
+   },
+   "agreed_recall": 0.8587140439932318,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3057618932_3b80ae85de.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "3064097919_e536ab9693.jpg",
+     "classes": [
+      "snowboard"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3146355833_1b7fc80210.jpg",
+     "classes": [
+      "cat"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3209966887_5b744bd050.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3242088278_43eea5d17e.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.24461450405857144,
+    "without_unsupported": 0.2813324755861785,
+    "difference_ci95": [
+     -0.0952290303769247,
+     0.02513362195226626
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1066585659298224,
+     "p_value": 0.13278321533695805,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.24494842498701963,
+    "without_unsupported": 0.6028851029126552,
+    "difference_ci95": [
+     -0.49832417412934105,
+     -0.21701014276385416
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.20784316513478354,
+     "p_value": 0.0031445598942526935,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-s17": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.25,
+   "against_detector_and_references": {
+    "chair_i": 0.06,
+    "chair_s": 0.075
+   },
+   "against_references_only": {
+    "chair_i": 0.096,
+    "chair_s": 0.115
+   },
+   "against_detector_only": {
+    "chair_i": 0.092,
+    "chair_s": 0.115
+   },
+   "agreed_recall": 0.871404399323181,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1396064003_3fd949c9dd.jpg",
+     "classes": [
+      "snowboard"
+     ]
+    },
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "2123932281_1a4fd38455.jpg",
+     "classes": [
+      "bowl"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "255266148_7ba7df1a88.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3186863842_5832573c5e.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3242088278_43eea5d17e.jpg",
+     "classes": [
+      "dog"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.15463461329539616,
+    "without_unsupported": 0.2680907459375826,
+    "difference_ci95": [
+     -0.1699672120010799,
+     -0.057289041112269345
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.2570740771270147,
+     "p_value": 0.00023809051439889904,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.29627365393668315,
+    "without_unsupported": 0.5869450329651252,
+    "difference_ci95": [
+     -0.4786016010134493,
+     -0.06848499086633592
+    ],
+    "images_with_unsupported": 15,
+    "spearman_rate_vs_gap": {
+     "rho": -0.16367445588851526,
+     "p_value": 0.020567164370196844,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-s29": {
+   "images": 200,
+   "captions_with_a_class": 1.0,
+   "class_mentions_per_caption": 1.23,
+   "against_detector_and_references": {
+    "chair_i": 0.07317073170731707,
+    "chair_s": 0.09
+   },
+   "against_references_only": {
+    "chair_i": 0.0975609756097561,
+    "chair_s": 0.12
+   },
+   "against_detector_only": {
+    "chair_i": 0.0975609756097561,
+    "chair_s": 0.12
+   },
+   "agreed_recall": 0.8688663282571911,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "1528205014_1323aa9dfd.jpg",
+     "classes": [
+      "cup"
+     ]
+    },
+    {
+     "image_id": "2225864432_48a24f49a4.jpg",
+     "classes": [
+      "cell phone"
+     ]
+    },
+    {
+     "image_id": "2286823363_7d554ea740.jpg",
+     "classes": [
+      "bed"
+     ]
+    },
+    {
+     "image_id": "2429212017_77fc107699.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "2597958208_e03aa149c9.jpg",
+     "classes": [
+      "sports ball"
+     ]
+    },
+    {
+     "image_id": "2868136205_3cf679208d.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3057618932_3b80ae85de.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.1927866159627835,
+    "without_unsupported": 0.27055876108480026,
+    "difference_ci95": [
+     -0.1360011781987726,
+     -0.017639735945578938
+    ],
+    "images_with_unsupported": 18,
+    "spearman_rate_vs_gap": {
+     "rho": -0.1794811936942589,
+     "p_value": 0.010989833293664819,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.21480584972255612,
+    "without_unsupported": 0.5606380523512778,
+    "difference_ci95": [
+     -0.5165572507781898,
+     -0.17078685898213464
+    ],
+    "images_with_unsupported": 18,
+    "spearman_rate_vs_gap": {
+     "rho": -0.20737878278936467,
+     "p_value": 0.0032139704479686552,
+     "n": 200
+    }
+   }
+  },
+  "region-gr4-s43": {
+   "images": 200,
+   "captions_with_a_class": 0.995,
+   "class_mentions_per_caption": 1.25,
+   "against_detector_and_references": {
+    "chair_i": 0.068,
+    "chair_s": 0.085
+   },
+   "against_references_only": {
+    "chair_i": 0.1,
+    "chair_s": 0.125
+   },
+   "against_detector_only": {
+    "chair_i": 0.096,
+    "chair_s": 0.12
+   },
+   "agreed_recall": 0.8739424703891708,
+   "agreed_recall_images": 197,
+   "unsupported_examples": [
+    {
+     "image_id": "141755292_7a0b3364cf.jpg",
+     "classes": [
+      "chair"
+     ]
+    },
+    {
+     "image_id": "1472249944_d887c3aeda.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "1528205014_1323aa9dfd.jpg",
+     "classes": [
+      "apple"
+     ]
+    },
+    {
+     "image_id": "224026428_0165164ceb.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "2474092890_6c0781a8ed.jpg",
+     "classes": [
+      "backpack"
+     ]
+    },
+    {
+     "image_id": "288508162_1727873924.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3057618932_3b80ae85de.jpg",
+     "classes": [
+      "skateboard"
+     ]
+    },
+    {
+     "image_id": "3091962081_194f2f3bd4.jpg",
+     "classes": [
+      "bench"
+     ]
+    },
+    {
+     "image_id": "3189521080_133777bce5.jpg",
+     "classes": [
+      "dog"
+     ]
+    },
+    {
+     "image_id": "3209966887_5b744bd050.jpg",
+     "classes": [
+      "bench"
+     ]
+    }
+   ],
+   "clipscore_grounding_gap": {
+    "with_unsupported": 0.24202832294737592,
+    "without_unsupported": 0.2830150986161551,
+    "difference_ci95": [
+     -0.10165578114932772,
+     0.022256793808736908
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.11402604694096469,
+     "p_value": 0.10789824000073495,
+     "n": 200
+    }
+   },
+   "cider_d_grounding_gap": {
+    "with_unsupported": 0.21379790732496248,
+    "without_unsupported": 0.5936212357761833,
+    "difference_ci95": [
+     -0.5313782180559316,
+     -0.2074669083440851
+    ],
+    "images_with_unsupported": 17,
+    "spearman_rate_vs_gap": {
+     "rho": -0.24168152733705314,
+     "p_value": 0.0005653358776241288,
+     "n": 200
+    }
+   }
+  },
   "region-p-beam-s17": {
    "images": 200,
    "captions_with_a_class": 1.0,
@@ -3488,11 +6049,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.2248046144165776,
-    "without_unsupported": 0.30388249257806116,
+    "with_unsupported": 0.22480463541366838,
+    "without_unsupported": 0.30388250446351117,
     "difference_ci95": [
-     -0.1455347453024079,
-     -0.012579214050039866
+     -0.14553473216981885,
+     -0.012579214397661964
     ],
     "images_with_unsupported": 11,
     "spearman_rate_vs_gap": {
@@ -3597,11 +6158,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.27449202271444456,
-    "without_unsupported": 0.31261710149626576,
+    "with_unsupported": 0.2744920232466289,
+    "without_unsupported": 0.3126171074046563,
     "difference_ci95": [
-     -0.10274410198303871,
-     0.024306165649571387
+     -0.10274410426628114,
+     0.024306158528029476
     ],
     "images_with_unsupported": 14,
     "spearman_rate_vs_gap": {
@@ -3706,11 +6267,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.23031871190125291,
-    "without_unsupported": 0.2969006675950907,
+    "with_unsupported": 0.2303187403489243,
+    "without_unsupported": 0.2969006756369872,
     "difference_ci95": [
-     -0.12547933799360253,
-     -0.007691410440501811
+     -0.12547929330803761,
+     -0.0076914102129347905
     ],
     "images_with_unsupported": 11,
     "spearman_rate_vs_gap": {
@@ -3797,11 +6358,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.12629339205367224,
-    "without_unsupported": 0.305583275352735,
+    "with_unsupported": 0.12629340482609613,
+    "without_unsupported": 0.30558327764967563,
     "difference_ci95": [
-     -0.24282782453958146,
-     -0.1264307914311404
+     -0.24282780923859268,
+     -0.12643075932911996
     ],
     "images_with_unsupported": 7,
     "spearman_rate_vs_gap": {
@@ -3906,11 +6467,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.2413196850787191,
-    "without_unsupported": 0.30777349031932366,
+    "with_unsupported": 0.24131967740900376,
+    "without_unsupported": 0.307773488365073,
     "difference_ci95": [
-     -0.12070195163845324,
-     -0.01508073464553289
+     -0.12070195317838361,
+     -0.015080730478380766
     ],
     "images_with_unsupported": 17,
     "spearman_rate_vs_gap": {
@@ -4015,11 +6576,11 @@
     }
    ],
    "clipscore_grounding_gap": {
-    "with_unsupported": 0.19322954366604486,
-    "without_unsupported": 0.3025040694487256,
+    "with_unsupported": 0.1932295652727286,
+    "without_unsupported": 0.30250407073747465,
     "difference_ci95": [
-     -0.16500232922131416,
-     -0.05418466134919778
+     -0.16500232746270865,
+     -0.054184667954036786
     ],
     "images_with_unsupported": 15,
     "spearman_rate_vs_gap": {
