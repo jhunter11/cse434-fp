@@ -23,7 +23,7 @@ import random
 import statistics
 from pathlib import Path
 
-ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB", "GR4", "GR16")
 CONTRASTS = [
     ("C", "P", "content relation block over grid cells (Part 1: C minus P)"),
     ("G", "C", "grid geometry bias (Part 1 primary: G minus C)"),
@@ -35,6 +35,10 @@ CONTRASTS = [
     ("GR", "G", "control: grid cells through the region model and ORT geometry"),
     ("GB", "GR", "control: detected boxes added to the grid cells"),
     ("GB", "BG", "control: grid cells added to the detected boxes"),
+    # Tile-count controls, added after the GR and GB results (docs/region-study.md, "Tile-count controls").
+    ("GR4", "BG", "tile control: 4 uniform tiles versus the detected boxes (median 4 boxes per image)"),
+    ("GR4", "GR", "tile control: 4 tiles versus 64 cells"),
+    ("GR16", "GR", "tile control: 16 tiles versus 64 cells"),
 ]
 PER_IMAGE_METRICS = ("meteor", "cider_d", "clipscore", "bleu4_sentence")
 TABLE_METRICS = ("bleu4_corpus", "meteor", "cider_d", "clipscore")

@@ -294,6 +294,28 @@ class CellRegionTests(unittest.TestCase):
         self.assertTrue(bool((cells[:, channels + 4] == 1).all()))
         self.assertTrue(bool((with_boxes["labels"] == IGNORE_LABEL).all()))
 
+    def test_coarse_tiles_are_block_means_with_tile_boxes(self):
+        from captionbench.custom.region_data import cell_regions
+
+        channels = 3
+        grid = torch.randn(channels, 8, 8)
+        packed = pack_regions(torch.randn(1, 1, channels), torch.tensor([[[0.0, 0.0, 1.0, 1.0]]]),
+                              torch.tensor([[True]]))[0]
+        regions = {"a": {"packed": packed, "labels": torch.tensor([IGNORE_LABEL])}}
+        for side in (2, 4):
+            tiles = cell_regions({"a": grid}, regions, include_boxes=False, cells_per_side=side)["a"]["packed"]
+            self.assertEqual(tuple(tiles.shape), (1 + side * side, channels + 5))
+            block = 8 // side
+            # Row-major tile order: tile (row 1, column 0) is the block below the top-left block.
+            self.assertTrue(torch.allclose(tiles[1, :channels], grid[:, :block, :block].mean(dim=(1, 2))))
+            self.assertTrue(torch.allclose(tiles[1 + side, :channels], grid[:, block:2 * block, :block].mean(dim=(1, 2))))
+            self.assertTrue(torch.equal(tiles[1:, channels:channels + 4], grid_cell_boxes(side, side)))
+            self.assertTrue(torch.allclose(tiles[1:, :channels].mean(0), grid.mean(dim=(1, 2)), atol=1e-6))
+        same = cell_regions({"a": grid}, regions, include_boxes=False, cells_per_side=8)["a"]["packed"]
+        self.assertTrue(torch.equal(same, cell_regions({"a": grid}, regions, include_boxes=False)["a"]["packed"]))
+        with self.assertRaises(ValueError):
+            cell_regions({"a": grid}, regions, include_boxes=False, cells_per_side=3)
+
     def test_model_runs_on_cell_regions(self):
         from captionbench.custom.region_data import cell_regions
 

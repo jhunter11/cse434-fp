@@ -56,6 +56,11 @@ ARMS = {
     # Control arms, added after the first results (see docs/region-study.md, "Control arms").
     "GR": {"kind": "cells", "boxes": False, "options": {"relation": True, "geometry": True, "classify": False}},
     "GB": {"kind": "cells", "boxes": True, "options": {"relation": True, "geometry": True, "classify": False}},
+    # Tile-count controls, added after the GR and GB results (docs/region-study.md, "Tile-count controls").
+    "GR4": {"kind": "cells", "boxes": False, "cells_per_side": 2,
+            "options": {"relation": True, "geometry": True, "classify": False}},
+    "GR16": {"kind": "cells", "boxes": False, "cells_per_side": 4,
+             "options": {"relation": True, "geometry": True, "classify": False}},
 }
 DESCRIPTIONS = {
     "P": "plain decoder on the frozen DINOv2 8x8 grid",
@@ -66,6 +71,8 @@ DESCRIPTIONS = {
     "BGK": "detected boxes + ORT box geometry + per-box classification",
     "GR": "whole view + 64 grid cells as regions, ORT geometry over cell boxes (control)",
     "GB": "whole view + detected boxes + 64 grid cells as regions, ORT geometry (control)",
+    "GR4": "whole view + 4 tiles (2x2 means of the grid) as regions, ORT geometry (control)",
+    "GR16": "whole view + 16 tiles (4x4 means of the grid) as regions, ORT geometry (control)",
 }
 
 
@@ -136,7 +143,8 @@ def main(argv=None):
         regions, cache_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
         if arm["kind"] == "cells":
             grids, grid_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
-            regions = cell_regions(grids, regions, include_boxes=arm["boxes"])
+            regions = cell_regions(grids, regions, include_boxes=arm["boxes"],
+                                   cells_per_side=arm.get("cells_per_side"))
             cache_meta = {**cache_meta, "cache_file_sha256": [cache_meta["cache_file_sha256"],
                                                               grid_meta["cache_file_sha256"]]}
             del grids

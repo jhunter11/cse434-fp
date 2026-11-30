@@ -98,18 +98,27 @@ def load_region_cache(path, records):
     return cache["regions"], {**metadata, "cache_file_sha256": digest}
 
 
-def cell_regions(grids, regions, include_boxes):
-    """Turn 8 x 8 grid cells into regions, for the GR and GB control arms.
+def cell_regions(grids, regions, include_boxes, cells_per_side=None):
+    """Turn grid cells into regions, for the GR, GB, GR4 and GR16 control arms.
 
     Each image gets the whole-view region (region 0 of the region cache), then its
     detected object regions and their padding if ``include_boxes``, then one region
     per grid cell with the cell's box. Grid cells and box regions are both means of
     DINOv2 patch tokens, so they share one feature space. Every label is ignored.
+
+    ``cells_per_side`` makes coarser tiles: the mean of equal square blocks of the
+    8 x 8 grid (2 gives 4 tiles, 4 gives 16). The grid side must divide evenly.
     """
     result = {}
     for image_id, item in regions.items():
         packed = item["packed"]
         grid = grids[image_id]
+        if cells_per_side is not None and cells_per_side != grid.shape[1]:
+            if grid.shape[1] % cells_per_side or grid.shape[2] % cells_per_side:
+                raise ValueError(f"A {grid.shape[1]} x {grid.shape[2]} grid does not split into "
+                                 f"{cells_per_side} x {cells_per_side} equal tiles.")
+            kernel = (grid.shape[1] // cells_per_side, grid.shape[2] // cells_per_side)
+            grid = torch.nn.functional.avg_pool2d(grid[None], kernel)[0]
         channels, height, width = grid.shape
         if packed.shape[1] != channels + 5:
             raise ValueError("The grid and region caches have different feature sizes.")

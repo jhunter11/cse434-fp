@@ -100,6 +100,31 @@ Grid cells and box regions are both means of DINOv2 patch tokens, so they share 
 
 These contrasts are post hoc in purpose, because the first results motivated them. They use the same scorer, decoders, and interval method as the planned contrasts.
 
+## Tile-count controls (added November 30, after the GR and GB results)
+
+The GR and GB results show that the box deficit follows the 64 grid cells. They do not show why. A box arm sees a median of 4 detected boxes per image (mean 6.2). So the cause can be the number of visual tokens, or the choice of regions. We added two arms to separate these two causes. This design and its predictions were written before the two arms were trained.
+
+| Arm | Visual tokens | Model |
+|---|---|---|
+| GR4 | whole view + 4 tiles. Each tile is the mean of one 4 x 4 block of the 8 x 8 grid | `RegionCaptioner`, ORT geometry over the tile boxes |
+| GR16 | whole view + 16 tiles. Each tile is the mean of one 2 x 2 block of the 8 x 8 grid | `RegionCaptioner`, ORT geometry over the tile boxes |
+
+Both arms use the fixed settings, the same seeds, and no per-box loss, as GR does.
+
+| Contrast | Question | Prediction |
+|---|---|---|
+| GR4 - BG | Do detected boxes beat 4 fixed tiles, at the median box count? | No reliable change |
+| GR4 - GR | Does a cut from 64 cells to 4 tiles cause a deficit? | GR4 scores lower |
+| GR16 - GR | Does a cut from 64 cells to 16 tiles cause a deficit? | No reliable change |
+
+How we read the results:
+
+- GR4 lower than GR and close to BG: the box deficit comes from too few tokens. Then detected boxes carry no more caption information than 4 fixed tiles.
+- GR4 close to GR and higher than BG: the token count does not explain the deficit. Then the cause is in the detected boxes, for example their overlap or the parts of the image that they leave out.
+- Other outcomes leave the cause open.
+
+These three contrasts add 24 intervals (3 contrasts, 4 metrics, 2 decoders).
+
 ## Probes after training (N1, N2, N3)
 
 These probes come from the audit plan (`docs/audit-plan.md`, section 3). They change inputs, not weights. Their code was committed before the full results existed (commit `7e53570`).
