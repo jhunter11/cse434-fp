@@ -240,8 +240,13 @@ def evaluate(
     include_clipscore: bool = False,
     clipscore_device: str = "auto",
     clip_cache: dict[str, Any] | None = None,
+    include_semantic: bool = False,
+    semantic_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Compute BLEU-4, CIDEr-D, optional NLTK METEOR, and optional CLIPScore.
+    """Compute BLEU-4, CIDEr-D, optional NLTK METEOR, optional CLIPScore, and optional semantic metrics.
+
+    ``include_semantic`` adds BERTScore F1, sentence-embedding cosine, and NLI
+    entailment against the references (``captionbench.semantic``).
 
     The function never substitutes a proxy for a named metric.
 
@@ -268,6 +273,14 @@ def evaluate(
             {i: images[i]["image_path"] for i in image_ids},
             {model: {i: by_model[model][i]["caption"] for i in image_ids} for model in by_model},
             device=clipscore_device, cache=clip_cache)
+    semantic, semantic_provenance = {}, None
+    if include_semantic:
+        from .semantic import semantic_scores
+        order = [(model, i) for model in sorted(by_model) for i in image_ids]
+        values, semantic_provenance = semantic_scores(
+            [by_model[model][i]["caption"] for model, i in order], [images[i]["references"] for _, i in order],
+            device=clipscore_device, cache=semantic_cache)
+        semantic = dict(zip(order, values, strict=True))
     per_model: dict[str, Any] = {}
     per_image: list[dict[str, Any]] = []
 
@@ -295,7 +308,8 @@ def evaluate(
                               "references_sha256": reference_hashes[image_id],
                               "bleu4_sentence": bleu, "meteor": meteor, "cider_d": ciders[index],
                               "clipscore": clips[index] if clips else None,
-                              "caption_tokens": len(hypothesis), "latency_seconds": latency})
+                              "caption_tokens": len(hypothesis), "latency_seconds": latency,
+                              **semantic.get((model, image_id), {})})
         per_model[model] = {
             "image_count": len(image_ids),
             "condition": model_condition(by_model[model], model),
@@ -305,7 +319,12 @@ def evaluate(
                 "bleu4_sentence_mean": statistics.fmean(sentences),
                 "meteor_mean": statistics.fmean(meteors) if meteors else None,
                 "cider_d": statistics.fmean(ciders),
-                "bertscore_f1": None,
+                "bertscore_f1": (statistics.fmean(semantic[(model, i)]["bertscore_f1"] for i in image_ids)
+                                 if semantic else None),
+                "sbert_cosine": (statistics.fmean(semantic[(model, i)]["sbert_cosine"] for i in image_ids)
+                                 if semantic else None),
+                "nli_entailment": (statistics.fmean(semantic[(model, i)]["nli_entailment"] for i in image_ids)
+                                   if semantic else None),
                 "clipscore": statistics.fmean(clips) if clips else None,
                 "caption_tokens_mean": statistics.fmean(len(h) for h in hypotheses),
             },
@@ -313,9 +332,10 @@ def evaluate(
             "latency_observation_count": len(latencies),
         }
 
-    unmeasured = {
-        "bertscore_f1": "Not implemented. Select and pin the BERTScore checkpoint, package, and multi-reference convention first.",
-    }
+    unmeasured = {}
+    if not include_semantic:
+        for name in ("bertscore_f1", "sbert_cosine", "nli_entailment"):
+            unmeasured[name] = "Not requested. Use include_semantic (captionbench.semantic) with the models extra."
     if not include_clipscore:
         unmeasured["clipscore"] = "Not requested. Use --include-clipscore with the models extra installed."
     if not include_meteor:
@@ -345,6 +365,7 @@ def evaluate(
             "meteor": "nltk.translate.meteor_score.meteor_score; best of five references; default alpha=0.9 beta=3 gamma=0.5" if include_meteor else None,
             "cider_d": "captionbench.evaluation.cider_d; n=1-4; sigma=6; document frequency over the evaluated reference images; scale 0-10; WordPunct tokens; no PTB tokenizer or stemming",
             "clipscore": clip_provenance,
+            "semantic": semantic_provenance,
             "comparability": "These tokenizer and scorer settings differ from COCO PTB-tokenized leaderboard protocols.",
             "sentence_score_use": "Use per-caption sentence scores for human correlations; corpus BLEU is not a per-caption score.",
         },

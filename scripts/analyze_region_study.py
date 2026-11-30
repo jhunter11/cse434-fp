@@ -23,7 +23,7 @@ import random
 import statistics
 from pathlib import Path
 
-ARMS = ("P", "C", "G", "BC", "BG", "BGK")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB")
 CONTRASTS = [
     ("C", "P", "content relation block over grid cells (Part 1: C minus P)"),
     ("G", "C", "grid geometry bias (Part 1 primary: G minus C)"),
@@ -31,6 +31,10 @@ CONTRASTS = [
     ("BG", "BC", "ORT box geometry (box-study primary: BG minus BC)"),
     ("BGK", "BG", "per-box classification loss"),
     ("BG", "G", "box geometry model versus grid geometry model"),
+    # Control arms, added after the first results (docs/region-study.md, "Control arms").
+    ("GR", "G", "control: grid cells through the region model and ORT geometry"),
+    ("GB", "GR", "control: detected boxes added to the grid cells"),
+    ("GB", "BG", "control: grid cells added to the detected boxes"),
 ]
 PER_IMAGE_METRICS = ("meteor", "cider_d", "clipscore", "bleu4_sentence")
 TABLE_METRICS = ("bleu4_corpus", "meteor", "cider_d", "clipscore")

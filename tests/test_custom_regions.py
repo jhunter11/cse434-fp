@@ -267,3 +267,45 @@ class RegionTrainingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CellRegionTests(unittest.TestCase):
+    """The GR and GB control arms: grid cells as regions, with or without the detected boxes."""
+
+    def test_layout_features_boxes_and_labels(self):
+        from captionbench.custom.region_data import cell_regions
+
+        channels = 4
+        grid = torch.arange(channels * 2 * 2, dtype=torch.float32).reshape(channels, 2, 2)
+        features = torch.randn(1, 3, channels)
+        boxes = torch.tensor([[[0.0, 0.0, 1.0, 1.0], [0.1, 0.1, 0.5, 0.6], [0.0, 0.0, 1.0, 1.0]]])
+        valid = torch.tensor([[True, True, False]])
+        packed = pack_regions(features, boxes, valid)[0]
+        regions = {"a": {"packed": packed, "labels": torch.tensor([IGNORE_LABEL, 7, IGNORE_LABEL])}}
+        cells_only = cell_regions({"a": grid}, regions, include_boxes=False)["a"]
+        with_boxes = cell_regions({"a": grid}, regions, include_boxes=True)["a"]
+        self.assertEqual(tuple(cells_only["packed"].shape), (1 + 4, channels + 5))
+        self.assertEqual(tuple(with_boxes["packed"].shape), (1 + 2 + 4, channels + 5))
+        self.assertTrue(torch.equal(cells_only["packed"][0], packed[0]))  # whole view first
+        self.assertTrue(torch.equal(with_boxes["packed"][1:3], packed[1:3]))  # boxes and padding kept
+        cells = cells_only["packed"][1:]
+        self.assertTrue(torch.equal(cells[:, :channels], grid.flatten(1).T))  # row-major cells
+        self.assertTrue(torch.equal(cells[:, channels:channels + 4], grid_cell_boxes(2, 2)))
+        self.assertTrue(bool((cells[:, channels + 4] == 1).all()))
+        self.assertTrue(bool((with_boxes["labels"] == IGNORE_LABEL).all()))
+
+    def test_model_runs_on_cell_regions(self):
+        from captionbench.custom.region_data import cell_regions
+
+        config = small_config()
+        grid = torch.randn(config.feature_channels, 8, 8)
+        packed = pack_regions(torch.randn(1, 2, config.feature_channels),
+                              torch.tensor([[[0.0, 0.0, 1.0, 1.0], [0.2, 0.2, 0.6, 0.7]]]),
+                              torch.tensor([[True, True]]))[0]
+        merged = cell_regions({"a": grid}, {"a": {"packed": packed, "labels": torch.zeros(2, dtype=torch.long)}},
+                              include_boxes=True)["a"]["packed"]
+        torch.manual_seed(0)
+        model = RegionCaptioner(20, 0, config, RegionOptions(relation=True, geometry=True, num_classes=5)).eval()
+        logits = model(merged[None], torch.tensor([[1, 5, 6]]))
+        self.assertEqual(tuple(logits.shape), (1, 3, 20))
+        self.assertTrue(bool(torch.isfinite(logits).all()))

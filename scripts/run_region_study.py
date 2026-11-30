@@ -24,7 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-ARMS = ("P", "C", "G", "BC", "BG", "BGK")
+ARMS = ("P", "C", "G", "BC", "BG", "BGK", "GR", "GB")
+DEFAULT_ARMS = ("P", "C", "G", "BC", "BG", "BGK")
 
 
 def finished(work, arm, seed):
@@ -39,7 +40,8 @@ def main(argv=None):
     parser.add_argument("--work", required=True)
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--manifest", default=str(ROOT / "data" / "flickr8k.jsonl"))
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(DEFAULT_ARMS),
+                        help="GR and GB are the control arms (docs/region-study.md)")
     parser.add_argument("--seeds", nargs="+", type=int, default=[17, 29, 43])
     parser.add_argument("--parallel", type=int, default=3, help="Training processes at once on the GPU")
     parser.add_argument("--baselines", nargs="*", default=[], help="Extra caption files to score with the arms")

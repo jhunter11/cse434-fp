@@ -21,7 +21,7 @@ from torch.nn.utils.rnn import pad_sequence
 
 from .experiment import _json_write, _sha256, dataset_signature, seed_everything, validate_records, Vocabulary
 from .models import ModelConfig
-from .regions import RegionCaptioner, RegionOptions, WHOLE_VIEW_INDEX
+from .regions import RegionCaptioner, RegionOptions, WHOLE_VIEW_INDEX, grid_cell_boxes, pack_regions
 
 IGNORE_LABEL = -100
 CROP_RESIZE, CROP_SIZE = 256, 224
@@ -96,6 +96,30 @@ def load_region_cache(path, records):
     if set(cache["regions"]) != {record["image_id"] for record in records}:
         raise ValueError("Region cache image IDs do not match the current records")
     return cache["regions"], {**metadata, "cache_file_sha256": digest}
+
+
+def cell_regions(grids, regions, include_boxes):
+    """Turn 8 x 8 grid cells into regions, for the GR and GB control arms.
+
+    Each image gets the whole-view region (region 0 of the region cache), then its
+    detected object regions and their padding if ``include_boxes``, then one region
+    per grid cell with the cell's box. Grid cells and box regions are both means of
+    DINOv2 patch tokens, so they share one feature space. Every label is ignored.
+    """
+    result = {}
+    for image_id, item in regions.items():
+        packed = item["packed"]
+        grid = grids[image_id]
+        channels, height, width = grid.shape
+        if packed.shape[1] != channels + 5:
+            raise ValueError("The grid and region caches have different feature sizes.")
+        cells = pack_regions(grid.flatten(1).T[None], grid_cell_boxes(height, width)[None],
+                             torch.ones(1, height * width, dtype=torch.bool))[0]
+        parts = [packed[:1], packed[1:], cells] if include_boxes else [packed[:1], cells]
+        merged = torch.cat(parts).contiguous()
+        result[image_id] = {"packed": merged,
+                            "labels": torch.full((merged.shape[0],), IGNORE_LABEL, dtype=torch.long)}
+    return result
 
 
 # ---------------------------------------------------------------- data
@@ -311,6 +335,6 @@ def box_classification_report(model, regions, records, class_names, device="cpu"
             "rows": rows}
 
 
-__all__ = ["encoder_view", "resized_size", "save_region_cache", "load_region_cache", "fit_region_condition",
+__all__ = ["encoder_view", "resized_size", "save_region_cache", "load_region_cache", "cell_regions", "fit_region_condition",
            "load_region_run", "predict_region_records", "box_classification_report", "IGNORE_LABEL",
            "WHOLE_VIEW_INDEX"]

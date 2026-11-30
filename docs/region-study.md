@@ -81,6 +81,25 @@ For each image, average each arm over its three seeds. Then resample the images 
 The 95% percentile interval conditions on these three seeds. The tables also report per-seed differences and the seed spread.
 The contrasts get no multiplicity correction, because the study is exploratory. An interval that contains zero is inconclusive.
 
+## Control arms (added November 30, after the first results)
+
+The first results showed that boxes score below grid cells. We added two control arms to explain that result. This design and its predictions were written before the control arms were trained.
+
+| Arm | Visual tokens | Model |
+|---|---|---|
+| GR | whole view + 64 grid cells, each cell with its own box | `RegionCaptioner`, ORT geometry over the cell boxes |
+| GB | whole view + detected boxes + 64 grid cells | `RegionCaptioner`, ORT geometry over all regions |
+
+Grid cells and box regions are both means of DINOv2 patch tokens, so they share one feature space. Both arms use the fixed settings above, the same seeds, and no per-box loss.
+
+| Contrast | Question | Prediction |
+|---|---|---|
+| GR - G | Does the region model or its geometry form cause the box deficit? | No reliable change. Then the deficit comes from the tokens, not from the code path |
+| GB - GR | Do detected boxes add anything to the grid cells? | No reliable change |
+| GB - BG | Do grid cells recover the box deficit? | GB scores higher than BG, by about the size of the box deficit |
+
+These contrasts are post hoc in purpose, because the first results motivated them. They use the same scorer, decoders, and interval method as the planned contrasts.
+
 ## Probes after training (N1, N2, N3)
 
 These probes come from the audit plan (`docs/audit-plan.md`, section 3). They change inputs, not weights. Their code was committed before the full results existed (commit `7e53570`).

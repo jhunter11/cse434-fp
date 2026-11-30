@@ -40,8 +40,8 @@ import torch
 
 from captionbench.custom.experiment import (build_vocab, fit_condition, load_feature_cache, predict_records)
 from captionbench.custom.models import ModelConfig
-from captionbench.custom.region_data import (box_classification_report, fit_region_condition, load_region_cache,
-                                             predict_region_records)
+from captionbench.custom.region_data import (box_classification_report, cell_regions, fit_region_condition,
+                                             load_region_cache, predict_region_records)
 from captionbench.custom.regions import RegionOptions
 from captionbench.data import load_manifest, write_jsonl
 
@@ -53,6 +53,9 @@ ARMS = {
     "BC": {"kind": "box", "options": {"relation": True, "geometry": False, "classify": False}},
     "BG": {"kind": "box", "options": {"relation": True, "geometry": True, "classify": False}},
     "BGK": {"kind": "box", "options": {"relation": True, "geometry": True, "classify": True}},
+    # Control arms, added after the first results (see docs/region-study.md, "Control arms").
+    "GR": {"kind": "cells", "boxes": False, "options": {"relation": True, "geometry": True, "classify": False}},
+    "GB": {"kind": "cells", "boxes": True, "options": {"relation": True, "geometry": True, "classify": False}},
 }
 DESCRIPTIONS = {
     "P": "plain decoder on the frozen DINOv2 8x8 grid",
@@ -61,6 +64,8 @@ DESCRIPTIONS = {
     "BC": "detected boxes + content relation block (geometry off)",
     "BG": "detected boxes + relation block with ORT box geometry",
     "BGK": "detected boxes + ORT box geometry + per-box classification",
+    "GR": "whole view + 64 grid cells as regions, ORT geometry over cell boxes (control)",
+    "GB": "whole view + detected boxes + 64 grid cells as regions, ORT geometry (control)",
 }
 
 
@@ -129,6 +134,12 @@ def main(argv=None):
         box_report = None
     else:
         regions, cache_meta = load_region_cache(cache_dir / "regions-dinov2-frcnn.pt", cached_rows)
+        if arm["kind"] == "cells":
+            grids, grid_meta = load_feature_cache(cache_dir / "grid-dinov2.pt", cached_rows)
+            regions = cell_regions(grids, regions, include_boxes=arm["boxes"])
+            cache_meta = {**cache_meta, "cache_file_sha256": [cache_meta["cache_file_sha256"],
+                                                              grid_meta["cache_file_sha256"]]}
+            del grids
         channels = regions[train_rows[0]["image_id"]]["packed"].shape[1] - 5
         class_names = cache_meta["source"]["class_names"]
         config = ModelConfig(feature_channels=channels, d_model=args.width, n_heads=args.heads, n_layers=args.layers,
