@@ -1,0 +1,9 @@
+<section id="ladder">
+<div class="head">
+<p class="eyebrow">Why boxes score lower</p>
+<h2 class="title">Scores follow the token count</h2>
+</div>
+<img class="fig fadein" src="/_blob/b500ee97c6931ee2ff24a262160cc1f4" alt="Two panels, greedy and three-beam decoding: CIDEr-D rises with visual tokens per image for uniform tiles GR4, GR16, and GR. The box arm BG sits between 4 and 16 tiles under greedy decoding; the hybrid OC sits next to GR." style="width:1480px; height:627px; align-self:center">
+<p class="foot"><span>GR4 − GR: −0.077 [−0.130, −0.027] · error bars: seed SD</span><span class="foot-pg"></span></p>
+<aside>1:00. Same region model, uniform tiles: 4 tiles score 0.607, 16 tiles 0.649, 64 cells 0.684 greedy CIDEr-D. GR4 minus GR is −0.077, and every seed and metric agree. The box arm, a median of 4 boxes and 7.4 tokens on average, scores 0.639: between 4 and 16 tiles. Under beam search it beats 4 tiles. So the box deficit is mostly a token-count effect: detected boxes are not worse than fixed tiles of a similar count, and they add nothing on top of the dense grid. One prediction failed here: we expected 16 tiles to match 64 cells, and under beam search they did not (−0.048).</aside>
+</section>

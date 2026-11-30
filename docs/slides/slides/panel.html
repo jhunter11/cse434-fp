@@ -1,0 +1,19 @@
+<section id="panel">
+<div class="head">
+<p class="eyebrow">Metric panel</p>
+<h2 class="title">No metric wins all three tests</h2>
+</div>
+<table class="data in" style="font-size:28px">
+<tr><th style="width:31%">Metric</th><th style="width:23%; text-align:right">Own image vs donor image</th><th style="width:23%; text-align:right">Object swap before vs after</th><th style="width:23%; text-align:right">Role swap man ↔ dog</th></tr>
+<tr><td>BLEU-4</td><td>0.889</td><td>0.722</td><td>0.769</td></tr>
+<tr><td>METEOR</td><td>0.899</td><td>0.722</td><td>0.784</td></tr>
+<tr><td>CIDEr-D</td><td>0.937</td><td>0.718</td><td>0.847</td></tr>
+<tr><td>CLIPScore</td><td style="color:#1F5FAE">0.973 best</td><td>0.812</td><td style="color:#B4441B">0.693 worst</td></tr>
+<tr><td>BERTScore F1</td><td>0.923</td><td>0.753</td><td style="color:#1F5FAE">0.920 best</td></tr>
+<tr><td>Sentence embedding</td><td>0.970</td><td style="color:#1F5FAE">0.814 best</td><td>0.744</td></tr>
+<tr><td>NLI entailment</td><td>0.897</td><td>0.766</td><td>0.834</td></tr>
+</table>
+<p class="small">Share of pairs where the metric prefers the grounded side; 0.5 means blind to the change. Own image and object swap: 18 decoder runs on 200 images. Role swap: 199 reference pairs from 94 images.</p>
+<p class="foot"><span>results/metric-panel · ties count one half</span><span class="foot-pg"></span></p>
+<aside>1:30. Three pairwise tests, so the zero point no longer matters. Own image: the caption on its own image against the same caption on a donor image. Object swap: the caption before and after the decoder sees a swapped object, from our probe N1. Role swap: a reference sentence against the same sentence with its two actors swapped, “a man chases a dog” against “a dog chases a man”. CLIPScore and the sentence embedding win the first two and do worst on role swaps. BERTScore wins role swaps at 0.92; its interval, 0.872 to 0.956, does not overlap CLIPScore’s, 0.612 to 0.770. Prior work: PASCAL-50S HI pairs, FOIL, and ARO; ours are changed-target versions of those tests.</aside>
+</section>

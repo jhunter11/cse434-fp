@@ -350,7 +350,8 @@ def probes_sketch(out):
          "N1 object swap", "The cells under the top box get the\ncontent of another object (a donor).")
     axes[0].add_patch(Rectangle((0.9, 1.9), 4.1, 5.1, fill=False, edgecolor=INK, linewidth=2))
     quadrant = {0: "#cde2fb", 1: "#9ec5f4", 2: "#b7d3f6", 3: "#86b6ef"}
-    keep = box_cells | second
+    # OC keeps the cells under each box and every cell of the box that joins the two top boxes.
+    keep = {(r, c) for r in range(2, 7) for c in range(1, 7)}
 
     def hybrid(r, c):
         return AQUA if (r, c) in keep else quadrant[(r >= 4) * 2 + (c >= 4)]

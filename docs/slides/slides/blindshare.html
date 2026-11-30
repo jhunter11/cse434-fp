@@ -1,0 +1,18 @@
+<section id="blindshare">
+<div class="head">
+<p class="eyebrow">Grounding gap</p>
+<h2 class="title">A caption keeps much of its score on the wrong image</h2>
+</div>
+<div class="split">
+<div class="side">
+<p class="lede">We score each caption on its own image, then on five other images with their references.</p>
+<p class="lede"><b>Blind share</b> = score on other images ÷ score on its own image.</p>
+<div class="card box-c">
+<p class="txt">It follows each metric’s zero point. Use it to compare systems on one metric, never to rank metrics.</p>
+</div>
+</div>
+<img class="fig fadein" src="/_blob/ce11d5006768f8cdab1f1f0f0525b5d7" alt="Bar chart of blind share by metric: BERTScore 0.67, CLIPScore 0.61, METEOR 0.43, sentence embedding 0.24, BLEU-4 0.23, NLI 0.08, CIDEr-D 0.08." style="width:1040px; height:560px">
+</div>
+<p class="foot"><span>18 decoder runs × 200 images · results/metric-panel</span><span class="foot-pg"></span></p>
+<aside>0:45. CIDEr-D keeps about 8% of its score on another image, METEOR about 43%, CLIPScore about 61%. The order is the same for every system we tried, BLIP included. The trap: this does not mean CIDEr-D is the most grounded metric. The blind share depends on where each metric puts zero. CLIPScore keeps 61% on the wrong image, yet it prefers the right image 97% of the time. So we use the blind share to compare systems on one metric, and the next slide to compare metrics.</aside>
+</section>

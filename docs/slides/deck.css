@@ -1,0 +1,123 @@
+/* CaptionBench deck. Layout idea: the 8 x 8 grid of image cells is the motif.
+   Navy and off-white grounds; blue = grid cells, orange = detected boxes, aqua = the hybrid's kept cells.
+   Type scale: 112 / 64 / 44 / 32 / 24. */
+:root {
+  --navy: #13223A;
+  --paper: #FCFCFB;
+  --ink: #0E1726;
+  --body: #444C5C;
+  --mist: #C3D0E2;
+  --snow: #F3F6FA;
+  --blue: #2A78D6;
+  --blue-ink: #1F5FAE;
+  --blue-deep: #1B4F94;
+  --orange: #EB6834;
+  --aqua: #1BAF7A;
+  --line: #E2E5EA;
+  --card: #F2F4F7;
+  --display: 'Space Grotesk', 'Trebuchet MS', sans-serif;
+  --text: 'Inter', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+body { font-family: var(--text); color: var(--body); }
+
+section {
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  color: var(--body);
+  font-family: var(--text);
+  counter-increment: page;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.dark { background: var(--navy); color: var(--mist); }
+section.statement { background: var(--blue-deep); color: var(--snow); justify-content: center; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blue-ink);
+  margin: 0;
+}
+.dark .eyebrow { color: #7FB2EE; }
+.statement .eyebrow { color: #BFD6F4; }
+
+.title {
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -1px;
+  color: var(--ink);
+  margin: 0;
+}
+.dark .title { color: var(--snow); }
+.head { display: flex; flex-direction: column; gap: 16px; }
+
+.lede { font-size: 32px; line-height: 1.4; margin: 0; color: var(--body); }
+.dark .lede { color: var(--mist); }
+.small { font-size: 24px; line-height: 1.4; margin: 0; }
+.mono { font-family: var(--mono); }
+
+/* Footer: one pinned row at the bottom. */
+.foot {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 24px; color: #8A909C; margin: 0;
+}
+.dark .foot { color: #7D8DA6; }
+.foot-pg::after { content: counter(page); }
+
+/* Cards and number tiles. */
+.row { display: flex; gap: 32px; }
+.card {
+  flex: 1;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.dark .card { background: #1C2F4D; }
+.card h3 { font-family: var(--display); font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--ink); margin: 0; }
+.dark .card h3 { color: var(--snow); }
+.card .txt { font-size: 32px; line-height: 1.35; margin: 0; }
+.card .lab { font-family: var(--mono); font-size: 24px; letter-spacing: 2px; text-transform: uppercase; margin: 0; color: var(--blue-ink); font-weight: 600; }
+.dark .card .lab { color: #7FB2EE; }
+.card.box-c { border-top: 8px solid var(--orange); }
+.card.grid-c { border-top: 8px solid var(--blue); }
+.card.hyb-c { border-top: 8px solid var(--aqua); }
+
+.big { font-family: var(--display); font-size: 112px; font-weight: 600; line-height: 1; letter-spacing: -3px; color: var(--ink); margin: 0; }
+.dark .big { color: var(--snow); }
+.ci { font-family: var(--mono); font-size: 32px; color: var(--body); margin: 0; }
+.dark .ci { color: var(--mist); }
+
+/* Figures from the paper sit on their own surface. */
+.fig { background: #FCFCFB; border-radius: 16px; object-fit: contain; }
+.split { display: flex; gap: 64px; align-items: center; flex: 1; }
+.split .side { flex: 0 0 560px; display: flex; flex-direction: column; gap: 28px; }
+
+/* Tables. */
+table.data { font-family: var(--text); font-size: 30px; color: var(--ink); width: 100%; }
+table.data th { text-align: left; }
+tr.hl { background: #E3EEFB; }
+
+/* Statement slide. */
+.statement .say { font-family: var(--display); font-size: 112px; font-weight: 600; line-height: 1.05; letter-spacing: -3px; color: var(--snow); margin: 0; }
+.statement .sub { font-size: 44px; line-height: 1.3; color: #D7E4F6; margin: 0; }
+
+/* Cover. */
+.cover-title { font-family: var(--display); font-size: 112px; font-weight: 600; line-height: 1.04; letter-spacing: -3px; color: var(--snow); margin: 0; }
+.cover-sub { font-size: 44px; line-height: 1.25; color: var(--mist); margin: 0; font-family: var(--display); font-weight: 400; }
+.pill { font-family: var(--mono); font-size: 24px; color: var(--navy); background: #8FE0BF; border-radius: 40px; padding: 10px 24px; margin: 0; align-self: flex-start; font-weight: 600; }
+
+/* Arrival motion: content rises in, staged. Finished look is the plain rule. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes fade { from { opacity: 0; } }
+.in { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fadein { animation: fade 900ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }

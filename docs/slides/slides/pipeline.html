@@ -1,0 +1,9 @@
+<section id="pipeline">
+<div class="head">
+<p class="eyebrow">Region study</p>
+<h2 class="title">Cells or boxes, from one frozen encoder</h2>
+</div>
+<img class="fig fadein" src="/_blob/f3b160990fdcb68b8dad292658dda089" alt="Pipeline: a Flickr8k photo goes to frozen DINOv2 patch features and to a COCO Faster R-CNN detector. Patch features are pooled to cells or tiles, or RoIAlign gives one feature per box. Both feed the caption decoder with a relation block and ORT geometry, which is scored by seven metrics and three probes." style="width:1480px; height:634px; align-self:center">
+<p class="foot"><span>DINOv2-base · Faster R-CNN v2 (score ≥ 0.3, ≤ 16 boxes) · RoIAlign</span><span class="foot-pg"></span></p>
+<aside>0:45. Frozen DINOv2-base gives a 16 by 16 grid of patch features, pooled to 8 by 8 cells. A COCO Faster R-CNN gives up to 16 boxes per image, median 4. RoIAlign over the same patch features gives one feature per box, so cells and boxes live in one feature space. The decoder is trained from scratch: width 256, two layers, one learning rate, seeds 17, 29, and 43. For the hybrid arm, the orange arrow: the boxes only choose which cells stay in full detail.</aside>
+</section>

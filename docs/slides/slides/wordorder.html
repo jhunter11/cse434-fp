@@ -1,0 +1,7 @@
+<section id="wordorder" class="statement">
+<p class="eyebrow in" style="--i:0">Why role swaps slip through</p>
+<h2 class="say in" style="--i:1">One vector per sentence loses who does what.</h2>
+<p class="sub in" style="--i:2">CLIPScore pools each caption into one vector: 0.693 on role swaps [0.612, 0.770]. BERTScore keeps a vector per word: 0.920 [0.872, 0.956].</p>
+<p class="foot" style="color:#BFD6F4"><span>Attention inside an encoder does not keep word order by itself</span><span class="foot-pg"></span></p>
+<aside>Message three of the metric panel. Both single-vector scores use attention inside their encoders, but they pool each sentence into one vector before they compare. BERTScore keeps one vector per word, and n-gram metrics keep word sequences, so word order survives. The NLI cross-encoder reads both sentences together; it beats the single-vector scores on role swaps (0.834) but not BERTScore. Practical advice for a report: pair one single-vector score with one word-level score.</aside>
+</section>

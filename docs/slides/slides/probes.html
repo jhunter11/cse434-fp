@@ -1,0 +1,25 @@
+<section id="probes">
+<div class="head">
+<p class="eyebrow">Probes after training</p>
+<h2 class="title">Do the models use what the metrics miss?</h2>
+</div>
+<div class="row" style="flex:1">
+<div class="card box-c in" style="--i:0">
+<p class="lab">N1 · object swap</p>
+<p class="big">39%</p>
+<p class="txt">of box-arm captions adopt the swapped-in object. Grid arms: 63–65%. Four tiles: 39%. The response follows the token count.</p>
+</div>
+<div class="card box-c in" style="--i:1">
+<p class="lab">N2 · wrong geometry</p>
+<p class="big">18%</p>
+<p class="txt">of BG captions change when geometry gets the wrong boxes. BGK 23%, OC 30%. No metric moves reliably.</p>
+</div>
+<div class="card grid-c in" style="--i:2">
+<p class="lab">N3 · unsupported objects</p>
+<p class="big">4–7%</p>
+<p class="txt">of study-arm captions name an object nothing supports. References 2%, BLIP large 17%.</p>
+</div>
+</div>
+<p class="foot"><span>Probe code committed before the full results (7e53570)</span><span class="foot-pg"></span></p>
+<aside>N1: we swap the content of the top box with an object of another class. We predicted box arms would follow the swap more often. The opposite held: grid arms adopt the donor word in about 64% of captions, box arms in about 39%. The controls explain it: 4 uniform tiles also give 39%. GB takes its object words from the cells; a box-only edit moves it in 3% of captions. N2: wrong boxes in the geometry term change 18% of BG captions and 23% of BGK, and no metric changes reliably, so the models use geometry the metrics do not register. N3: captions with an unsupported object have a smaller CIDEr-D grounding gap in all 68 caption files.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="arms">
+<div class="head">
+<p class="eyebrow">Region study</p>
+<h2 class="title">Eleven arms, each fixed before its training</h2>
+</div>
+<div class="split">
+<div class="side" style="flex:0 0 440px; gap:24px">
+<div class="card grid-c" style="padding:28px; flex:0 0 auto; gap:12px"><p class="lab">6 planned</p><p class="small">Grid P, C, G and boxes BC, BG, BGK. Fixed before any score.</p></div>
+<div class="card box-c" style="padding:28px; flex:0 0 auto; gap:12px"><p class="lab">4 controls</p><p class="small">GR, GB, GR4, GR16 explain the first result.</p></div>
+<div class="card hyb-c" style="padding:28px; flex:0 0 auto; gap:12px"><p class="lab">1 hybrid</p><p class="small">OC: boxes choose which cells stay fine.</p></div>
+</div>
+<img class="fig fadein" src="/_blob/73a38f6f73d0e9b955e93d84c096eba1" alt="Organization chart of the eleven arms: six planned study arms, four control arms fixed in commits 8112ca1 and ce28c20, and the hybrid arm OC fixed in commit 6eb8bb0." style="width:1160px; height:575px">
+</div>
+<p class="foot"><span>One recipe · seeds 17, 29, 43 · 33 runs on one RTX 5070</span><span class="foot-pg"></span></p>
+<aside>Six planned arms: P is the plain grid decoder, C adds a relation block, G adds grid geometry; BC, BG, and BGK use detected boxes, with ORT geometry and a per-box class loss. The controls and the hybrid came after the first results, so their purpose is post hoc, but each design and its predictions went into a commit before its training. The commits are on the chart. Every run picked epoch 5, 6, or 7 of 30.</aside>
+</section>
