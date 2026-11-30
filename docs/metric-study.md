@@ -67,6 +67,35 @@ The decoder columns pool the 18 region-study runs (six arms, three seeds, greedy
 - An object-swap caption can differ from the original in more than the object word.
 - The NLI and BERTScore models saw no Flickr8k training. CLIP and the sentence-embedding model saw web data of unknown overlap.
 
+## Fusion: one score that catches all three errors (pre-registered)
+
+Written on November 30, 2026, before any fused score existed.
+
+**Why.** No single metric wins all three tests. CLIPScore is best at the own image and the object swap. BERTScore is best at the role swap. A fusion of the two could catch all three kinds of wrong caption.
+
+**The rule, fixed now.**
+
+- F = z(CLIPScore) + z(BERTScore F1). Equal weights. No tuning.
+- z uses the mean and the standard deviation of each metric over the own-image captions of the 18 decoder runs (6 arms, 3 seeds, 200 images). These statistics are computed once and then held fixed for every test.
+- Each test compares F on the two sides of a pair, as for the single metrics. Ties count one half.
+
+**Baseline.** RefCLIPScore (Hessel et al., 2021): the harmonic mean of CLIPScore and the largest clipped cosine between the CLIP text vectors of the caption and of each reference. The caption and the references use the same text prefix.
+
+**Tests.** The same three tests as the panel: own image (18 runs, 200 images, 5 donors), object swap (the N1-changed captions), role swap (199 pairs). For the role swap, BERTScore and RefCLIPScore use the other four references.
+
+**Success rule.** F "catches all three" if, on each test, its value is at most 0.02 below the best single metric of the panel on that test (0.973, 0.814, 0.920). Otherwise we report which test it loses and by how much.
+
+**Predictions.**
+
+| Test | Prediction for F |
+|---|---|
+| Own image | 0.96 or higher |
+| Object swap | 0.79 or higher |
+| Role swap | between 0.80 and 0.92 |
+| Overall | F misses the success rule on the role swap, because the CLIPScore change on a role swap is small but not zero. RefCLIPScore scores below F on the role swap |
+
+All of this uses the confirmation images and the validation references, so the result is exploratory. A confirmation needs the sealed test run.
+
 ## Reproduce
 
 ```powershell
