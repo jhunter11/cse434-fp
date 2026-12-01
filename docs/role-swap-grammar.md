@@ -47,4 +47,13 @@ Labels stay in `outputs/role-swap-grammar/labels.json`, outside git, because the
 
 ## Results
 
-Pending. This section gets the results after the run.
+The run happened on November 30, 2026, after the freeze commit (cda3ced). Details: `results/metric-panel/role-swap-grammar.json`.
+
+- **Labels.** 177 of 199 swapped sentences are grammatical. The other 22 break a pronoun (11), a noun phrase (9), or number (2).
+- **Check.** On all 199 pairs, the nine shares are equal to `role-swap.json` and `fusion.json`.
+- **R1 held.** CLIPScore: 0.695 [0.613, 0.772] on the grammatical pairs, against 0.693 [0.612, 0.770] on all pairs.
+- **R2 held.** F: 0.876 [0.824, 0.924], against 0.889 [0.839, 0.933].
+- **R3 held.** F minus CLIPScore is 0.181.
+- **Other scores.** BERTScore F1 0.910 [0.860, 0.951], RefCLIPScore 0.712 [0.646, 0.775], CIDEr-D 0.833 [0.769, 0.884].
+- **Reading.** Broken sentence forms do not explain the low CLIPScore share. Every share moves by 0.014 or less.
+- **Correction.** The example "Two men watch a dog" in "Why this check exists" cannot occur: the rule swaps singular words only. The two number breaks come from references that already pair "two" with a singular noun.

@@ -1,0 +1,185 @@
+{
+ "schema": "captionbench-role-swap-grammar/v1",
+ "protocol": "docs/role-swap-grammar.md",
+ "status": "exploratory (validation references)",
+ "pairs": 199,
+ "grammatical": 177,
+ "labels": "local file, outside git; labelled before any per-pair score existed",
+ "interval": "95% cluster bootstrap over images, 2000 resamples, seed 20261130",
+ "all_pairs": {
+  "bleu4_sentence": {
+   "value": 0.7688442211055276,
+   "ci95": [
+    0.7164948453608248,
+    0.815
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "meteor": {
+   "value": 0.7839195979899497,
+   "ci95": [
+    0.7270408163265306,
+    0.8333333333333334
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "cider_d": {
+   "value": 0.8467336683417085,
+   "ci95": [
+    0.7923497267759563,
+    0.8962264150943396
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "clipscore": {
+   "value": 0.6934673366834171,
+   "ci95": [
+    0.6117021276595744,
+    0.7704081632653061
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "bertscore_f1": {
+   "value": 0.9195979899497487,
+   "ci95": [
+    0.8722222222222222,
+    0.9555555555555556
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "sbert_cosine": {
+   "value": 0.7437185929648241,
+   "ci95": [
+    0.6728971962616822,
+    0.8064516129032258
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "nli_entailment": {
+   "value": 0.8341708542713567,
+   "ci95": [
+    0.776595744680851,
+    0.8867924528301887
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "refclipscore": {
+   "value": 0.7085427135678392,
+   "ci95": [
+    0.6442307692307693,
+    0.7700534759358288
+   ],
+   "pairs": 199,
+   "images": 94
+  },
+  "fusion": {
+   "value": 0.8894472361809045,
+   "ci95": [
+    0.8387096774193549,
+    0.9330543933054394
+   ],
+   "pairs": 199,
+   "images": 94
+  }
+ },
+ "grammatical_pairs": {
+  "bleu4_sentence": {
+   "value": 0.7655367231638418,
+   "ci95": [
+    0.7108433734939759,
+    0.8134715025906736
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "meteor": {
+   "value": 0.7796610169491526,
+   "ci95": [
+    0.7239263803680982,
+    0.8324607329842932
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "cider_d": {
+   "value": 0.8333333333333334,
+   "ci95": [
+    0.7689873417721519,
+    0.8837837837837837
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "clipscore": {
+   "value": 0.6949152542372882,
+   "ci95": [
+    0.6134969325153374,
+    0.7722222222222223
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "bertscore_f1": {
+   "value": 0.9096045197740112,
+   "ci95": [
+    0.8601036269430051,
+    0.9508196721311475
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "sbert_cosine": {
+   "value": 0.7457627118644068,
+   "ci95": [
+    0.6766467065868264,
+    0.8095238095238095
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "nli_entailment": {
+   "value": 0.8418079096045198,
+   "ci95": [
+    0.7771428571428571,
+    0.8953488372093024
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "refclipscore": {
+   "value": 0.711864406779661,
+   "ci95": [
+    0.6460674157303371,
+    0.7745664739884393
+   ],
+   "pairs": 177,
+   "images": 86
+  },
+  "fusion": {
+   "value": 0.8757062146892656,
+   "ci95": [
+    0.8235294117647058,
+    0.9239130434782609
+   ],
+   "pairs": 177,
+   "images": 86
+  }
+ },
+ "predictions": {
+  "R1": "CLIPScore below 0.75 on the grammatical subset",
+  "R2": "F at 0.85 or more on the grammatical subset",
+  "R3": "F minus CLIPScore above 0.10 on the grammatical subset"
+ },
+ "verdicts": {
+  "R1": true,
+  "R2": true,
+  "R3": true
+ }
+}
