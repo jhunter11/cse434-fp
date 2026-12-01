@@ -1,7 +1,19 @@
 # CaptionBench
 
-Compare image captioning models and test how automatic metrics agree with human ratings.
-This repository starts a CSE434 study on Flickr8k. The main workflow runs in one Colab notebook.
+Compare image captioning models and test whether automatic caption metrics notice a wrong caption.
+This repository holds a CSE434 study on Flickr8k. The main workflow runs in one Colab notebook.
+
+## Where the study stands (December 1, 2026)
+
+The study is complete, and the team gave the final class talk on December 1, 2026.
+To understand the project without the code, read [the plain-language overview](docs/overview.md) first.
+It covers the question, the method, every main result with its source file, the limits, and possible next steps.
+
+Main results, in short:
+
+- Each caption metric that we tested misses one kind of mistake (wrong image, wrong object, or swapped roles) much more often than the others.
+- The sum of CLIPScore and BERTScore had the highest worst case of nine metrics: 82% on the development images and 83% on the sealed 1,000 test images.
+- A decoder that reads detected object boxes scored below a decoder that reads a grid. The cause is mostly the smaller number of visual tokens.
 
 ## Start here
 
@@ -86,7 +98,7 @@ Read the [research review](docs/research.md) for prior methods, primary sources,
 | Data | Flickr8k import from local files, fixed split manifests, image hashes, and validation |
 | Baselines | Generic nonvisual control and pretrained BLIP base |
 | Larger models | BLIP large and BLIP-2 adapters for explicit runs |
-| Scoring | Corpus and per-caption BLEU-4, CIDEr-D, optional NLTK METEOR, and optional CLIPScore |
+| Scoring | Corpus and per-caption BLEU-4, CIDEr-D, optional NLTK METEOR, and optional CLIPScore. The metric study adds BERTScore, a sentence embedding, NLI entailment, RefCLIPScore, and the CLIPScore plus BERTScore sum |
 | Custom decoders | `scripts/train_decoder.py` trains plain and relation decoders from scratch on frozen ResNet18 or ConvNeXt features |
 | Fine-tuning | `scripts/finetune_blip.py` trains BLIP base or BLIP large on the Flickr8k training split |
 | Grounding gap | `scripts/grounding_gap.py` scores each caption on its own image and on other images. `scripts/donor_rules.py` selects the nearest and the farthest other image |
@@ -95,9 +107,10 @@ Read the [research review](docs/research.md) for prior methods, primary sources,
 | Region study | Detected object boxes, ORT box relations, and per-box classes on frozen DINOv2 features, with control arms that locate the box deficit. Design and results: [docs/region-study.md](docs/region-study.md) |
 | Metric study | Which of seven caption metrics register the own image, an object swap, and a role swap: [docs/metric-study.md](docs/metric-study.md) |
 | Final scope | What the final presentation and report claim, and what stays out: [docs/final-scope.md](docs/final-scope.md) |
-| Planned extensions | BERTScore, BLIP-2 scores, the sealed test run, and the human rating study |
+| Sealed test runs | The region study and the metric panel each ran one time on the 1,000 test images: [docs/sealed-test.md](docs/sealed-test.md), [docs/stage4-sealed.md](docs/stage4-sealed.md) |
+| Not done | Agreement with human ratings (Flickr8k-Expert) is paused, because every rated image is a test image. BLIP-2 scores were not run |
 
-The repository does not claim a completed 1,000-image benchmark or completed human study.
+The repository does not claim a completed human rating study.
 Missing metric values mean unmeasured. They do not mean zero.
 The [experiment plan](docs/experiment-plan.md) defines the study and promotion gates.
 The [validation record](docs/validation.md) records executed checks and evidence limits.
