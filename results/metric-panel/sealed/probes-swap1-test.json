@@ -1,0 +1,28 @@
+{
+ "schema": "captionbench-region-probes-swap1-only/v1",
+ "split": "test",
+ "probe_seed": 20261130,
+ "predicted_images": 1000,
+ "n1_images": 999,
+ "changed_captions": {
+  "region-p-s17": 951,
+  "region-c-s17": 956,
+  "region-g-s17": 957,
+  "region-bc-s17": 901,
+  "region-bg-s17": 915,
+  "region-bgk-s17": 918,
+  "region-p-s29": 942,
+  "region-c-s29": 951,
+  "region-g-s29": 953,
+  "region-bc-s29": 906,
+  "region-bg-s29": 916,
+  "region-bgk-s29": 922,
+  "region-p-s43": 953,
+  "region-c-s43": 945,
+  "region-g-s43": 955,
+  "region-bc-s43": 925,
+  "region-bg-s43": 891,
+  "region-bgk-s43": 909
+ },
+ "seconds": 62.1
+}

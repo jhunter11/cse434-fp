@@ -126,4 +126,43 @@ A value that differs only in floating-point noise on the GPU (below 1e-6) is rec
 
 ## Results
 
-Pending. This section gets the results after the run.
+The sealed run happened one time on November 30, 2026. It came after the freeze commit (15468b1) and the script commit (f47f298).
+Aggregates: `results/metric-panel/sealed/` (`metric-panel-test.json`, `role-swap-test.json`, `fusion-test.json`, `probes-swap1-test.json`, `paraphrase.json`).
+
+### Test sizes
+
+- **Own image.** 1,000 test images, 18 runs, 5 donors each.
+- **Object swap.** 16,766 changed captions from 998 images.
+- **Role swap.** 159 pairs from 93 images.
+
+### The nine scores on the test images
+
+Each cell is the share of pairs that prefer the correct text, with its 95% interval. The minimum is the lowest of the three values.
+
+```text
+Score               Own image            Object swap          Role swap            Minimum
+Sentence BLEU-4     0.894 [0.886,0.903]  0.730 [0.718,0.743]  0.730 [0.664,0.790]  0.730
+METEOR              0.899 [0.891,0.907]  0.748 [0.735,0.760]  0.679 [0.604,0.743]  0.679
+CIDEr-D             0.939 [0.933,0.945]  0.733 [0.720,0.745]  0.755 [0.681,0.820]  0.733
+CLIPScore           0.980 [0.977,0.983]  0.825 [0.813,0.837]  0.660 [0.573,0.741]  0.660
+BERTScore F1        0.923 [0.915,0.931]  0.762 [0.750,0.775]  0.887 [0.834,0.935]  0.762
+Sentence embedding  0.974 [0.971,0.978]  0.838 [0.828,0.849]  0.736 [0.654,0.806]  0.736
+NLI entailment      0.897 [0.888,0.904]  0.785 [0.773,0.797]  0.736 [0.658,0.813]  0.736
+RefCLIPScore        0.984 [0.982,0.986]  0.836 [0.825,0.846]  0.648 [0.560,0.731]  0.648
+F                   0.981 [0.978,0.984]  0.833 [0.823,0.844]  0.830 [0.767,0.888]  0.830
+```
+
+### Verdicts
+
+- **P1 held**. F has the highest minimum: 0.830. The next highest is BERTScore F1 at 0.762. The success rule is met.
+- **P2 held**. F: own image 0.981, object swap 0.833, role swap 0.830.
+- **P3 held**. On the role swap, F is 0.057 below BERTScore F1, so the old success rule fails again.
+- **P4 not run**. Every rated image of Flickr8k-Expert is a test image. The owner will decide this step again before it runs. No Expert number exists.
+- **P5 held** (training references, commit 01d1163). F prefers the passive paraphrase in 0.523 of pairs, and BERTScore F1 in 0.569. The interval of BERTScore F1 includes 0.60, so this part holds on the point value only.
+- **Drop rules**. Neither drop rule for the panel triggered. The Expert drop rule waits for P4.
+
+### Deviations
+
+1. **Expert step paused**. Before the Expert step started, the owner asked us to stop at any overlap with the test images. We renamed `scripts/expert_agreement.py`, so the run stopped at that step. We restored the name after the run. The file content did not change.
+2. **Cross-check**. Two code paths score CLIPScore and BERTScore F1 on the same pairs: the panel and the fusion run. On the test images, their values are equal.
+3. **Reading**. On the role swap, every score is lower on the test images than on the validation references. F and BERTScore F1 keep the two highest minimums, in the same order.

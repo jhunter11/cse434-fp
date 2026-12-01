@@ -1,0 +1,145 @@
+{
+ "schema": "captionbench-fusion/v1",
+ "status": "sealed test (test1000)",
+ "rule": "z(clipscore) + z(bertscore_f1), z fixed on own-image decoder captions",
+ "z_stats": {
+  "clipscore": {
+   "mean": 0.7250729981913335,
+   "sd": 0.09372185892266229
+  },
+  "bertscore_f1": {
+   "mean": 0.5496699942151705,
+   "sd": 0.12931223329439265
+  }
+ },
+ "success_rule": "fusion within 0.02 of the best single panel metric on every test",
+ "summary": {
+  "clipscore": {
+   "own_image": {
+    "value": 0.9803,
+    "ci95": [
+     0.9773222222222222,
+     0.9829555555555555
+    ],
+    "images": 1000
+   },
+   "object_swap": {
+    "value": 0.8250576593269331,
+    "ci95": [
+     0.8134877622050497,
+     0.8365151456105423
+    ],
+    "images": 998,
+    "pairs": 16766
+   },
+   "role_swap": {
+    "value": 0.660377358490566,
+    "pairs": 159,
+    "ci95": [
+     0.5732484076433121,
+     0.7409638554216867
+    ]
+   }
+  },
+  "bertscore_f1": {
+   "own_image": {
+    "value": 0.9232333333333334,
+    "ci95": [
+     0.9154333333333333,
+     0.9308
+    ],
+    "images": 1000
+   },
+   "object_swap": {
+    "value": 0.7624970867050614,
+    "ci95": [
+     0.7503953502258937,
+     0.774687543127364
+    ],
+    "images": 998,
+    "pairs": 16766
+   },
+   "role_swap": {
+    "value": 0.8867924528301887,
+    "pairs": 159,
+    "ci95": [
+     0.8344827586206897,
+     0.9354838709677419
+    ]
+   }
+  },
+  "refclipscore": {
+   "own_image": {
+    "value": 0.9840777777777778,
+    "ci95": [
+     0.9815777777777778,
+     0.9863666666666667
+    ],
+    "images": 1000
+   },
+   "object_swap": {
+    "value": 0.8360020177309168,
+    "ci95": [
+     0.8250021792260681,
+     0.846418524515159
+    ],
+    "images": 998,
+    "pairs": 16766
+   },
+   "role_swap": {
+    "value": 0.6477987421383647,
+    "pairs": 159,
+    "ci95": [
+     0.5595238095238095,
+     0.7309941520467836
+    ]
+   }
+  },
+  "fusion": {
+   "own_image": {
+    "value": 0.9809444444444445,
+    "ci95": [
+     0.9778666666666667,
+     0.9836222222222223
+    ],
+    "images": 1000
+   },
+   "object_swap": {
+    "value": 0.8333922748273509,
+    "ci95": [
+     0.8228185055641439,
+     0.8441188849004481
+    ],
+    "images": 998,
+    "pairs": 16766
+   },
+   "role_swap": {
+    "value": 0.8301886792452831,
+    "pairs": 159,
+    "ci95": [
+     0.7674418604651163,
+     0.888235294117647
+    ]
+   }
+  }
+ },
+ "verdict": {
+  "own_image": {
+   "fusion": 0.9809444444444445,
+   "best_single": 0.9803,
+   "passes": true
+  },
+  "object_swap": {
+   "fusion": 0.8333922748273509,
+   "best_single": 0.8380269582409156,
+   "passes": true
+  },
+  "role_swap": {
+   "fusion": 0.8301886792452831,
+   "best_single": 0.8867924528301887,
+   "passes": false
+  }
+ },
+ "catches_all_three": false,
+ "seconds": 528.1
+}
